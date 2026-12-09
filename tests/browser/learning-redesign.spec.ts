@@ -15,6 +15,7 @@ test('a new learner can open lesson one and connect the sale to the program', as
   await expect(consoleResult).toContainText('No result yet')
   await expect(sale).toContainText('models the displayed code without running it')
   const quantity = sale.getByRole('slider', { name: 'Notebooks' })
+  await expect(quantity).toBeEnabled()
   await quantity.focus()
   await page.keyboard.press('ArrowRight')
   await expect(preview).toHaveText('3 × PKR 100 = PKR 300')
@@ -43,13 +44,25 @@ test('a new learner can open lesson one and connect the sale to the program', as
 
 test('Git saves staged A while the later edit B remains in the working file', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/chapters/10-git-github/10.01')
+  const scriptsReady = Promise.withResolvers<void>()
+  await page.route('**/_next/static/**/*.js', async route => {
+    await scriptsReady.promise
+    await route.continue()
+  })
+  await page.goto('/chapters/10-git-github/10.01', { waitUntil: 'commit' })
   const walkthrough = page.getByRole('region', { name: 'Which version will Git commit?' })
   const snapshots = walkthrough.getByRole('table', { name: 'Copies of task.txt' })
   const cells = snapshots.getByRole('cell')
-  await expect(snapshots.getByRole('columnheader')).toHaveText(['Working file', 'Staged copy', 'Latest commit'])
-  await expect(cells).toHaveText(['Base', 'Base', 'Base (C0)'])
-  await walkthrough.getByRole('button', { name: 'Edit task.txt to A' }).press('Enter')
+  const editA = walkthrough.getByRole('button', { name: 'Edit task.txt to A' })
+  try {
+    await expect(snapshots.getByRole('columnheader')).toHaveText(['Working file', 'Staged copy', 'Latest commit'])
+    await expect(cells).toHaveText(['Base', 'Base', 'Base (C0)'])
+    await expect(editA).toBeDisabled()
+  } finally {
+    scriptsReady.resolve()
+  }
+  await expect(editA).toBeEnabled()
+  await editA.press('Enter')
   await expect(cells).toHaveText(['A', 'Base', 'Base (C0)'])
   await walkthrough.getByRole('button', { name: 'Stage A' }).press('Enter')
   await expect(cells).toHaveText(['A', 'A', 'Base (C0)'])

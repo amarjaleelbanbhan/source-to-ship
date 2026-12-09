@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useInteractive } from './use-interactive'
 
 export function NotebookProgram() {
+  const interactive = useInteractive()
   const [quantity, setQuantity] = useState(2)
   const [price, setPrice] = useState(100)
   const [line, setLine] = useState(-1)
@@ -20,8 +22,8 @@ export function NotebookProgram() {
     <p>One notebook costs PKR 100. Two cost PKR 200. Add a notebook and watch the total. Then change the price and see how much the same stack costs.</p>
     <div className="notebook-sale">
       <div>
-        <label>Notebooks <input type="range" min={0} max={6} value={quantity} onChange={event => { setQuantity(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
-        <label>Price per notebook (PKR) <input type="range" min={50} max={200} step={50} value={price} onChange={event => { setPrice(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
+        <label>Notebooks <input type="range" min={0} max={6} value={quantity} disabled={!interactive} onChange={event => { setQuantity(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
+        <label>Price per notebook (PKR) <input type="range" min={50} max={200} step={50} value={price} disabled={!interactive} onChange={event => { setPrice(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
       </div>
       <div>
         <div className="notebook-stack" aria-hidden="true">{Array.from({ length: quantity }, (_, index) =>
@@ -40,12 +42,12 @@ export function NotebookProgram() {
       </li>)}
     </ol>
     <div className="controls">
-      <button className="button" onClick={() => {
+      <button className="button" disabled={!interactive} onClick={() => {
         const next = line === 3 ? 0 : line + 1
         setLine(next)
         setPrinted(next === 3 ? price * quantity : null)
       }}>{line === 3 ? 'Start from line one' : 'Next instruction'}</button>
-      <button className="button primary" onClick={() => { setPrinted(price * quantity); setLine(3) }}>Run example</button>
+      <button className="button primary" disabled={!interactive} onClick={() => { setPrinted(price * quantity); setLine(3) }}>Run example</button>
     </div>
     <div className="notebook-console">
       <h4 className="mono" id="notebook-console-label">Simulated console</h4>

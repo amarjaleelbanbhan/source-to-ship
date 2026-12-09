@@ -5,6 +5,7 @@ import { cards, initialContext, initialContextInput, packContext } from '@/sim/a
 import { debugClick, initialDebug } from '@/sim/debugging'
 import { addTask, emptyTray, markTask } from '@/sim/first-program'
 import { commitFile, editFile, head, initialGit, stageFile, type GitState } from '@/sim/git'
+import { useInteractive } from './use-interactive'
 
 const snapshotSteps = [
   { action: 'Edit task.txt to A', apply: (state: GitState) => editFile(state, { value: 'A' }) },
@@ -14,6 +15,7 @@ const snapshotSteps = [
 ]
 
 export function GitSnapshots() {
+  const interactive = useInteractive()
   const [{ git, step }, setExample] = useState({ git: initialGit, step: 0 })
   const commit = head(git)
   const next = snapshotSteps[step]
@@ -33,7 +35,7 @@ export function GitSnapshots() {
       <tbody><tr><td><code>{git.working}</code></td><td><code>{git.index}</code></td><td><code>{commit.value}</code> <span className="caption">({commit.id})</span></td></tr></tbody>
     </table>
     <p role="status">{explanations[step]}</p>
-    <button className="button" onClick={() => {
+    <button className="button" disabled={!interactive} onClick={() => {
       if (!next) { setExample({ git: initialGit, step: 0 }); return }
       const updated = next.apply(git).steps.findLast(checkpoint => checkpoint.state)?.state
       if (updated) setExample({ git: updated, step: step + 1 })
