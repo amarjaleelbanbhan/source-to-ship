@@ -1,7 +1,7 @@
 # Implementation progress
 
-- Milestone: Local development, Git, implementation, application features and debugging.
-- Implemented: 15/22 workbench families, 54/75 lesson modes, 201/285 documented scenario rows in scope. All chapter and lesson routes resolve.
-- Verified locally: 130 Vitest checks, 13 Chromium Playwright checks across the suite and a targeted breakpoint retest. Curriculum validation, lint, strict type checking and static production build passed.
-- Prior hosted passing run: https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48235408390.
-- Next task: verification, CI, maintenance and capstone, then final pass across every route and workbench.
+- Milestone: complete curriculum implementation, then release verification and performance review.
+- Implemented: 22/22 workbench families, 75/75 lesson modes and 285/285 scenario rows in scope. All 22 chapter and 75 lesson routes resolve. Navigation, search, glossary, previous/next, resume and local progress are connected.
+- Latest local run: 208 Vitest and 13 Playwright checks. The browser suite ran the default path of all 75 modes. Type checking, lint, metadata validation and static build passed.
+- Last verified hosted checkpoint: 3399be6, [Engineering run 48236368223](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48236368223).
+- Next task: measure the complete build, finish release review, and rerun local and hosted checks on the final candidate.

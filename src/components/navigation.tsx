@@ -17,6 +17,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const pathname = usePathname()
   const search = useRef<HTMLDialogElement>(null)
   const reset = useRef<HTMLDialogElement>(null)
+  const mobile = useRef<HTMLDetailsElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const entries = chapters.flatMap(chapter => [
@@ -44,6 +45,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const list = () => <ul className="chapter-list">
     {chapters.map(chapter => <li key={chapter.id}>
       <Link href={chapter.url} aria-current={pathname === chapter.url ? 'page' : undefined}
+        onClick={() => { if (mobile.current) mobile.current.open = false }}
         className={pathname.startsWith(chapter.url) ? 'selected' : undefined}>
         <span className="mono">{chapter.id}</span><span>{chapter.title}</span>
         <span className="mono tally">{chapter.lessons.filter(lesson => complete(lesson.id, progress)).length}/{chapter.lessons.length}</span>
@@ -57,8 +59,9 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
     </header>
     <aside className="chapter-sidebar">
       <nav aria-label="Chapters" className="chapter-desktop">{list()}</nav>
-      <details className="chapter-mobile"><summary>Chapters</summary><nav aria-label="Chapters">{list()}</nav></details>
+      <details className="chapter-mobile" ref={mobile}><summary>Chapters</summary><nav aria-label="Chapters">{list()}</nav></details>
       <div className="progress-tools">
+        <Link href="/terms/">Technical terms</Link>
         {resume && <Link href={resume.url}>Resume {resume.id}</Link>}
         <button className="text-button" onClick={() => reset.current?.showModal()}>Clear saved progress</button>
         {problem && <p role="status">Progress can’t be saved in this browser.</p>}

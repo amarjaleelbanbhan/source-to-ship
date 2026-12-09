@@ -26,6 +26,10 @@ import {
 
 import { EnvironmentWorkbench, InstallWorkbench, PortWorkbench, GitIndexWorkbench, GitBranchWorkbench, HygieneWorkbench, BaselineWorkbench, PatchWorkbench, HandoffWorkbench, CreateWorkbench, EditWorkbench, SchemaWorkbench, ReproduceWorkbench, BreakpointWorkbench, RefactorWorkbench } from './engineering-workbenches'
 
+import { AuditWorkbench, AssertionWorkbench, FindingWorkbench, OracleWorkbench, LevelWorkbench, IsolationWorkbench, TraceEvidenceWorkbench, MeasureWorkbench, CandidateWorkbench, OwnerWorkbench, BindingWorkbench, ResidualWorkbench } from './quality-workbenches'
+
+import { TriggerWorkbench, GateWorkbench, WorkflowWorkbench, IncidentWorkbench, RestoreWorkbench, OwnershipWorkbench, CapstoneBriefWorkbench, DossierWorkbench, RubricWorkbench } from './release-workbenches'
+
 function HttpLedger() {
   return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
     ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
@@ -136,6 +140,27 @@ function Counter() {
 }
 export function LiveWorkbench({ id }: { id: LiveLesson }) {
   switch (id) {
+    case '19.01': return <TriggerWorkbench />
+    case '19.02': return <GateWorkbench />
+    case '19.03': return <WorkflowWorkbench />
+    case '21.01': return <IncidentWorkbench />
+    case '21.02': return <RestoreWorkbench />
+    case '21.03': return <OwnershipWorkbench />
+    case '22.01': return <CapstoneBriefWorkbench />
+    case '22.02': return <DossierWorkbench />
+    case '22.03': return <RubricWorkbench />
+    case '15.01': return <AuditWorkbench />
+    case '15.02': return <AssertionWorkbench />
+    case '15.03': return <FindingWorkbench />
+    case '16.01': return <OracleWorkbench />
+    case '16.02': return <LevelWorkbench />
+    case '16.03': return <IsolationWorkbench />
+    case '17.01': return <TraceEvidenceWorkbench />
+    case '17.02': return <MeasureWorkbench />
+    case '17.03': return <CandidateWorkbench />
+    case '18.01': return <OwnerWorkbench />
+    case '18.02': return <BindingWorkbench />
+    case '18.03': return <ResidualWorkbench />
     case '09.01': return <EnvironmentWorkbench />
     case '09.02': return <InstallWorkbench />
     case '09.03': return <PortWorkbench />

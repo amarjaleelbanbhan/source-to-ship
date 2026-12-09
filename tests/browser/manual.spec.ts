@@ -6,7 +6,7 @@ import { isLiveLesson } from '../../src/course/live'
 const http = '/chapters/04-software-web/04.04/'
 const counter = '/chapters/01-first-working-program/01.01/'
 async function stepThrough(page: Page) {
-  const step = page.getByRole('button', { name: 'Next step', exact: true })
+  const step = page.getByRole('button', { name: /^(Next step|Continue)$/ })
   for (let index = 0; index < 12; index += 1) {
     if (await step.isDisabled()) return
     await step.click()
@@ -15,7 +15,13 @@ async function stepThrough(page: Page) {
 }
 
 test('all authored routes resolve and differentiate reading from workbenches', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(260_000)
+  const errors: string[] = []
+  const external: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('request', request => {
+    if (!request.url().startsWith('http://127.0.0.1:4175/') && !request.url().startsWith('data:')) external.push(request.url())
+  })
   for (const chapter of readCatalog()) {
     const response = await page.goto('/chapters/' + chapter.slug + '/')
     expect(response?.status()).toBe(200)
@@ -25,7 +31,10 @@ test('all authored routes resolve and differentiate reading from workbenches', a
       expect(entry?.status()).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toContainText(lesson.title)
       if (isLiveLesson(lesson.id)) {
-        await expect(page.getByRole('region', { name: 'Simulation workbench' })).toBeVisible()
+        await page.getByRole('group', { name: 'Run simulation' }).getByRole('button').first().click()
+        await stepThrough(page)
+        await page.getByText('Evidence log', { exact: true }).click()
+        await expect(page.getByRole('list', { name: 'Checkpoint log' }).getByRole('listitem').last()).toHaveText(/\S/)
       } else {
         await expect(page.getByText('Interactive workbench pending')).toBeVisible()
       }
@@ -34,6 +43,11 @@ test('all authored routes resolve and differentiate reading from workbenches', a
   const missing = await page.goto('/chapters/not-a-chapter/00.00/')
   expect(missing?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('not found')
+  await page.goto('/terms/')
+  await expect(page.getByRole('heading', { name: 'Technical terms', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Authentication and SQL', exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+  expect(external).toEqual([])
 })
 
 test('HTTP denial protects the ledger and a corrected input commits once', async ({ page }) => {

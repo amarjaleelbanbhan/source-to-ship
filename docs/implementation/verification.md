@@ -25,3 +25,10 @@
 
 - Added Chapters 09, 10, 12, 13 and 14. The Git model preserves unstaged edits and aborts unapproved merges. The persistence model exposes failure and protects the original. The debugger pauses the playback frontier before a write.
 - Lint, type checking, 130 unit checks and static build passed. Chromium passed 12 tests initially. The breakpoint test retest passed after targeting the combobox role by its accessible name and scoping the output assertion to its station. The debugger verification still checks pause and qualifying mutation.
+
+## Complete curriculum
+
+- All 75 modes now emit model-backed outcomes. Each route opens with the authored lesson and its independent exercise. Chapter 22 separates modeled rubric decisions from human project evidence.
+- `npm test` passed 208 cases. Lint, type checking, metadata validation and the Next.js production build passed.
+- The Chromium suite passed 13 tests, including the default learner action on every workbench and selected alternate and failure paths. The sweep checked console errors and external runtime requests. The service returned the intended missing-route page.
+- The [Engineering hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48236368223) passed on 3399be6.

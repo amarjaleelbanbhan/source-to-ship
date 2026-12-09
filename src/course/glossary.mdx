@@ -1,0 +1,43 @@
+## Acceptance criteria
+
+Conditions that show whether a feature works as intended. Write them before choosing the implementation. [Acceptance before code](/chapters/06-requirements/06.03/)
+
+## Authentication and authorization
+
+Authentication establishes identity. Authorization checks whether that identity may perform a specific action. [Authentication and SQL](/chapters/04-software-web/04.04/)
+
+## Boundary condition
+
+A value at or just beyond the point where a decision changes. A title limit of 80 needs distinct checks at 80 and 81. [Oracles and boundaries](/chapters/16-testing/16.01/)
+
+## Commit and staging index
+
+The staging index holds the content selected for the next commit. A commit records that snapshot, even when unstaged working files differ. [Working tree, stage and commit](/chapters/10-git-github/10.01/)
+
+## Fixture
+
+Known inputs and starting state used to make a result repeatable. [Red, green and isolation](/chapters/16-testing/16.03/)
+
+## HTTP response
+
+A server reply with a status and possibly a body. DNS or connection failures can happen before any HTTP response is available. [Browser and web](/chapters/04-software-web/04.02/)
+
+## Invariant
+
+A condition that valid state must preserve. Task IDs remain unique across inserts and retries. [Data model and invariants](/chapters/08-system-design/08.02/)
+
+## Regression test
+
+A check that detects the return of previously observed incorrect behavior. [Refactor under a regression check](/chapters/14-debugging/14.03/)
+
+## Rollback
+
+Moving service traffic or configuration back to a previously working version. Data or schema recovery can require different steps. [External smoke and rollback](/chapters/20-deployment/20.03/)
+
+## Simulation
+
+A local model that lets you inspect decisions and consequences using known fixtures. Workbench traces do not run external services. Independent practice provides evidence from an actual environment.
+
+## Smoke test
+
+A small set of checks for essential behavior in the deployed version. A healthy homepage alone cannot show that a feature works. [External smoke and rollback](/chapters/20-deployment/20.03/)

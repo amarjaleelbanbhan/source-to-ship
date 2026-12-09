@@ -66,6 +66,8 @@ h3 { font-size: 1rem; font-weight: 600; }
 .lesson-index .mono { margin-right: 5px; }
 .lesson-kind { float: right; color: var(--muted); font-size: .75rem; margin-left: 8px; }
 .prose p { margin-top: .55em; }
+.glossary h2 { margin-top: 1.2rem; }
+.glossary a { text-decoration: underline; }
 .lesson-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; border-top: var(--line); margin-top: 24px; padding: 10px 0; font-size: .85rem; }
 .reading-status { background: var(--stone); padding: 10px 14px; border: var(--line); }
 dialog { position: fixed; inset: 0; margin: auto; width: min(540px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; background: var(--paper); color: var(--ink); border: var(--line); padding: 18px; }

@@ -1,9 +1,11 @@
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, relative, resolve, isAbsolute } from 'node:path'
+import vercel from '../vercel.json' with { type: 'json' }
 
 const root = resolve('out')
 const index = resolve(root, 'index.html')
+const securityHeaders = Object.fromEntries(vercel.headers[0].headers.map(item => [item.key, item.value]))
 await stat(index)
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
@@ -32,7 +34,7 @@ createServer(async (request, response) => {
     }
     const data = await readFile(target)
     response.writeHead(result, { 'Content-Type': types.get(extname(target)) ?? 'application/octet-stream',
-      'X-Content-Type-Options': 'nosniff' }).end(request.method === 'HEAD' ? undefined : data)
+      ...securityHeaders }).end(request.method === 'HEAD' ? undefined : data)
   } catch {
     response.writeHead(400).end()
   }

@@ -132,8 +132,10 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
             <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
           </select>
         </label>
+        <div className="controls" role="group" aria-label="Run simulation">
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
           disabled={locked} onClick={() => start(action)}>{action.label}</button>)}
+        </div>
       </div>
       <div className="mechanism" style={{ '--station-count': stations.length } as CSSProperties}>
         <div className="track" aria-hidden="true">
