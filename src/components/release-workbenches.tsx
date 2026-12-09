@@ -1,6 +1,6 @@
 'use client'
 import type { ReactNode } from 'react'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import { initialReport } from '@/sim/preparation'
 import {
   checkMerge, checkWorkflow, gateNames, initialGates, runGates, triggerJob,
@@ -18,7 +18,7 @@ function stations(items: [string, ReactNode][]) {
 }
 
 export function TriggerWorkbench() {
-  return <Machine id="19.01" initial={initialReport}
+  return <TechnicalExercise id="19.01" initial={initialReport}
     initialInput={{ event: 'pr', lock: true } satisfies TriggerInput} ticket="Workflow event"
     results={['No runner assigned', 'Install succeeded', 'Job failed']} actions={[{ label: 'Send event', run: triggerJob }]}
     controls={(input: TriggerInput, set) => <>
@@ -30,7 +30,7 @@ export function TriggerWorkbench() {
   />
 }
 export function GateWorkbench() {
-  return <Machine id="19.02" initial={initialGates}
+  return <TechnicalExercise id="19.02" initial={initialGates}
     initialInput={{ candidate: 'C1', fail: 'Test', enforcement: true } satisfies GateInput} ticket="CI candidate"
     results={['No artifact', 'Artifact C1', 'Artifact C2', 'Review required', 'Merge eligible', 'Merge blocked']}
     actions={[{ label: 'Start checks', run: runGates }, { label: 'Check merge', run: checkMerge }]}
@@ -45,7 +45,7 @@ export function GateWorkbench() {
   />
 }
 export function WorkflowWorkbench() {
-  return <Machine id="19.03" initial={initialReport}
+  return <TechnicalExercise id="19.03" initial={initialReport}
     initialInput={{ job: 'verify', scope: 'read', reviewed: false, matches: false } satisfies WorkflowInput} ticket="Workflow handoff"
     results={['Job eligible', 'Release eligible', 'Hold']} actions={[{ label: 'Inspect job', run: checkWorkflow }]}
     controls={(input: WorkflowInput, set) => <>
@@ -59,7 +59,7 @@ export function WorkflowWorkbench() {
   />
 }
 export function IncidentWorkbench() {
-  return <Machine id="21.01" initial={initialReport}
+  return <TechnicalExercise id="21.01" initial={initialReport}
     initialInput={{ reported: true, released: false, smoked: false } satisfies IncidentInput} ticket="Incident evidence"
     results={['Impact not yet confirmed', 'Mitigation needed', 'Release correlated; cause unknown']}
     actions={[{ label: 'Correlate evidence', run: correlate }]}
@@ -74,7 +74,7 @@ export function IncidentWorkbench() {
   />
 }
 export function RestoreWorkbench() {
-  return <Machine id="21.02" initial={initialRestore}
+  return <TechnicalExercise id="21.02" initial={initialRestore}
     initialInput={{ action: 'restore', backup: 'healthy' } satisfies RestoreInput} ticket="Recovery candidate"
     results={['Verified 2/2', 'Recovery failed', 'Data restore remains untested', 'Hold']}
     actions={[{ label: 'Rehearse recovery', run: rehearseRestore }]}
@@ -89,7 +89,7 @@ export function RestoreWorkbench() {
   />
 }
 export function OwnershipWorkbench() {
-  return <Machine id="21.03" initial={initialReport}
+  return <TechnicalExercise id="21.03" initial={initialReport}
     initialInput={{ action: 'update', regression: false, exported: false, owner: true } satisfies OwnershipInput} ticket="Ownership decision"
     results={['Decision held', 'Update ready', 'Hold dependency update', 'Verify export before retirement', 'Communicate retirement']}
     actions={[{ label: 'Review ownership', run: reviewOwnership }]}
@@ -105,7 +105,7 @@ export function OwnershipWorkbench() {
 }
 
 export function CapstoneBriefWorkbench() {
-  return <Machine id="22.01" initial={initialReport}
+  return <TechnicalExercise id="22.01" initial={initialReport}
     initialInput={{ project: 'clone', problem: false, acceptance: false, architecture: false, risk: false } satisfies BriefInput}
     ticket="Project dossier" results={['Choose independent problem', 'Problem evidence missing', 'Acceptance rule missing', 'Architecture missing', 'Risk missing', 'Ready for brief review']}
     actions={[{ label: 'Inspect dossier', run: reviewBrief }]}
@@ -122,7 +122,7 @@ export function CapstoneBriefWorkbench() {
   />
 }
 export function DossierWorkbench() {
-  return <Machine id="22.02" initial={initialReport}
+  return <TechnicalExercise id="22.02" initial={initialReport}
     initialInput={{ test: 'C1', audit: false, release: false, runbook: false } satisfies DossierInput}
     ticket="Versioned evidence" results={['Hold', 'Evidence packet ready for human review']} actions={[{ label: 'Submit evidence', run: verifyDossier }]}
     controls={(input: DossierInput, set) => <>
@@ -135,7 +135,7 @@ export function DossierWorkbench() {
   />
 }
 export function RubricWorkbench() {
-  return <Machine id="22.03" initial={initialReport} initialInput={{ fixture: 'incomplete' } satisfies RubricInput}
+  return <TechnicalExercise id="22.03" initial={initialReport} initialInput={{ fixture: 'incomplete' } satisfies RubricInput}
     ticket="Scoring record" results={['Revision required', 'Score threshold met; verify independent exercise', 'Completion held']}
     actions={[{ label: 'Assess rubric', run: assessRubric }]}
     controls={(input: RubricInput, set) => <Selector label="Rubric fixture" value={input.fixture}

@@ -17,7 +17,7 @@
 
 AI output dispenser → advisory reader → permission gate → review tray and repository bin. Retain sliding teeth and reject chute, but label the teeth Enforced permission. Use readable text cards as the primary controls.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 11.01 — Repository map and instructions
 

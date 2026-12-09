@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useProgress, clearProgress } from '@/course/progress-store'
 import { complete } from '@/course/progress'
 import { useInteractive } from './use-interactive'
+import { BrandMark } from './brand'
 
 export interface NavigationChapter {
   id: string
@@ -57,7 +58,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   </ul>
   return <>
     <header className="masthead">
-      <Link href="/" className="mono">FIELD MANUAL // AI-ASSISTED SOFTWARE ENGINEERING</Link>
+      <Link href="/" className="brand-nav"><BrandMark size={24} /> <span>Source to Ship</span></Link>
       <button className="button" onClick={showSearch} disabled={!interactive}>Search <kbd>Ctrl / ⌘ K</kbd></button>
     </header>
     <aside className="chapter-sidebar">

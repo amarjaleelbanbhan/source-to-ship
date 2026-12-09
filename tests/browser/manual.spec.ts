@@ -164,6 +164,7 @@ test('task list refuses blank and records completion once', async ({ page }) => 
   await page.getByLabel('Task title').fill('   ')
   await page.getByRole('button', { name: 'Add task' }).click()
   await stepThrough(page)
+  await page.getByLabel('Task to mark done').selectOption({ label: 'Read notes · task 1' })
   await expect(page.getByText('Done: 0/0', { exact: true }).first()).toBeVisible()
   await page.getByLabel('Task title').fill('Read notes')
   await page.getByRole('button', { name: 'Add task' }).click()

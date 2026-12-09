@@ -10,7 +10,7 @@ import {
   initialCondition, initialConditionInput, initialFunction, initialFunctionInput, initialLoop, initialLoopInput,
   initialPredicate, initialTypesInput, loadTasks, noResult, runLoop,
 } from '@/sim/programming'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
 function stations(input: ReactNode, rule: ReactNode, output: ReactNode, labels = ['Input cartridge', 'Inspection', 'Receipt']) {
   return [
@@ -22,7 +22,7 @@ function stations(input: ReactNode, rule: ReactNode, output: ReactNode, labels =
 const sampleItems = [['A', 'Sample A'], ['B', 'Sample B']] as const
 
 export function ClaimWorkbench() {
-  return <Machine id="02.01" initial={initialClaim} initialInput={{ sample: 'A', source: false }}
+  return <TechnicalExercise id="02.01" initial={initialClaim} initialInput={{ sample: 'A', source: false }}
     results={['Supported', 'Contradicted', 'Unverified']} ticket="Claim"
     actions={[{ label: 'Confirm verdict', run: confirmClaim }]}
     controls={(input, set) => <>
@@ -34,7 +34,7 @@ export function ClaimWorkbench() {
   />
 }
 export function ContextWorkbench() {
-  return <Machine id="02.02" initial={initialContext} initialInput={initialContextInput}
+  return <TechnicalExercise id="02.02" initial={initialContext} initialInput={initialContextInput}
     results={['Boundary omitted', 'Boundary loaded', 'Context loaded', 'No context supplied']} ticket="Context card"
     actions={[{ label: 'Pack', run: packContext }]}
     controls={(input, set) => cards.map(card => <Switch key={card} label={card + ' card'} value={input[card]}
@@ -47,7 +47,7 @@ export function ContextWorkbench() {
   />
 }
 export function PromptWorkbench() {
-  return <Machine id="02.03" initial={{ verdict: '—' }} initialInput={initialPrompt}
+  return <TechnicalExercise id="02.03" initial={{ verdict: '—' }} initialInput={initialPrompt}
     results={['Ambiguous request', 'Awaiting review', 'Draft incomplete']} ticket="Prompt brief"
     actions={[{ label: 'Assemble', run: assemblePrompt }]}
     controls={(input, set) => promptFields.map(key => <Switch key={key} label={key} value={input[key]}
@@ -58,7 +58,7 @@ export function PromptWorkbench() {
   />
 }
 export function ChatWorkbench() {
-  return <Machine id="02.04" initial={initialChat} initialInput={initialChatInput}
+  return <TechnicalExercise id="02.04" initial={initialChat} initialInput={initialChatInput}
     results={['Suggestion displayed', 'Write denied', 'Write allowed', 'Read allowed']} ticket="Proposed action"
     actions={[{ label: 'Submit proposal', run: submitChat }]}
     controls={(input, set) => <>
@@ -72,7 +72,7 @@ export function ChatWorkbench() {
   />
 }
 export function SnippetWorkbench() {
-  return <Machine id="02.05" initial={initialSnippet} initialInput={{ sample: 'B', source: false }}
+  return <TechnicalExercise id="02.05" initial={initialSnippet} initialInput={{ sample: 'B', source: false }}
     results={['Unverified', 'Documented property', 'TypeError', 'Visible: Done']} ticket="API claim"
     actions={[{ label: 'Inspect', run: inspectSnippet }, { label: 'Run sample', run: runSnippet }]}
     controls={(input, set) => <>
@@ -87,7 +87,7 @@ const typeItems = [['number', 'Number'], ['string', 'String']] as const
 const listItems = [['mixed', 'Mixed [true, false]'], ['empty', 'Empty []'], ['done', 'All done [true, true]']] as const
 const outputs = ['Result 0', 'Result 1', 'Result 2', 'No result']
 export function TypesWorkbench() {
-  return <Machine id="03.01" initial={noResult} initialInput={initialTypesInput}
+  return <TechnicalExercise id="03.01" initial={noResult} initialInput={initialTypesInput}
     results={['number 5', "string '23'"]} ticket="Expression" actions={[{ label: 'Evaluate x + y', run: addValues }]}
     controls={(input, set) => <>
       <Selector label="Type of x" value={input.x} items={[...typeItems]} setValue={x => set({ ...input, x })} />
@@ -98,7 +98,7 @@ export function TypesWorkbench() {
   />
 }
 export function ConditionWorkbench() {
-  return <Machine id="03.02" initial={initialCondition} initialInput={initialConditionInput}
+  return <TechnicalExercise id="03.02" initial={initialCondition} initialInput={initialConditionInput}
     results={['Done', 'Pending']} ticket="Branch" actions={[{ label: 'Evaluate condition', run: checkCondition }]}
     controls={(input, set) => <>
       <Switch label="Done" value={input.done} setValue={done => set({ ...input, done })} />
@@ -109,7 +109,7 @@ export function ConditionWorkbench() {
   />
 }
 export function LoopWorkbench() {
-  return <Machine id="03.03" initial={initialLoop} initialInput={initialLoopInput}
+  return <TechnicalExercise id="03.03" initial={initialLoop} initialInput={initialLoopInput}
     results={outputs} ticket="Read item" actions={[{ label: 'Start loop', run: runLoop }]}
     controls={(input, set) => <>
       <Selector label="Collection" value={input.collection} items={[...listItems]} setValue={collection => set({ ...input, collection })} />
@@ -121,7 +121,7 @@ export function LoopWorkbench() {
   />
 }
 export function FunctionWorkbench() {
-  return <Machine id="03.04" initial={initialFunction} initialInput={initialFunctionInput}
+  return <TechnicalExercise id="03.04" initial={initialFunction} initialInput={initialFunctionInput}
     results={['Return 0', 'Return 1', 'Import blocked']} ticket="Call frame" actions={[{ label: 'Call countDone', run: callFunction }]}
     controls={(input, set) => <>
       <Selector label="Collection" value={input.collection} items={[listItems[0], listItems[1]]} setValue={collection => set({ ...input, collection })} />
@@ -133,7 +133,7 @@ export function FunctionWorkbench() {
   />
 }
 export function AsyncWorkbench() {
-  return <Machine id="03.05" initial={initialAsync} initialInput={initialAsyncInput}
+  return <TechnicalExercise id="03.05" initial={initialAsync} initialInput={initialAsyncInput}
     results={['Tasks: 2', 'Load failed', 'Unhandled rejection']} ticket="Promise"
     actions={[{ label: 'Load', run: loadTasks }]}
     controls={(input, set) => <>
@@ -145,7 +145,7 @@ export function AsyncWorkbench() {
   />
 }
 export function PredicateWorkbench() {
-  return <Machine id="03.06" initial={initialLoop} initialInput={initialPredicate}
+  return <TechnicalExercise id="03.06" initial={initialLoop} initialInput={initialPredicate}
     results={outputs.slice(0, 3)} ticket="Filter item" actions={[{ label: 'Count matching tasks', run: countPredicate }]}
     controls={(input, set) => <>
       <Selector label="Collection" value={input.collection} items={[...listItems, ['pending', 'All pending [false, false]']]}

@@ -3,8 +3,7 @@ import { expect, test } from '@playwright/test'
 test('copy buttons write the actual prompt and starter source', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/chapters/01-first-working-program/01.01/')
-  const practice = page.locator('details').filter({ has: page.getByText('Independent practice', { exact: true }) })
-  await practice.locator('summary').click()
+  const practice = page.getByRole('region', { name: 'Independent practice' })
   const source = await practice.locator('pre').textContent()
   expect(source).toContain('<!doctype html>')
   await practice.getByRole('button', { name: 'Copy code' }).click()
@@ -25,9 +24,7 @@ for (const [slug, lesson, title, text] of [
 ] as const) {
   test('authored practice material is reachable in ' + lesson, async ({ page }) => {
     await page.goto('/chapters/' + slug + '/' + lesson + '/')
-    const practice = page.locator('details').filter({ has: page.getByText('Independent practice', { exact: true }) })
-    await expect(practice.getByRole('heading', { name: title })).toBeHidden()
-    await practice.locator('summary').click()
+    const practice = page.getByRole('region', { name: 'Independent practice' })
     await expect(practice.getByRole('heading', { name: title })).toBeVisible()
     await expect(practice).toContainText(text)
   })

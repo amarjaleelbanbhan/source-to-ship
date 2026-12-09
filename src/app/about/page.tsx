@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { lessonUrl, readCatalog } from '@/course/catalog'
 import { liveLessons } from '@/course/live'
 import { site, socialImage } from '@/course/site'
+import { BrandMark } from '@/components/brand'
 
 const description = 'Meet Amar Jaleel, the creator of Source to Ship, and learn how to use and contribute to the free engineering field manual.'
 const socialTitle = `About · ${site.name}`
@@ -23,6 +24,7 @@ export default function About() {
 
   return <article className="about-manual">
     <header className="lesson-heading">
+      <BrandMark />
       <h1>About Source to Ship</h1>
       <p className="caption">A free field manual for building software with AI, from the first idea to a tested and deployed application.</p>
     </header>
@@ -42,13 +44,13 @@ export default function About() {
 
     <section className="prose">
       <h2>How the course teaches</h2>
-      <p>The 80% visual and 20% text balance is a design guideline for each lesson. The workbench comes first. Short captions guide the exercise, and inspection drawers explain the technical details when you need them.</p>
+      <p>Visual explanations carry most of the lesson. You might follow a message, read alongside running code, or compare what happened with what you expected. The 80% visual and 20% text balance is a design guideline. The explanation you need appears on the page, with extra technical detail available as you go.</p>
       <p>The workbenches run in your browser and model tasks such as sending a request or running a deployment pipeline. They simulate the responses and outcomes of external services. Use the practical exercises to try the real tools and compare the results.</p>
     </section>
 
     <section className="prose">
       <h2>How to use the manual</h2>
-      <p>Start with the first lesson if you’re new to programming. Predict what will happen, run the workbench, inspect the result, then change an input and try again. Use the independent exercise to demonstrate what you learned.</p>
+      <p>Start with the first lesson if you’re new to programming. Work through the example and explain what changed. Then try changing an input or applying the same idea to the independent exercise.</p>
       <p>Build the guided Student Task Planner as you go, then choose your own capstone. Test expected and failure cases, review security and accessibility, and verify any AI-generated changes yourself. The course is free, requires no account, and uses principles that carry across tools.</p>
       <p><Link href={firstLesson}>Start lesson {firstChapter.lessons[0].id}</Link></p>
     </section>

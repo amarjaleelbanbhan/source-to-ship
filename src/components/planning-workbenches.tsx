@@ -11,7 +11,7 @@ import {
   checkLayout, initialJourney, initialLayout, initialSave, saveTask, walkJourney,
   type JourneyInput, type LayoutInput, type SaveInput, type SaveState,
 } from '@/sim/ux'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
 function desk(input: ReactNode, rule: ReactNode, outcome: ReactNode, labels: [string, string, string]) {
   return [
@@ -22,7 +22,7 @@ function desk(input: ReactNode, rule: ReactNode, outcome: ReactNode, labels: [st
 }
 
 export function ProblemsWorkbench() {
-  return <Machine id="05.01" initial={unreviewed} initialInput={{ statement: 'solution' } satisfies ProblemInput} ticket="Problem card"
+  return <TechnicalExercise id="05.01" initial={unreviewed} initialInput={{ statement: 'solution' } satisfies ProblemInput} ticket="Problem card"
     results={['Can investigate', 'Missing audience and observed obstacle', 'Missing specific situation']}
     actions={[{ label: 'Inspect statement', run: inspectProblem }]}
     controls={(input: ProblemInput, set) => <Selector label="Statement" value={input.statement}
@@ -33,7 +33,7 @@ export function ProblemsWorkbench() {
   />
 }
 export function EvidenceWorkbench() {
-  return <Machine id="05.02" initial={unreviewed} initialInput={{ claim: 'paper', source: 'notes' } satisfies EvidenceInput} ticket="Evidence card"
+  return <TechnicalExercise id="05.02" initial={unreviewed} initialInput={{ claim: 'paper', source: 'notes' } satisfies EvidenceInput} ticket="Evidence card"
     results={['Supported for three synthetic participants', 'Supported in fixture', 'Unsupported population claim', 'Unsupported', 'Source out of scope']}
     actions={[{ label: 'Assess claim', run: assessEvidence }]}
     controls={(input: EvidenceInput, set) => <>
@@ -47,7 +47,7 @@ export function EvidenceWorkbench() {
   />
 }
 export function FeasibilityWorkbench() {
-  return <Machine id="05.03" initial={unreviewed} initialInput={{ feature: 'offline', budget: '10', permission: false } satisfies FeasibilityInput}
+  return <TechnicalExercise id="05.03" initial={unreviewed} initialInput={{ feature: 'offline', budget: '10', permission: false } satisfies FeasibilityInput}
     ticket="Feature bid" results={['Feasible in fixture', 'Over budget', 'Permission unknown', 'Enter a whole budget from 0 to 15']}
     actions={[{ label: 'Evaluate', run: evaluateCost }]}
     controls={(input: FeasibilityInput, set) => <>
@@ -61,7 +61,7 @@ export function FeasibilityWorkbench() {
   />
 }
 export function DecisionWorkbench() {
-  return <Machine id="05.04" initial={unreviewed}
+  return <TechnicalExercise id="05.04" initial={unreviewed}
     initialInput={{ choice: 'simplify', cards: { Problem: true, Evidence: true, Metric: false, Unknown: false } } satisfies DecisionInput}
     ticket="Decision brief" results={['Incomplete brief', 'Ready to discuss: build', 'Ready to discuss: reuse', 'Ready to discuss: simplify', 'Ready to discuss: abandon']}
     actions={[{ label: 'Inspect decision', run: inspectDecision }]}
@@ -77,7 +77,7 @@ export function DecisionWorkbench() {
   />
 }
 export function ClassificationWorkbench() {
-  return <Machine id="06.01" initial={unreviewed}
+  return <TechnicalExercise id="06.01" initial={unreviewed}
     initialInput={{ card: 'function', prediction: 'function' } satisfies ClassificationInput}
     ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} actions={[{ label: 'Compare', run: classify }]}
     controls={(input: ClassificationInput, set) => <>
@@ -92,7 +92,7 @@ export function ClassificationWorkbench() {
   />
 }
 export function ScopeWorkbench() {
-  return <Machine id="06.02" initial={unreviewed}
+  return <TechnicalExercise id="06.02" initial={unreviewed}
     initialInput={{ Create: true, 'Mark done': true, Persist: true, Sync: false } satisfies ScopeInput}
     ticket="Scope slip" results={['Sequence Create, Mark done, Persist', 'Sequence Create, Mark done', 'Over budget',
       'Missing prerequisite: Create', 'Missing prerequisite: Persist', 'Missing required flow: Create', 'Missing required flow: Mark done']}
@@ -104,7 +104,7 @@ export function ScopeWorkbench() {
   />
 }
 export function AcceptanceWorkbench() {
-  return <Machine id="06.03" initial={unreviewed} initialInput={{ title: 'blank', proposesAdd: true } satisfies AcceptanceInput}
+  return <TechnicalExercise id="06.03" initial={unreviewed} initialInput={{ title: 'blank', proposesAdd: true } satisfies AcceptanceInput}
     ticket="Acceptance case" results={['Matches', 'Revise expectation']} actions={[{ label: 'Review case', run: reviewAcceptance }]}
     controls={(input: AcceptanceInput, set) => <>
       <Selector label="Title fixture" value={input.title} items={[['blank', 'Blank'], ['80', '80 ASCII letters'], ['81', '81 ASCII letters']]}
@@ -116,7 +116,7 @@ export function AcceptanceWorkbench() {
   />
 }
 export function JourneyWorkbench() {
-  return <Machine id="07.01" initial={initialJourney} initialInput={{ complete: true, returning: false } satisfies JourneyInput}
+  return <TechnicalExercise id="07.01" initial={initialJourney} initialInput={{ complete: true, returning: false } satisfies JourneyInput}
     ticket="Task journey" results={['Task appears', 'Journey blocked']} actions={[{ label: 'Walk through', run: walkJourney }]}
     controls={(input: JourneyInput, set) => <>
       <Switch label="Complete wireframe" value={input.complete} setValue={complete => set({ ...input, complete })} />
@@ -128,7 +128,7 @@ export function JourneyWorkbench() {
   />
 }
 export function LayoutWorkbench() {
-  return <Machine id="07.02" initial={initialLayout} initialInput={{ repaired: false, width: '320' } satisfies LayoutInput}
+  return <TechnicalExercise id="07.02" initial={initialLayout} initialInput={{ repaired: false, width: '320' } satisfies LayoutInput}
     ticket="Focus probe" results={['Layout fits', 'Cannot complete']} actions={[{ label: 'Inspect keyboard path', run: checkLayout }]}
     controls={(input: LayoutInput, set) => <>
       <Switch label="Repaired fixture" value={input.repaired} setValue={repaired => set({ ...input, repaired })} />
@@ -157,7 +157,7 @@ export function LayoutWorkbench() {
 }
 export function SaveWorkbench() {
   const titleRef = useRef<HTMLInputElement>(null)
-  return <Machine<SaveState, SaveInput> id="07.03" initial={initialSave} initialInput={{ title: 'Read notes', saveWorks: true } satisfies SaveInput}
+  return <TechnicalExercise<SaveState, SaveInput> id="07.03" initial={initialSave} initialInput={{ title: 'Read notes', saveWorks: true } satisfies SaveInput}
     ticket="Save request" results={['Task added', 'Draft retained', 'Nothing saved']} actions={[{ label: 'Add task', run: saveTask }]}
     afterRun={(input, run) => run.result === 'Task added' ? { ...input, title: '' } : input}
     onFinish={run => { if (run.evidence === 'invalid') titleRef.current?.focus() }}
@@ -176,7 +176,7 @@ export function SaveWorkbench() {
   />
 }
 export function BoundaryDesignWorkbench() {
-  return <Machine id="08.01" initial={unreviewed} initialInput={{ need: 'same', stack: 'browser' } satisfies BoundaryInput}
+  return <TechnicalExercise id="08.01" initial={unreviewed} initialInput={{ need: 'same', stack: 'browser' } satisfies BoundaryInput}
     ticket="System boundary" results={['Same-device need met', 'Requirement gap', 'Additional operations', 'Requires identity and operating plan']}
     actions={[{ label: 'Review system', run: reviewBoundary }]}
     controls={(input: BoundaryInput, set) => <>
@@ -189,7 +189,7 @@ export function BoundaryDesignWorkbench() {
   />
 }
 export function InvariantWorkbench() {
-  return <Machine id="08.02" initial={initialInvariants} initialInput={{ record: 'good' } satisfies InvariantInput}
+  return <TechnicalExercise id="08.02" initial={initialInvariants} initialInput={{ record: 'good' } satisfies InvariantInput}
     ticket="Task record" results={['Row accepted: 3', 'ID already exists', 'Expected boolean', 'Invalid title']}
     actions={[{ label: 'Apply candidate', run: applyInvariant }]}
     controls={(input: InvariantInput, set) => <Selector label="Candidate" value={input.record}
@@ -201,7 +201,7 @@ export function InvariantWorkbench() {
   />
 }
 export function ArchitectureWorkbench() {
-  return <Machine id="08.03" initial={unreviewed}
+  return <TechnicalExercise id="08.03" initial={unreviewed}
     initialInput={{ stack: 'managed', need: 'cross', boundary: 'api', exit: false, terms: false } satisfies ArchitectureInput}
     ticket="Architecture record" results={['Ready for decision review', 'Review blocked', 'Portability unknown', 'Terms unknown']}
     actions={[{ label: 'Inspect decision', run: inspectArchitecture }]}

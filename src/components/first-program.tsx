@@ -2,10 +2,10 @@
 import {
   addBoundary, addTask, clickProgram, emptyTray, initialBoundary, initialHandler, markTask, setLimit, tally,
 } from '@/sim/first-program'
-import { Machine, Switch } from './machine'
+import { TechnicalExercise, Switch } from './technical-exercise'
 
 export function HandlerWorkbench() {
-  return <Machine id="01.02" initial={initialHandler} initialInput={{ connected: true }} ticket="Click event"
+  return <TechnicalExercise id="01.02" initial={initialHandler} initialInput={{ connected: true }} ticket="Click event"
     results={['Rendered count: 4', 'Rendered count: 5']} actions={[{ label: 'Press Add', run: clickProgram }]}
     controls={(input, set) => <Switch label="Handler connected" value={input.connected} setValue={connected => set({ connected })} />}
     stations={(state, input) => [
@@ -16,7 +16,7 @@ export function HandlerWorkbench() {
   />
 }
 export function BoundaryWorkbench() {
-  return <Machine id="01.03" initial={initialBoundary} initialInput={{ step: '2', proposedLimit: '3' }} ticket="Rule check"
+  return <TechnicalExercise id="01.03" initial={initialBoundary} initialInput={{ step: '2', proposedLimit: '3' }} ticket="Rule check"
     results={['Count increases', 'Count unchanged', 'Limit changed', 'Limit unchanged', 'Invalid input']}
     actions={[{ label: 'Add', run: addBoundary }, { label: 'Set limit', run: setLimit }]}
     controls={(input, set) => <>
@@ -31,12 +31,18 @@ export function BoundaryWorkbench() {
   />
 }
 export function TaskWorkbench() {
-  return <Machine id="01.04" initial={emptyTray} initialInput={{ title: 'Read notes', selectedId: '1' }} ticket="Task card"
+  return <TechnicalExercise id="01.04" initial={emptyTray} initialInput={{ title: 'Read notes', selectedId: '1' }} ticket="Task card"
     results={['Task added', 'Title rejected', 'Task completed', 'Already complete', 'Task not found']}
     actions={[{ label: 'Add task', run: addTask }, { label: 'Mark done', run: markTask }]}
-    controls={(input, set) => <>
+    controls={(input, set, state) => <>
       <label>Task title<input value={input.title} onChange={event => set({ ...input, title: event.target.value })} /></label>
-      <label>Task ID<input inputMode="numeric" value={input.selectedId} onChange={event => set({ ...input, selectedId: event.target.value })} /></label>
+      <label>Task to mark done
+        <select value={state.tasks.some(task => String(task.id) === input.selectedId) ? input.selectedId : ''}
+          onChange={event => set({ ...input, selectedId: event.target.value })}>
+          <option value="">Choose a task</option>
+          {state.tasks.map((task, index) => <option key={task.id} value={task.id}>{task.title} · task {index + 1}{task.done ? ' (done)' : ''}</option>)}
+        </select>
+      </label>
     </>}
     stations={(state, input) => [
       { name: 'Task card', body: <p className="paper-card">{input.title || 'Empty title'}</p> },

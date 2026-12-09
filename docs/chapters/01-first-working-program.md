@@ -18,9 +18,11 @@
 
 Input slots → rule plate → count or task tray. Show before and after values beside the step currently being applied.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 01.01 — Input, rule, output
+
+**Teaching sequence.** Start at a notebook shop. Let the learner change quantity and unit price and see the total. Walk through the four JavaScript instructions, then explain how a button can run them. Use the task counter afterward for the original boundary fixtures.
 
 **Stage caption.** “Predict the next count before you move the lever.”
 

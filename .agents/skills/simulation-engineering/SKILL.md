@@ -11,6 +11,7 @@ Use the exact lesson and scenario rows from the [curriculum index](../../../docs
 
 ## Workflow
 
+Use this skill for modeled state and verified technical scenarios. A purely explanatory drawing or worked example needs an accurate representation and an accessible reading order, with no reducer or evidence gate.
 1. Define the typed configuration, input and action domains, initial/reset state, domain invariants, and event table. Include accepted, rejected, boundary, repeated and recoverable cases. Resolve ordered guards per lesson. Keep one pure transition function that emits domain results, evidence and trace events.
 2. Snapshot controls and relevant data at dispatch. Permit one run in flight. Preserve protected state on failure. Derive logs, counters, status and completion from accepted domain events. Use ordered, numbered checkpoints. Walk historical snapshots separately from the frontier so stepping backward never repeats a write.
 3. Treat animation as a time-based rendering of snapshots. Cancel timelines on reset, navigation and disposal and guard stale callbacks with a run generation. Provide manual stepping and reduced-motion parity. Rendering, frame cadence and animation completion cannot select results or cause commits.

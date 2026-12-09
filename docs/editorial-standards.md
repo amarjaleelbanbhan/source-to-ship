@@ -1,10 +1,10 @@
 # Editorial standards
 
-Use beginner-facing terms without weakening technical distinctions. Define each term where it first becomes useful, then link to that lesson. Main stages carry a short exact caption, visible controls and evidence. Drawers carry explanations, copied prompts, concrete cases, assumptions, commands and sources. Each caption should tell the learner what to look for or predict.
+Use beginner-facing terms without weakening technical distinctions. Define each term where it first becomes useful, then link to that lesson. Introduce a concrete problem, then show the one distinction needed to solve it. Put definitions, consequences, and what to look for next to the relevant example. Keep deep traces and reference material available in drawers.
 
 ## Lesson and evidence review
 
-- Give every lesson a stable ID, specific objective, executable scenario and independent task. Start from a usable example before requesting an independent build. Make learners predict, operate, explain, modify and make. Prioritize observations of changed or unchanged state.
+- Give every lesson a stable ID, observable objective and an independent transfer task. Start from a usable example. Choose prediction, manipulation, comparison, or explanation according to what helps the learner discover the rule. Prioritize observations of changed or unchanged state.
 - Use short fixtures that distinguish rules. Include a normally accepted input, a boundary event and a realistic failure where relevant. Write exact decision priority and protected state. Avoid fictitious success receipts, score-only completion and simulated claims of real execution.
 - Explain a defect by connecting the behavior, cause, reproducing condition and corrected observation. Reserve “AI slop” for an evidence-backed failure of correctness, maintainability or integrity. Origin alone proves no defect.
 - Give an AI prompt a defined task, actual context and an evidence contract. Place any action behind the learner's scope and permission decision. Provide a manual workflow and require independent prediction, observation or explanation. Do not paste credentials or private records into teaching examples.

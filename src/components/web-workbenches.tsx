@@ -4,10 +4,10 @@ import {
   initialStorageInput, initialVisit, initialVisitInput, loadPage, localSlot, reloadPage, requestApi,
   saveTitle, switchOrigin, visit,
 } from '@/sim/web'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
 export function FilesWorkbench() {
-  return <Machine id="04.01" initial={initialFiles} initialInput={initialFilesInput} ticket="Document"
+  return <TechnicalExercise id="04.01" initial={initialFiles} initialInput={initialFilesInput} ticket="Document"
     results={['Handler registered', 'No handler', 'Count increases', 'Count unchanged', 'Document not loaded']}
     actions={[{ label: 'Load', run: loadPage }, { label: 'Press Add', run: clickPage }]}
     controls={(input, set) => <>
@@ -24,7 +24,7 @@ export function FilesWorkbench() {
 }
 
 export function VisitWorkbench() {
-  return <Machine id="04.02" initial={initialVisit} initialInput={initialVisitInput} ticket="GET page"
+  return <TechnicalExercise id="04.02" initial={initialVisit} initialInput={initialVisitInput} ticket="GET page"
     results={['HTTP 200', 'HTTP 404', 'No HTTP response']} actions={[{ label: 'Send GET', run: visit }]}
     controls={(input, set) => <>
       <Switch label="DNS resolved" value={input.dns} setValue={dns => set({ ...input, dns })} />
@@ -41,7 +41,7 @@ export function VisitWorkbench() {
 }
 
 export function ApiWorkbench() {
-  return <Machine id="04.03" initial={initialApi} initialInput={initialApiInput} ticket="API request"
+  return <TechnicalExercise id="04.03" initial={initialApi} initialInput={initialApiInput} ticket="API request"
     results={['HTTP 200', 'HTTP 201', 'HTTP 400', 'HTTP 404', 'HTTP 405']} actions={[{ label: 'Send request', run: requestApi }]}
     controls={(input, set) => <>
       <Selector label="Method" value={input.method} items={[['GET', 'GET'], ['POST', 'POST'], ['PUT', 'PUT']]}
@@ -61,7 +61,7 @@ export function ApiWorkbench() {
 }
 
 export function PersistenceWorkbench() {
-  return <Machine id="04.05" initial={initialStorage} initialInput={initialStorageInput} ticket="Storage operation"
+  return <TechnicalExercise id="04.05" initial={initialStorage} initialInput={initialStorageInput} ticket="Storage operation"
     results={['Memory saved', 'Origin A saved', 'Origin B saved', 'Server saved', 'Memory empty', 'No record',
       'Record restored', 'Server record survives', 'Browser record removed', 'Local record available', 'No local record']}
     actions={[{ label: 'Save synthetic title', run: saveTitle }, { label: 'Reload', run: reloadPage },

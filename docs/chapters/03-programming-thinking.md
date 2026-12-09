@@ -20,9 +20,11 @@
 
 Code tape → variable memory → call stack → output tray. Highlight the exact next source line and show type next to each value.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 03.01 — Types and variables
+
+**Teaching sequence.** Step through two visible JavaScript lines with the value and type displayed beside the code. Contrast a number and a string before running the controlled fixture.
 
 **Stage caption.** “Read the type alongside the value.”
 

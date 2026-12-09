@@ -19,7 +19,7 @@
 
 Browser → API → SQL Ledger on the solid outgoing rail. A dashed rail returns responses. Reuse authentic prototype tickets, plunger and ledger. Put environment and storage modes in the same three-station frame.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 04.01 — Files, runtime and dependencies
 
@@ -56,6 +56,8 @@ Send file names and source snippets. Verify by toggling a file in a copy. Run th
 **References.** [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) · [MDN DOM](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model) · [Full Stack Open](https://fullstackopen.com/en/part0/fundamentals_of_web_apps)
 
 ### 04.02 — Browser and web
+
+**Teaching sequence.** Begin with one page request, response, and displayed heading. Introduce the layered HTML, CSS and JavaScript exercise afterward.
 
 **Stage caption.** “A page request needs an address and a connection first.”
 
