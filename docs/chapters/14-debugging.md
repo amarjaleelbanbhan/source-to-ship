@@ -37,7 +37,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 | --- | --- |
 | Reverse, Toggle first | Expected #8 → Handler receives index 0 → Changed #3 → Mismatch |
 | Forward, Toggle first | Expected #3 → Handler receives index 0 → Changed #3 → Symptom absent |
-| Repeated action starts replay from default pending fixture | Reproduces same ID mismatch |
+| Repeated action starts replay from default pending fixture | Expected #8 → Handler receives index 0 → Changed #3 → Mismatch |
 
 **Defect and repair.** A report says “sorting is broken.” The order is correct. Compare sorted IDs to the ID the handler writes and capture a two-step reproduction.
 

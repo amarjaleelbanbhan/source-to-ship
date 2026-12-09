@@ -37,8 +37,8 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 | --- | --- |
 | Live, Add | Valid title → Store #1 pending → Display Read notes |
 | Blank | Invalid title → Stored 0, displayed 0 |
-| Constant preview, Add different title | Store #1 → Preview still displays Example task |
-| Live, Add same title twice after refilling | Stored #1 and #2 → Display 2 rows |
+| Constant preview, Add different title | Valid title → Store #1 pending → Preview still displays Example task |
+| Live, Add same title twice after refilling | Valid title → Store #1 pending → Display Read notes; then Valid title → Store #2 pending → Display 2 rows |
 
 **Defect and repair.** A polished UI reads a constant array while its handler writes elsewhere. Create a distinctive title and compare storage with the visible list. Use the accepted task array for rendering.
 

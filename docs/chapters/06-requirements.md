@@ -37,7 +37,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 | --- | --- |
 | Add a titled task and show it in the list, Function | Observable action and outcome → Function |
 | Add task using only keyboard at 320 CSS px, Quality | Interaction constraint identified → Quality |
-| Make it intuitive, Function | No observable criterion → Needs revision |
+| Make it intuitive, Function | Classification differs: Function → No observable criterion → Needs revision |
 
 **Defect and repair.** A generated requirement says “user-friendly.” Replace it with “From the title input, Tab reaches Add task and Enter adds the title.” Observe focus and outcome.
 
@@ -72,7 +72,7 @@ Provide your problem statement. Reject new behavior outside its scope. Write exp
 | Default | Dependencies satisfied → Required flow complete → Cost 7/7 → Sequence Create, Mark done, Persist |
 | Add Sync | Dependencies satisfied → Required flow complete → Cost 13/7 → Over budget |
 | Persist only | Missing prerequisite: Create |
-| Create only | Missing required flow: Mark done |
+| Create only | Dependencies satisfied → Missing required flow: Mark done |
 
 **Defect and repair.** A draft drops keyboard support to reach a deadline. Quality acceptance travels with the selected feature. Drop a separate feature such as sync rather than weakening the core check.
 

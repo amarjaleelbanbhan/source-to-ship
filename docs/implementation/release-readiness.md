@@ -1,0 +1,6 @@
+# Release readiness
+
+- The repository baseline is `b1ef125`. The [autopsy findings](autopsy-report.md) identify the corrective changes. The [scenario register](scenario-verification.md) records per-row executed evidence and [PR #3](https://github.com/amarjaleelbanbhan/source-to-ship/pull/3/checks) gives the hosted status on the current head.
+- Deploy the same green commit to the existing authorized project’s Preview environment when a suitable project is available. Build from the repository root with `npm ci` and `npm run build`, serving `out`. Verify the deployment’s commit and environment, direct lesson URLs and 404, the reference flows, CSP headers, progress across reload, and browser errors. Use the [release runbook](../../README.md#vercel-release).
+- The authenticated Vercel project listings returned no project linked to the repository in the available scope. A new project’s first deployment can be marked Production. The preview is held until a Preview-capable project is available. [Vercel deployment and domain behavior](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting)
+- Owner visual signoff, a genuine beginner pilot and real assistive-technology review remain human acceptance steps. No production deployment or merge was performed.

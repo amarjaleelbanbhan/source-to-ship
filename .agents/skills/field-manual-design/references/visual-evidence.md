@@ -1,0 +1,9 @@
+# Visual evidence protocol
+
+Use for a new mechanism, responsive change or baseline review. [Prototype](../../../../docs/design/reference/backend_mechanics_interactive_field_manual.html) · [Contract](../../../../docs/visual-implementation-contract.md) · [Catalog](../../../../docs/simulation-catalog.md)
+
+1. Use a known browser build, viewport, device scale and predictable font loading for both captures. Record original file hash or source revision, candidate revision and settings. If the font fails to load, compare geometry and tokens with the fallback noted and leave typography signoff open.
+2. At 1440 CSS px, capture a matching idle or terminal checkpoint for the prototype's tab and candidate lesson. Compare the shared stage region separately from the course shell. If the prototype has no corresponding behavior, compare shared visual primitives and record the independent candidate state. Preserve the historical artifact bytes.
+3. With reviewed inputs, capture candidate idle and success or blocked terminal states. Use settled state with motion stopped for screenshot baselines. Test at 320, 360 and 768 CSS px and describe the relation to the desktop specimen. The candidate reflows vertically even though the original ledger scrolls horizontally.
+4. Check actual computed token values, fonts, borders, active control styling, rails, stamps, table rules, focus and drawer appearance. Check clipping and page overflow. Flag structural mismatch even when much of the scene remains close in a pixel comparison.
+5. Pair screenshots with actual keyboard operation and reduced-motion checks for the changed flow. Record intentional differences required by the contract, such as visible focus and correctly sequenced identity and authorization. Screenshot baselines stabilize rendering in a pinned environment. They do not establish correct domain state or accessibility on their own.
