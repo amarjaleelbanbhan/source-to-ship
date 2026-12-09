@@ -39,7 +39,9 @@
 - The local release sweep found that a visible validation message changed a task input’s accessible name. Moving the message outside the label preserves the name, associates the message as its accessible description, and keeps focus on the invalid field.
 - Chapters 04, 07, 13, 18, 20 and 21 gained checks for literal input and accessible errors, recovery after invalid persistence, separate review evidence, deployment build configuration errors, and unconfirmed incident impact. The browser suite distinguishes simulated verification from capstone attestation.
 - Lesson text is compiled from repository Markdown with JSX and ESM disabled. The browser receives synthetic fixtures and local learning records. Headers restrict framing, objects and network connections. Browser verification checks literal text rendering and confirms the all-mode sweep stays on the local origin. The lockfile audit reported zero vulnerabilities, and a pattern search found no common credential signatures in application, test, workflow or script paths.
-- The tracked Markdown audit checked 492 internal links, 75 unique indexed lessons and 285 published scenario rows. The metadata command verifies the live mode list and both original reference hashes.
+- The Markdown audit checked 495 internal links, 75 unique indexed lessons and 285 published scenario rows. The rendered export check parsed 102 HTML files and found 210 unique internal destinations, including anchors. The metadata command verifies the live mode list and both original reference hashes.
+- On `c7862c8`, `npm run lint`, `npm run typecheck`, `npm test` (209 checks), `npm run build` and Playwright (17 checks) passed locally. The [hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48238664621) passed all workflow steps on the same commit. The sweep operates all 75 default modes and representative alternate paths.
+- Visual review compared the prototype’s three 1440 CSS px scenes with final HTTP, agent and deployment screenshots. The desktop course uses the same paper, typography and mechanical primitives inside a persistent chapter shell. The agent stage separates advisory, permission and review controls. Deployment reachability and release promotion use separate modes. On narrow screens, stations stack in reading order. The screenshots supplied with the release capture these differences and the capstone.
 
 ## Performance
 
@@ -55,3 +57,5 @@ Loopback static export, Chrome 158.0.8127.107, three cold contexts per profile. 
 | Used JavaScript heap, MB | 6.06 | 6.43 | 6.69 | 6.49 |
 
 Suppressing automatic chapter and lesson-tab prefetch cut initial requests. Giving narrow lesson tabs stable widths eliminated the font-swap row break on the measured route while retaining complete accessible names. The browser loaded self-hosted IBM Plex on each sample. The mobile load median was slower on this sample. The measurements show lower request volume and improved narrow layout stability.
+
+On application commit `c7862c8`, selecting the 04.04 tab from lesson 04.03 reached the destination heading and workbench button in a median 375 ms at 1440 CSS px and 1,130 ms at 360 CSS px with 4× CPU slowdown. Each measurement includes Playwright click and locator overhead.
