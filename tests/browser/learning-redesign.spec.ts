@@ -80,7 +80,9 @@ test('Git saves staged A while the later edit B remains in the working file', as
 test('AI examples tie changed context to independently checkable behavior', async ({ page }) => {
   await page.goto('/chapters/02-ai-literacy/02.01')
   await expect(page.getByText('Add reminders and make completed tasks disappear.')).toBeVisible()
-  await page.getByRole('button', { name: 'Include the requirement' }).press('Enter')
+  const include = page.getByRole('button', { name: 'Include the requirement' })
+  await expect(include).toBeEnabled()
+  await include.press('Enter')
   await expect(page.getByText('Try one open task and one completed task.', { exact: false })).toBeVisible()
   await expect(page.getByText('Add reminders and make completed tasks disappear.')).toHaveCount(0)
 })
