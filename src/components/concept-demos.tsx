@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useInteractive } from './use-interactive'
 
 export function NotebookProgram() {
@@ -60,21 +61,69 @@ export function NotebookProgram() {
 
 const replies = {
   vague: { request: 'Improve my task list.', reply: 'Add reminders and make completed tasks disappear.', evidence: 'The request leaves the desired behavior open. Hiding completed tasks is a suggestion without a stated requirement.' },
-  specific: { request: 'Keep completed tasks visible. Show their count separately. Use the existing task list.', reply: 'Read each task’s completed flag and count the completed ones.', evidence: 'Try one open task and one completed task. The list must still show both tasks and the completed count must be 1.' },
+  specific: { request: 'Keep completed tasks visible. Show their count separately. Use the existing task list.', reply: 'The planner now shows both tasks and reports one completed task.', evidence: 'Try one open task and one completed task. The list must still show both tasks and the completed count must be 1.' },
 }
 
+const plannerTasks = [{ title: 'Read notes', done: false }, { title: 'Submit exercise', done: true }]
+const observations = {
+  none: null,
+  full: { rows: plannerTasks, completed: 1 },
+  hidden: { rows: plannerTasks.filter(task => !task.done), completed: 1 },
+}
+type ClaimVerdict = 'Supported' | 'Contradicted' | 'Unverified'
+
 export function AIConversation() {
+  const interactive = useInteractive()
   const [version, setVersion] = useState<keyof typeof replies>('vague')
+  const [record, setRecord] = useState<keyof typeof observations>('none')
+  const [classification, setClassification] = useState<ClaimVerdict | null>(null)
   const { request, reply, evidence } = replies[version]
+  const observed = observations[record]
+  const verdict = !observed ? 'Unverified' : observed.rows.length === 2 && observed.completed === 1 ? 'Supported' : 'Contradicted'
+  const reason = !observed ? 'No planner result was supplied. The reply alone cannot establish what the planner does.'
+    : verdict === 'Supported' ? 'Both tasks are visible and one is marked complete. The displayed count is 1.'
+    : 'The displayed count is 1, but Submit exercise is missing. The claim says both tasks are visible.'
   return <section className="concept">
     <h2>Same goal, different information</h2>
     <p>A language model generates text from the context it receives. It cannot read your unstated requirements. Add a constraint to the example request and compare the two authored replies.</p>
-    <button className="button" aria-pressed={version === 'specific'} onClick={() => setVersion(version === 'vague' ? 'specific' : 'vague')}>Include the requirement</button>
+    <button className="button" disabled={!interactive} aria-pressed={version === 'specific'} onClick={() => {
+      setVersion(version === 'vague' ? 'specific' : 'vague')
+      setRecord('none')
+      setClassification(null)
+    }}>Include the requirement</button>
     <ol className="conversation-example">
       <li><strong>Student</strong><span>{request}</span></li>
       <li><strong>Illustrative reply</strong><span>{reply}</span></li>
       <li><strong>Independent check</strong><span>{evidence}</span></li>
     </ol>
+    {version === 'specific' && <section aria-labelledby="planner-claim-heading">
+      <h3 id="planner-claim-heading">What does the planner actually show?</h3>
+      <label>Planner result to inspect
+        <select value={record} onChange={event => {
+          const value = event.target.value
+          if (value === 'none' || value === 'full' || value === 'hidden') setRecord(value)
+          setClassification(null)
+        }}>
+          <option value="none">No result supplied</option>
+          <option value="full">Planner run A</option>
+          <option value="hidden">Planner run B</option>
+        </select>
+      </label>
+      <section className="claim-observation" aria-label="Observed planner result">
+        {observed ? <>
+          <h4>Tasks</h4>
+          <ul>{observed.rows.map(task => <li key={task.title}>{task.title} · {task.done ? 'Done' : 'Open'}</li>)}</ul>
+          <p>Completed tasks: {observed.completed}</p>
+        </> : <p>No observation attached.</p>}
+      </section>
+      <fieldset className="claim-classification controls">
+        <legend>How does this evidence bear on the claim?</legend>
+        {(['Supported', 'Contradicted', 'Unverified'] as const).map(choice =>
+          <button key={choice} className="button" aria-pressed={classification === choice} onClick={() => setClassification(choice)}>{choice}</button>
+        )}
+      </fieldset>
+      <p role="status">{classification && <>{classification === verdict ? 'That fits the evidence. ' : `The evidence makes this claim ${verdict.toLowerCase()}. `}{reason}</>}</p>
+    </section>}
     <p className="caption">These are written examples. No AI service is called.</p>
   </section>
 }
@@ -117,6 +166,7 @@ export function BrowserExchange() {
     <button className="button" onClick={() => setPhase(current => current === 2 ? -1 : current + 1)}>{['Show response', 'Show page', 'Reset exchange'][phase] ?? 'Ask for the page'}</button>
     <p role="status">{phase >= 0 ? <><strong>{exchange[phase][0]}. </strong>{exchange[phase][1]}</> : 'Follow the message out to the server and the answer back.'}</p>
     <p className="caption">This walkthrough models the messages. It sends no network request.</p>
+    <p><Link className="inline-lesson-link" href="/chapters/04-software-web/04.01">See what HTML, CSS and JavaScript each contribute.</Link></p>
   </section>
 }
 
@@ -147,20 +197,21 @@ export function BranchGraph() {
 }
 
 export function TestComparison() {
+  const interactive = useInteractive()
   const [trim, setTrim] = useState(false)
   const cases = [{ title: 'Read notes', want: true }, { title: '', want: false }, { title: '   ', want: false }]
-  return <section className="concept">
-    <h2>Why did a blank title pass the test?</h2>
+  return <section className="concept" aria-labelledby="title-tests-heading">
+    <h2 id="title-tests-heading">Why did the program accept a blank title?</h2>
     <p>The planner should keep titles that contain text and reject empty titles and titles made only of spaces. The current rule checks length. Three spaces still count as three characters.</p>
-    <label className="check-line"><input type="checkbox" checked={trim} onChange={event => setTrim(event.target.checked)} /> Remove outside whitespace before checking length</label>
+    <label className="check-line"><input type="checkbox" disabled={!interactive} checked={trim} onChange={event => setTrim(event.target.checked)} /> Remove outside whitespace before checking length</label>
     <p><code>{trim ? 'title.trim().length > 0' : 'title.length > 0'}</code></p>
-    <table className="lesson-comparison"><caption>Expected behavior against the current rule</caption><thead><tr><th scope="col">Input</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Result</th></tr></thead><tbody>
+    <table className="lesson-comparison"><caption>Compare what the program does with what the rule requires</caption><thead><tr><th scope="col">Input</th><th scope="col">Requirement</th><th scope="col">Program result</th><th scope="col">Test verdict</th></tr></thead><tbody>
       {cases.map(({ title, want }) => {
         const actual = (trim ? title.trim() : title).length > 0
-        return <tr key={title}><th scope="row">{title === '' ? 'Empty' : title.trim() ? title : '3 spaces'}</th><td>{want ? 'Accept' : 'Reject'}</td><td>{actual ? 'Accept' : 'Reject'}</td><td>{want === actual ? 'Pass' : 'Fail'}</td></tr>
+        return <tr key={title} className={want === actual ? undefined : 'test-mismatch'}><th scope="row">{title === '' ? 'Empty' : title.trim() ? title : '3 spaces'}</th><td>{want ? 'Accept' : 'Reject'}</td><td>{actual ? 'Accept' : 'Reject'}</td><td>{want === actual ? 'Pass' : 'Fail'}</td></tr>
       })}
     </tbody></table>
-    <p role="status">{trim ? 'All three cases match. Trimming turns the three spaces into an empty string first.' : 'One case fails: the rule accepts three spaces, but the requirement rejects them.'}</p>
+    <p role="status">{trim ? 'The program now rejects three spaces. The test passes because that result matches the requirement.' : 'The program accepts three spaces. The test fails because it expected the program to reject them.'}</p>
   </section>
 }
 

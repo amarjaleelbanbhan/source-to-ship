@@ -23,6 +23,8 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 04.01 — Files, runtime and dependencies
 
+**Teaching sequence.** Start with one HTML button and a visible task count. Switching off CSS changes the sample appearance without changing its behavior. Switching off JavaScript leaves the same button reachable but its click no longer changes the count. Use the trace exercise to inspect those two differences.
+
 **Stage caption.** “Follow the files that give a button meaning.”
 
 **Objective.** Identify the effects of removing CSS or a JavaScript source while leaving the HTML button.
@@ -57,7 +59,7 @@ Send file names and source snippets. Verify by toggling a file in a copy. Run th
 
 ### 04.02 — Browser and web
 
-**Teaching sequence.** Begin with one page request, response, and displayed heading. Introduce the layered HTML, CSS and JavaScript exercise afterward.
+**Teaching sequence.** Begin with one request and response. Link to 04.01 for the HTML, CSS and JavaScript layers. Then vary DNS, HTTPS and the resource path. Show a task list for a successful response, the server’s error page for a missing resource, and a browser connection message without an HTTP response for failed DNS or HTTPS.
 
 **Stage caption.** “A page request needs an address and a connection first.”
 

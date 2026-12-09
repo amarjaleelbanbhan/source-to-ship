@@ -12,12 +12,16 @@ import { AIConversation, BranchGraph, BrowserExchange, NetworkReach, NotebookPro
 import { ContextWindow, DebugTrace, FocusPreview, GitSnapshots, IterateTasks, TaskFormExample } from '@/components/applied-concepts'
 import { ArchitecturePaths, PreviewAndProduction, RecordAndDisplay, WeakAssertion } from '@/components/system-examples'
 import { lessonOrientation } from '@/course/lesson-orientation'
+import { BrowserLayers } from '@/components/web-examples'
+import { JourneyExample } from '@/components/journey-example'
+import { PerformanceLab, RefactorExample } from '@/components/verification-examples'
 
 const demonstrations = {
   '01.01': NotebookProgram, '01.04': TaskFormExample, '02.01': AIConversation, '02.02': ContextWindow,
-  '03.01': VariableMemory, '03.03': IterateTasks, '04.02': BrowserExchange, '07.02': FocusPreview,
+  '03.01': VariableMemory, '03.03': IterateTasks, '04.01': BrowserLayers, '04.02': BrowserExchange, '07.01': JourneyExample, '07.02': FocusPreview,
   '08.01': ArchitecturePaths, '10.01': GitSnapshots, '10.02': BranchGraph, '13.01': RecordAndDisplay, '14.02': DebugTrace,
-  '15.02': WeakAssertion, '16.01': TestComparison, '20.01': NetworkReach, '20.02': PreviewAndProduction,
+  '14.03': RefactorExample, '15.02': WeakAssertion, '16.01': TestComparison, '17.02': PerformanceLab,
+  '20.01': NetworkReach, '20.02': PreviewAndProduction,
 }
 
 type Props = { params: Promise<{ chapter: string; lesson: string }> }

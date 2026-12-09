@@ -19,19 +19,19 @@ export function clickPage(state: FilesState) {
 }
 
 export interface VisitInput { dns: boolean; https: boolean; path: '/' | '/missing' }
-export interface WebReceipt { receipt: string }
-export const initialVisit = { receipt: '—' }
+export interface WebReceipt { receipt: string; failure?: 'dns' | 'https' }
+export const initialVisit: WebReceipt = { receipt: '—' }
 export const initialVisitInput: VisitInput = { dns: true, https: true, path: '/' }
 export function visit(_: WebReceipt, input: VisitInput) {
   const steps: [number, string, WebReceipt?][] = []
   if (!input.dns) {
     const receipt = 'No HTTP response'
-    return sequence<WebReceipt>([[0, 'Name lookup failed'], [0, receipt, { receipt }]], receipt, 'dns', 0)
+    return sequence<WebReceipt>([[0, 'Name lookup failed'], [0, receipt, { receipt, failure: 'dns' }]], receipt, 'dns', 0)
   }
   steps.push([0, 'Name resolved'])
   if (!input.https) {
     const receipt = 'No HTTP response'
-    steps.push([1, 'HTTPS connection failed'], [1, receipt, { receipt }])
+    steps.push([1, 'HTTPS connection failed'], [1, receipt, { receipt, failure: 'https' }])
     return sequence(steps, receipt, 'https', 1)
   }
   const missing = input.path === '/missing'

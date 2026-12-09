@@ -89,6 +89,8 @@ Provide only synthetic IDs and relevant frames. Inspect the actual variables bef
 
 ### 14.03 — Refactor under a regression check
 
+**Teaching sequence.** Show before and after code for each patch and highlight the lines that change. Run the same two checks on both versions and show their expected results separately. Compare the repaired task lookup, the equivalent helper extraction and the helper that changes the blank-title rule.
+
 **Stage caption.** “Improve the structure while preserving the agreed behavior.”
 
 **Objective.** Distinguish a behavior-preserving extraction from a changing rule.

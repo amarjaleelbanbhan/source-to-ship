@@ -23,7 +23,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 02.01 — What an LLM does
 
-**Teaching sequence.** Compare two clearly labeled authored assistant replies to an underspecified request and a request with an observable requirement. Put independent evidence alongside the reply.
+**Teaching sequence.** Keep the assistant’s claim fixed while the learner checks three possible observations in the same planner. With no captured result the claim remains unverified. In run A both tasks appear and the completed count is one. In run B the count is still one but the completed task is missing. Explain the DOM and textContent before the technical evidence exercise, which transfers the same check to a browser claim.
 
 **Stage caption.** “A confident sentence still needs evidence.”
 

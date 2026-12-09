@@ -21,6 +21,8 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 07.01 — User journey and wireframe
 
+**Teaching sequence.** Compare two empty task screens. Let the learner use the keyboard to find an Add action, open the form and save a task. The first screen has no starting action in the new-user path. Returning from the planner menu exposes the action on both screens. Reveal the explanation after the learner has inspected the screens.
+
 **Stage caption.** “Follow someone from arriving on the page to finishing the task.”
 
 **Objective.** Find the first missing transition in a task-entry journey.

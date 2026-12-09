@@ -56,6 +56,8 @@ Supply recorded results and release criteria. Verify each linked result yourself
 
 ### 17.02 — Performance and representative evaluation
 
+**Teaching sequence.** Plot the three readings on one scale with a budget marker. Compare the identical median with the changing maximum. Show the browser and device, workload and timing procedure together. Withhold the budget verdict when those conditions are missing. Identify the readings as synthetic lab observations.
+
 **Stage caption.** “Keep the measurement tied to its conditions and sample.”
 
 **Objective.** Compare a lab sample against a stated budget without calling it field performance.

@@ -17,7 +17,7 @@ export function FilesWorkbench() {
     stations={state => [
       { name: 'Source files', body: <p className="paper-card mono">index.html<br />style.css<br />app.js</p> },
       { name: 'Runtime', body: <p className="gate">{state.loaded ? state.loaded.script ? 'Handler registered' : 'No handler' : 'Waiting for Load'}</p> },
-      { name: 'Document output', body: state.loaded ? <><span className={state.loaded.css ? 'paper-card' : undefined}>Add</span>
+      { name: 'Document output', body: state.loaded ? <><span className="sample-page-add" data-styled={state.loaded.css}>Add</span>
         <p className="mono">Count: {state.count}</p></> : <p>Document not loaded</p> },
     ]}
   />
@@ -35,7 +35,19 @@ export function VisitWorkbench() {
       { name: 'Name lookup', body: <p className="paper-card mono">planner.example</p> },
       { name: 'Secure transport', body: <p className="gate mono">HTTPS</p> },
       { name: 'Resource', body: <p className="mono">{input.path}</p> },
-      { name: 'Browser receipt', body: <p className="receipt">{state.receipt}</p> },
+      { name: 'Browser receipt', body: <>
+        <p className="mono">{state.receipt}</p>
+        <section className="browser-page-result" aria-label="Browser page result">
+          {state.receipt === 'HTTP 200' ? <>
+            <h3>Your tasks</h3><ul><li>Read notes</li><li>Submit exercise</li></ul>
+          </> : state.receipt === 'HTTP 404' ? <>
+            <h3>Page not found</h3><p>The browser displayed an error page from the server.</p>
+          </> : state.failure ? <>
+            <h3>Connection failed</h3>
+            <p>{state.failure === 'dns' ? 'DNS could not find the server’s address.' : 'The browser could not establish a secure connection.'} No page came back from the server.</p>
+          </> : <p>Send a request to see what the browser displays.</p>}
+        </section>
+      </> },
     ]}
   />
 }

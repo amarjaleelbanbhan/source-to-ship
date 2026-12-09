@@ -21,7 +21,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 16.01 — Oracles and boundaries
 
-**Teaching sequence.** Compare plain input, empty input, and spaces in a test result table. Switch the actual rule while keeping the expected results fixed. Transfer the idea to the cutoff exercise.
+**Teaching sequence.** Compare a plain title, an empty title and a title made of spaces. Show separately what the requirement says, what the program does and what the test reports. Highlight the disagreement when the program accepts spaces and the test fails. Trim the spaces, keep the requirement fixed and check why the test now passes.
 
 **Stage caption.** “Write the expected result before reading the implementation result.”
 
