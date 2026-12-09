@@ -83,6 +83,7 @@ dialog p { margin: 8px 0 12px; }
 .button.primary { border-left: 4px solid var(--accent); background: var(--accent-tint); font-weight: 600; }
 label:not(.check-line) { display: grid; gap: 4px; }
 .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; min-width: 0; }
+.controls > label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .machine-frame { background: var(--white); border: var(--line); }
 .machine-kicker { font-size: .7rem; padding: 6px 12px; border-bottom: var(--line); background: var(--stone); }
 .machine-inputs, .prediction { border: none; border-bottom: var(--line); padding: 9px 12px; margin: 0; background: var(--stone); }

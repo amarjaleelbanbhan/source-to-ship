@@ -42,6 +42,7 @@
 - The Markdown audit checked 495 internal links, 75 unique indexed lessons and 285 published scenario rows. The rendered export check parsed 102 HTML files and found 210 unique internal destinations, including anchors. The metadata command verifies the live mode list and both original reference hashes.
 - On `c7862c8`, `npm run lint`, `npm run typecheck`, `npm test` (209 checks), `npm run build` and Playwright (17 checks) passed locally. The [hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48238664621) passed all workflow steps on the same commit. The sweep operates all 75 default modes and representative alternate paths.
 - Visual review compared the prototype’s three 1440 CSS px scenes with final HTTP, agent and deployment screenshots. The desktop course uses the same paper, typography and mechanical primitives inside a persistent chapter shell. The agent stage separates advisory, permission and review controls. Deployment reachability and release promotion use separate modes. On narrow screens, stations stack in reading order. The screenshots supplied with the release capture these differences and the capstone.
+- A follow-up sweep visited the home page, glossary, every chapter and every lesson at 320 CSS px. After constraining the capstone prediction control to its stage, all 99 routes returned HTTP 200 without horizontal document overflow. The capstone browser test also checks the width after exercising both assessment outcomes.
 
 ## Performance
 
