@@ -119,7 +119,18 @@ export function BaselineWorkbench() {
       <Switch label="Baseline passes" value={input.baseline} setValue={baseline => set({ ...input, baseline })} />
       <Switch label="Single slice" value={input.narrow} setValue={narrow => set({ ...input, narrow })} />
     </>}
-    stations={(state, input) => panels([['Baseline', 'Original C0'], ['Proposed delivery', input.narrow ? 'Create form + validate + append' : 'Full rewrite'], ['Edit gate', state.outcome]])}
+    stations={(state, input, reviewed) => panels([
+      ['Before any edits', <>
+        <p>Open the original planner (C0). Expect the existing task to appear.</p>
+        <ul><li>Check class schedule</li></ul>
+        {reviewed && <p>Last starting check: {reviewed.baseline ? '“Check class schedule” appeared.' : 'The list opened empty. The existing task was missing.'}</p>}
+      </>],
+      ['Proposed delivery', input.narrow ? <>
+        <p>Enter “Read lecture notes” and save. The proposed change should show both tasks.</p>
+        <ul><li>Check class schedule</li><li>Read lecture notes</li></ul>
+      </> : <p>Rewrite the list, storage and layout as well as adding task entry. The extra changes make a failure harder to isolate.</p>],
+      ['Edit gate', state.outcome],
+    ])}
   />
 }
 export function PatchWorkbench() {
@@ -167,9 +178,17 @@ export function HandoffWorkbench() {
       <Switch label="Checks observed" value={input.checks} setValue={checks => set({ ...input, checks })} />
       <Switch label="Known limitation recorded" value={input.limitation} setValue={limitation => set({ ...input, limitation })} />
     </>}
-    stations={(state, input) => panels([['Scoped diff', state.committed ? 'Clean' : 'Pending'], ['Evidence packet',
-      [input.scope && 'Scope', input.checks && 'Checks', input.limitation && 'Limitation'].filter(Boolean).join(', ') || 'Empty'],
-      ['Commit track', state.committed ? 'HEAD C1' : 'HEAD C0']])}
+    stations={(state, input, reviewed) => {
+      const packet = reviewed ?? input
+      return panels([['Change under review', state.committed ? 'Task-entry change recorded in C1' : 'Pending: add title field and append one valid task'],
+        [reviewed ? 'Evidence at last attempt' : 'Evidence packet to submit', <ul key="evidence-packet">
+          <li>{packet.scope ? 'Scope: title field and list update. Existing task stays.' : 'Change review missing.'}</li>
+          <li>{packet.checks ? 'Fixture check: “Read lecture notes” appeared once. A blank title left the list unchanged.' : 'Observed result missing.'}</li>
+          <li>{packet.limitation ? 'Limitation: this first version holds tasks only until reload.' : 'Known limitation missing.'}</li>
+        </ul>],
+        ['Commit track', state.committed ? 'HEAD C1' : 'HEAD C0'],
+      ])
+    }}
   />
 }
 

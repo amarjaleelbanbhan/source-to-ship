@@ -14,14 +14,26 @@ import { ArchitecturePaths, PreviewAndProduction, RecordAndDisplay, WeakAssertio
 import { lessonOrientation } from '@/course/lesson-orientation'
 import { BrowserLayers } from '@/components/web-examples'
 import { JourneyExample } from '@/components/journey-example'
+import { PlannerSaveExample } from '@/components/planner-save-example'
 import { PerformanceLab, RefactorExample } from '@/components/verification-examples'
 
 const demonstrations = {
   '01.01': NotebookProgram, '01.04': TaskFormExample, '02.01': AIConversation, '02.02': ContextWindow,
   '03.01': VariableMemory, '03.03': IterateTasks, '04.01': BrowserLayers, '04.02': BrowserExchange, '07.01': JourneyExample, '07.02': FocusPreview,
-  '08.01': ArchitecturePaths, '10.01': GitSnapshots, '10.02': BranchGraph, '13.01': RecordAndDisplay, '14.02': DebugTrace,
-  '14.03': RefactorExample, '15.02': WeakAssertion, '16.01': TestComparison, '17.02': PerformanceLab,
+  '07.03': PlannerSaveExample, '08.01': ArchitecturePaths, '10.01': GitSnapshots, '10.02': BranchGraph, '13.01': RecordAndDisplay, '14.02': DebugTrace,
+  '14.03': RefactorExample, '15.01': AntiSlopExample, '15.02': WeakAssertion, '16.01': TestComparison, '17.02': PerformanceLab,
   '20.01': NetworkReach, '20.02': PreviewAndProduction,
+}
+
+function AntiSlopExample() {
+  return <section className="concept prose" aria-labelledby="anti-slop-paradox">
+    <h2 id="anti-slop-paradox">The anti-slop paradox</h2>
+    <p>We use this working term in Book 01 for a failure that can happen when you ask AI to avoid generic work. The result follows your style rules and still leaves the user unable to do the job.</p>
+    <blockquote>Avoid trendy gradients, banned words and generic SaaS cards.</blockquote>
+    <p>A lesson can meet that brief with a plain comparison, rename placeholders “Version A” and “Version B,” and reveal the winner. In an earlier Book 01 planner lesson, a learner could compare tidy wireframes yet leave without knowing why to test an empty list before accepting an AI design.</p>
+    <blockquote>Teach a beginner to check whether someone can save their first task. Give them an empty planner to try. Ask where the person gets stuck and let them repair that step. Give them a different screen and ask them to apply their own check before showing feedback.</blockquote>
+    <p>Ask a beginner to explain the person’s goal, point to the blocked action and apply the fix on an unfamiliar screen without hints. Carry the same approach into code review below. Give a save a distinctive title and follow the value from the attempted write to the visible list.</p>
+  </section>
 }
 
 type Props = { params: Promise<{ chapter: string; lesson: string }> }
@@ -68,7 +80,7 @@ export default async function LessonPage({ params }: Props) {
       {!orientation && !Demonstration && <p className="caption">{lesson.caption}</p>}
     </header>
     {Demonstration && <Demonstration />}
-    {orientation && <section className="lesson-orientation">
+    {orientation && !chapter.slug.startsWith('07-') && <section className="lesson-orientation">
       <h2>{orientation.heading}</h2>
       <p>{orientation.explain}</p>
       {orientation.sequence && <ol className="orientation-sequence">
@@ -81,11 +93,11 @@ export default async function LessonPage({ params }: Props) {
       <p><strong>Objective</strong> {lesson.objective}</p><Text source={lesson.inspection} />
       <h3>Defect and repair</h3><Text source={lesson.defect} />
     </Drawer>
-    <Drawer title="AI collaboration prompt">
+    {lesson.id !== '07.01' && <Drawer title="AI collaboration prompt">
       <blockquote>{lesson.prompt}</blockquote>
       {lesson.promptContext && <Text source={lesson.promptContext} />}
       <CopyText text={lesson.prompt} kind="prompt" />
-    </Drawer>
+    </Drawer>}
     <section className="lesson-practice prose" aria-labelledby="independent-practice">
       <h2 id="independent-practice">Independent practice</h2>
       <Text source={lesson.practice} /><Text source={lesson.completion} />

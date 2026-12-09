@@ -134,20 +134,25 @@ export function FocusPreview() {
   const [clear, setClear] = useState(false)
   const [width, setWidth] = useState(320)
   const [saved, setSaved] = useState('')
+  const [tasks, setTasks] = useState<string[]>([])
   return <section className="concept">
     <h2>Can you add a task without a mouse?</h2>
-    <p>Tab into the example form. In the cramped version the instruction disappears as you type. Turn on a visible label, then narrow the form and see how the controls wrap.</p>
+    <p>Sam found Add in the last lesson. Now try to finish the same task using only keys. Tab moves focus, the outline showing where your next key press will act. Shift+Tab moves back.</p>
+    <p>Tab to the title and start typing. The hint inside the field disappears. Keep the label visible, move the form width slider left, then Tab to Save example and press Enter. Check that you can see the label, focus outline and saved title at the narrow width.</p>
     <label className="check-line"><input type="checkbox" checked={clear} onChange={event => setClear(event.target.checked)} /> Keep the label visible above the field</label>
     <label>Preferred form width <input type="range" min={180} max={460} step={10} value={width} onChange={event => setWidth(event.target.valueAsNumber)} /></label>
     <form className="focus-preview" style={{ width }} onSubmit={event => {
       event.preventDefault()
       const title = String(new FormData(event.currentTarget).get('title') ?? '').trim()
+      if (title) setTasks(previous => [...previous, title])
       setSaved(title ? 'Saved ' + title + ' in this example.' : 'Type a title before saving.')
     }}>
       <label><span className={clear ? undefined : 'sr-only'}>Example task title</span><input name="title" placeholder={clear ? undefined : 'Example task title'} /></label>
       <button className="button">Save example</button>
     </form>
     <p role="status">{saved}</p>
+    {tasks.length > 0 && <ul aria-label="Example tasks">{tasks.map((title, index) => <li key={index}>{title}</li>)}</ul>}
+    <p>Your Tab presses here move actual browser focus. The separate model below illustrates a different defect, a control that responds to clicks but cannot be reached with Tab. Its “Repaired fixture” switch changes only that model.</p>
   </section>
 }
 

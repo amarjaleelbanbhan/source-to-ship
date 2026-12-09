@@ -9,7 +9,7 @@ import {
 } from '@/sim/planning'
 import {
   checkLayout, initialJourney, initialLayout, initialSave, saveTask, walkJourney,
-  type JourneyInput, type LayoutInput, type SaveInput, type SaveState,
+  type JourneyInput, type JourneyState, type LayoutInput, type SaveInput, type SaveState,
 } from '@/sim/ux'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
@@ -111,26 +111,44 @@ export function ScopeWorkbench() {
   />
 }
 export function AcceptanceWorkbench() {
+  const existing = ['Check class schedule', 'Bring notebook']
+  const titles = { blank: '   ', '80': 'A'.repeat(80), '81': 'A'.repeat(81) }
+  const titlesInList = (title?: string) => <ul>
+    {existing.map(task => <li key={task}>{task}</li>)}
+    {title !== undefined && <li style={{ overflowWrap: 'anywhere' }}>{title.trim() || '(blank title)'}</li>}
+  </ul>
   return <TechnicalExercise id="06.03" initial={unreviewed} initialInput={{ title: 'blank', proposesAdd: true } satisfies AcceptanceInput}
     ticket="Acceptance case" results={['Matches', 'Revise expectation']} actions={[{ label: 'Review case', run: reviewAcceptance }]}
     controls={(input: AcceptanceInput, set) => <>
-      <Selector label="Title fixture" value={input.title} items={[['blank', 'Blank'], ['80', '80 ASCII letters'], ['81', '81 ASCII letters']]}
+      <Selector label="Title fixture" value={input.title} items={[['blank', 'Three spaces'], ['80', '80 letters A'], ['81', '81 letters A']]}
         setValue={title => set({ ...input, title })} />
       <Switch label="Expect one row added" value={input.proposesAdd} setValue={proposesAdd => set({ ...input, proposesAdd })} />
     </>}
-    stations={(state, input) => desk('Prior rows: 2', input.proposesAdd ? 'Add one' : 'Reject without mutation', state.verdict,
-      ['Starting state', 'Expected result', 'Acceptance review'])}
+    stations={(state, input, reviewed) => desk(
+      <>{titlesInList()}<p>Try: {input.title === 'blank' ? 'three spaces' : `${input.title} letters A`}</p></>,
+      titlesInList(input.proposesAdd ? titles[input.title] : undefined),
+      <>{reviewed && <p>Last reviewed title: {reviewed.title === 'blank' ? 'three spaces' : `${reviewed.title} letters A`}</p>}
+        {reviewed && titlesInList((state.verdict === 'Matches') === reviewed.proposesAdd ? titles[reviewed.title] : undefined)}
+        <p>{state.verdict}</p></>,
+      ['Starting list', 'Your expected list', 'List after the modeled action'],
+    )}
   />
 }
 export function JourneyWorkbench() {
-  return <TechnicalExercise id="07.01" initial={initialJourney} initialInput={{ complete: true, returning: false } satisfies JourneyInput}
-    ticket="Task journey" results={['Task appears', 'Journey blocked']} actions={[{ label: 'Walk through', run: walkJourney }]}
-    controls={(input: JourneyInput, set) => <>
-      <Switch label="Complete wireframe" value={input.complete} setValue={complete => set({ ...input, complete })} />
-      <Switch label="Returning user" value={input.returning} setValue={returning => set({ ...input, returning })} />
-    </>}
-    stations={(state, input) => desk(input.returning ? 'Returning user' : 'New user',
-      input.complete || input.returning ? 'Add task control' : 'Blank empty state',
+  const arrivals = {
+    empty: { complete: false, returning: false },
+    repaired: { complete: true, returning: false },
+    returning: { complete: false, returning: true },
+  } satisfies Record<string, JourneyInput>
+  type Arrival = keyof typeof arrivals
+  return <TechnicalExercise<JourneyState, Arrival> id="07.01" initial={initialJourney} initialInput="repaired"
+    ticket="Task journey" results={['Task appears', 'Journey blocked']}
+    actions={[{ label: 'Walk through', run: (state, input) => walkJourney(state, arrivals[input]) }]}
+    controls={(input, set) => <Selector label="Planner starting point" value={input} setValue={set} items={[
+      ['empty', 'Screen A, empty'], ['repaired', 'Screen with Add, empty'], ['returning', 'Screen A, existing task'],
+    ]} />}
+    stations={(state, input) => desk(arrivals[input].returning ? 'Returning user' : 'New user',
+      arrivals[input].complete || arrivals[input].returning ? 'Add task control' : 'Blank empty state',
       <><p>{state.tasks} tasks</p><p>{state.outcome}</p></>, ['Arrival', 'Wireframe', 'Completed task'])}
   />
 }
