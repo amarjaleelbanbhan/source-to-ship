@@ -52,7 +52,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 Supply literal values and language. Verify with a local browser console. Predict all three outcomes before using AI.
 
-**Independent practice.** In the console enter the three stage expressions and inspect the returned types using typeof.
+**Independent practice.** Open your local counter and select Console in the browser developer tools. The Console runs small JavaScript expressions and displays their results. Type `typeof (2 + 3)` and press Enter. Then try `typeof ("2" + 3)` and `"2" + 3`. Which result tells you the kind of value, and which shows the value itself?
 
 **Completion evidence.** Match values and types on all three workbench cases and submit one local expression containing mixed types. Record the local submission as **External practice · self-attested**.
 
@@ -190,7 +190,22 @@ Supply the function and list. Compare array length and record contents before an
 
 Supply the handler and desired states. Trace fulfillment independently and confirm the catch path with a deliberately rejected local promise.
 
-**Independent practice.** Create a button in a throwaway copy that awaits Promise.reject(new Error('Load failed')) and displays the caught message. Then try Promise.resolve with two titles.
+**Independent practice.** From the Console on your local counter, try the example below. The call to `load` runs a short pretend load. `await` waits for the result. If the promise rejects, execution moves to `catch`. Predict the final message, run it and record what your browser prints.
+
+```js
+async function load() {
+  try {
+    console.log('Loading');
+    const titles = await Promise.reject(new Error('Load failed'));
+    console.log('Tasks: ' + titles.length);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+load();
+```
+
+Replace `Promise.reject(new Error('Load failed'))` with `Promise.resolve(['Pack lunch', 'Bring notebook'])` and run the example again. Compare the two messages that follow Loading. Then change the list to one title and predict the result before you run it.
 
 **Completion evidence.** Show one fulfilled and one error state with no stale count and provide the local outputs. Record the local submission as **External practice · self-attested**.
 

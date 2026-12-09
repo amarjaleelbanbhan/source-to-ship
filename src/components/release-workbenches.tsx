@@ -172,11 +172,14 @@ export function RubricWorkbench() {
     ticket="Scoring record" results={['Revision required', 'Score threshold met; verify independent exercise', 'Completion held']}
     actions={[{ label: 'Assess rubric', run: assessRubric }]}
     controls={(input: RubricInput, set) => <Selector label="Rubric fixture" value={input.fixture}
-      items={[['full', 'Full 100'], ['incomplete', 'Incomplete 74'], ['passing', 'Passing 75'], ['critical', 'Critical issue 91']]}
+      items={[['incomplete', 'Workshop signup'], ['passing', 'Tool lending'], ['critical', 'Rehearsal calendar'], ['full', 'Book swap']]}
       setValue={fixture => set({ fixture })} />}
     stations={(state, input) => stations([['Category scores', <dl key="scores">{rubricCategories.map((label, i) => <div key={label}>
       <dt>{label}</dt><dd className="mono">{rubric[input.fixture].scores[i]}</dd></div>)}</dl>],
-      ['Integrity gate', rubric[input.fixture].veto ? 'Critical blocker' : 'No blocker recorded'], ['Independent assessment', state.outcome]])}
+      ['Submission evidence', rubric[input.fixture].veto
+        ? 'The submission claims a recorded keyboard check on this app. The recording shows a different app, and the submitter confirmed the candidate check was never run.'
+        : 'The synthetic submission has no recorded integrity issue. A reviewer still needs to observe the independent change.'],
+      ['Independent assessment', state.outcome]])}
   />
 }
 

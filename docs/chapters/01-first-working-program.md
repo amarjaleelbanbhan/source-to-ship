@@ -84,7 +84,7 @@ Provide the three public fixture values. Compare the resulting trace by hand. Sk
 
 Paste the starter script. Check both quotes against the file. Use the browser yourself to resolve disagreement.
 
-**Independent practice.** In a copy of the starter, comment out the addEventListener call and see what changes. Restore it and repeat.
+**Independent practice.** Make a copy of `counter.html`. Find the line that contains `.addEventListener('click', () => {` and the matching `});` just above `</script>`. Put `/*` on its own line before the first line and `*/` on its own line after the last one. The browser skips the JavaScript between these comment marks. Save, reload, and press Add one task. Record the count. Remove both marks, reload, and press Add one task again.
 
 **Completion evidence.** Match the three trace events to their roles and show that the restored button changes the count. Record the local submission as **External practice · self-attested**.
 

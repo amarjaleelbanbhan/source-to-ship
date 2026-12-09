@@ -21,6 +21,8 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 15.01 — Trace the real path
 
+**Teaching sequence.** Introduce the anti-slop paradox as Book 01’s working term. Compare a prohibition on generic visual style with a brief that requires a beginner to find and repair a blocked first-task path, then carry the same check into an audit of the visible list and stored title.
+
 **Stage caption.** “Check whether the control actually uses the result it claims to show.”
 
 **Objective.** Locate and demonstrate a disconnected UI or discarded storage error.

@@ -119,7 +119,7 @@ Include IDs and sorted display. Confirm using a second record. Implement the fix
 
 Share adapter text with synthetic data. Validate schema and run local reload/failure checks yourself.
 
-**Independent practice.** Implement the reference envelope and persist CRUD. Reload, inspect the exact key, then check a synthetic corrupt record in a separate copy and document recovery.
+**Independent practice.** Use the [planner's saved-data example](https://github.com/amarjaleelbanbhan/source-to-ship/blob/eabb4337ac4e908fab5b68542a308938b8476b20/docs/reference-project.md#domain-and-local-storage). Store the version, next task ID and task list together at `student-task-planner:v1`. In your own planner, add, read, edit and delete a synthetic task. Reload and compare the resulting list with the stored value. Then try damaged data in a separate copy and record what the planner preserves and how it offers recovery.
 
 **Completion evidence.** Run healthy and corrupt fixtures. Submit reload results and evidence that failure did not overwrite prior data. Record the local submission as **External practice · self-attested**.
 

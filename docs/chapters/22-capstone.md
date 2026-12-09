@@ -97,9 +97,9 @@ Provide sanitized logs and commit hashes. Verify by reproducing from a fresh cop
 
 **Inspection drawer.** Select one critical path and trace its inputs, dependencies, state changes and output. A reviewer then requests an unpracticed small change or diagnosis. Predict a case, edit without AI assistance, run checks and explain the actual result. The stage uses a grading fixture and cannot certify external skill.
 
-**Controls and state.** Select rubric card Full 100, Incomplete 74, Passing 75 or Critical issue 91. Assess checks safety/integrity veto before comparing total >=75. Show category points and decision. See scoring and evidence rules below.
+**Controls and state.** Select a named synthetic submission. Read the evidence and predict the result from the category points before running Assess rubric. Assessment checks the safety and integrity veto before comparing the total with 75. See scoring and evidence rules below.
 
-**Reset state.** Incomplete 74; no evaluation.
+**Reset state.** Workshop signup (Incomplete 74); no evaluation.
 
 **Trace and acceptance fixtures.** Rows are Given the listed inputs, When the learner runs the action, Then show the ordered lesson events and final readout. The first row is the guided demonstration. Later rows are modification cases. Each arrow advances a stage checkpoint. Event text serves as the log and the visible station label or receipt. Interpret transitions using the lesson rules and the shared contract.
 

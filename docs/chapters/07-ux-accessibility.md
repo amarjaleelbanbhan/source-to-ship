@@ -21,7 +21,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 07.01 — User journey and wireframe
 
-**Teaching sequence.** Compare two empty task screens. Let the learner use the keyboard to find an Add action, open the form and save a task. The first screen has no starting action in the new-user path. Returning from the planner menu exposes the action on both screens. Reveal the explanation after the learner has inspected the screens.
+**Teaching sequence.** Sam needs to save a first task. Define UI, UX and wireframe through that goal. Show how asking for a tidy planner can yield a populated sketch that leaves out the first action on an empty list. Walk two simulated AI drafts, identify the first blocked step, repair the empty screen and test it. Have the learner write an acceptance check and use it on an unfamiliar example with an inactive Add before revealing feedback. The separate returning-user fixture starts with one existing task and exposes Add on both screens.
 
 **Stage caption.** “Follow someone from arriving on the page to finishing the task.”
 
@@ -29,7 +29,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 **Inspection drawer.** A journey describes what a person is trying to achieve. A wireframe places controls and feedback before implementation. Empty, saving, success and error screens each have a next action.
 
-**Controls and state.** Select Complete wireframe or Blank empty state and fixture New user or Returning user. Walk through arriving, locating input and submitting valid title. Empty state omission blocks new user; returning user can see the rendered add control in both.
+**Controls and state.** The separate progress model offers Screen A empty, screen with Add empty, and Screen A with an existing task. Walk through arriving, locating input and submitting a valid title. Empty state omission blocks the new user. The returning-user route can add to an existing list.
 
 **Reset state.** Complete wireframe; New user; 0 tasks.
 
@@ -49,7 +49,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 Supply both empty and populated frames. Treat the result as a review hypothesis. Observe a real walkthrough yourself.
 
-**Independent practice.** Sketch empty, populated and retry states on paper. Ask a peer or perform and label a scripted walkthrough.
+**Independent practice.** Sketch the empty and populated states of your planner. Try the first-task check with a title you chose. On the working page, use Tab to find Add and look for the exact title once. Ask a peer to try the sketch without telling them where to start, or perform and label a scripted walkthrough.
 
 **Completion evidence.** Repair the stage's blocked path and provide a recorded next action for each frame. Record the local submission as **External practice · self-attested**.
 
