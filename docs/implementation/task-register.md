@@ -24,19 +24,19 @@ Route coverage and simulation delivery are separate. Implemented modes have tran
 | STS-04.03 | HTTP and API contracts | 4 | Implemented |
 | STS-04.04 | Authentication and SQL | 6 | Implemented |
 | STS-04.05 | Persistence | 4 | Implemented |
-| STS-05.01 | Problem and audience | 3 | Pending |
-| STS-05.02 | Alternatives and evidence | 4 | Pending |
-| STS-05.03 | Feasibility | 5 | Pending |
-| STS-05.04 | Decide and refine | 3 | Pending |
-| STS-06.01 | Observable requirements | 3 | Pending |
-| STS-06.02 | Cut scope and sequence | 4 | Pending |
-| STS-06.03 | Acceptance before code | 4 | Pending |
-| STS-07.01 | User journey and wireframe | 3 | Pending |
-| STS-07.02 | Keyboard, labels and reflow | 3 | Pending |
-| STS-07.03 | Saving, errors and feedback | 4 | Pending |
-| STS-08.01 | Choose system boundaries | 4 | Pending |
-| STS-08.02 | Data model and invariants | 5 | Pending |
-| STS-08.03 | Trade-offs and trust boundaries | 4 | Pending |
+| STS-05.01 | Problem and audience | 3 | Implemented |
+| STS-05.02 | Alternatives and evidence | 4 | Implemented |
+| STS-05.03 | Feasibility | 5 | Implemented |
+| STS-05.04 | Decide and refine | 3 | Implemented |
+| STS-06.01 | Observable requirements | 3 | Implemented |
+| STS-06.02 | Cut scope and sequence | 4 | Implemented |
+| STS-06.03 | Acceptance before code | 4 | Implemented |
+| STS-07.01 | User journey and wireframe | 3 | Implemented |
+| STS-07.02 | Keyboard, labels and reflow | 3 | Implemented |
+| STS-07.03 | Saving, errors and feedback | 4 | Implemented |
+| STS-08.01 | Choose system boundaries | 4 | Implemented |
+| STS-08.02 | Data model and invariants | 5 | Implemented |
+| STS-08.03 | Trade-offs and trust boundaries | 4 | Implemented |
 | STS-09.01 | Terminal, path and version | 3 | Pending |
 | STS-09.02 | Lockfile and reproducible install | 4 | Pending |
 | STS-09.03 | Ports and configuration | 4 | Pending |

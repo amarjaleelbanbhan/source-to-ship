@@ -1,0 +1,201 @@
+'use client'
+import { useRef, type ReactNode } from 'react'
+import {
+  applyInvariant, assessEvidence, attachments, briefFields, briefText, candidates, claims, classify, costs,
+  evaluateCost, initialInvariants, inspectArchitecture, inspectDecision, inspectProblem, inspectScope,
+  problems, requirementCards, reviewAcceptance, reviewBoundary, scopeCost, scopeCosts, scopeItems, unreviewed,
+  type AcceptanceInput, type ArchitectureInput, type BoundaryInput, type ClassificationInput, type DecisionInput,
+  type EvidenceInput, type FeasibilityInput, type InvariantInput, type ProblemInput, type ScopeInput,
+} from '@/sim/planning'
+import {
+  checkLayout, initialJourney, initialLayout, initialSave, saveTask, walkJourney,
+  type JourneyInput, type LayoutInput, type SaveInput, type SaveState,
+} from '@/sim/ux'
+import { Machine, Selector, Switch } from './machine'
+
+function desk(input: ReactNode, rule: ReactNode, outcome: ReactNode, labels: [string, string, string]) {
+  return [
+    { name: labels[0], body: <div className="paper-card">{input}</div> },
+    { name: labels[1], body: <div className="gate">{rule}</div> },
+    { name: labels[2], body: <div className="receipt">{outcome}</div> },
+  ]
+}
+
+export function ProblemsWorkbench() {
+  return <Machine id="05.01" initial={unreviewed} initialInput={{ statement: 'solution' } satisfies ProblemInput} ticket="Problem card"
+    results={['Can investigate', 'Missing audience and observed obstacle', 'Missing specific situation']}
+    actions={[{ label: 'Inspect statement', run: inspectProblem }]}
+    controls={(input: ProblemInput, set) => <Selector label="Statement" value={input.statement}
+      items={[['solution', problems.solution], ['observed', 'Miss deadlines after dates change'], ['broad', problems.broad]]}
+      setValue={statement => set({ statement })} />}
+    stations={(state, input) => desk(problems[input.statement], 'Audience · situation · obstacle', state.verdict,
+      ['Problem statement', 'Evidence standard', 'Review receipt'])}
+  />
+}
+export function EvidenceWorkbench() {
+  return <Machine id="05.02" initial={unreviewed} initialInput={{ claim: 'paper', source: 'notes' } satisfies EvidenceInput} ticket="Evidence card"
+    results={['Supported for three synthetic participants', 'Supported in fixture', 'Unsupported population claim', 'Unsupported', 'Source out of scope']}
+    actions={[{ label: 'Assess claim', run: assessEvidence }]}
+    controls={(input: EvidenceInput, set) => <>
+      <Selector label="Claim" value={input.claim} items={[['paper', claims.paper], ['sync', claims.sync], ['calendar', claims.calendar]]}
+        setValue={claim => set({ ...input, claim })} />
+      <Selector label="Source card" value={input.source} items={[['notes', 'Sample notes'], ['manual', 'Product manual'], ['opinion', 'Generated opinion']]}
+        setValue={source => set({ ...input, source })} />
+    </>}
+    stations={(state, input) => desk(claims[input.claim], attachments[input.source], state.verdict,
+      ['Claim', 'Attached source', 'Scope of support'])}
+  />
+}
+export function FeasibilityWorkbench() {
+  return <Machine id="05.03" initial={unreviewed} initialInput={{ feature: 'offline', budget: '10', permission: false } satisfies FeasibilityInput}
+    ticket="Feature bid" results={['Feasible in fixture', 'Over budget', 'Permission unknown', 'Enter a whole budget from 0 to 15']}
+    actions={[{ label: 'Evaluate', run: evaluateCost }]}
+    controls={(input: FeasibilityInput, set) => <>
+      <Selector label="Feature" value={input.feature} items={[['offline', 'Offline list'], ['sync', 'Sync'], ['calendar', 'Reuse calendar']]}
+        setValue={feature => set({ ...input, feature })} />
+      <label>Budget<input inputMode="numeric" value={input.budget} onChange={event => set({ ...input, budget: event.target.value })} /></label>
+      <Switch label="Permission reviewed" value={input.permission} setValue={permission => set({ ...input, permission })} />
+    </>}
+    stations={(state, input) => desk('Feature cost: ' + costs[input.feature] + ' units', 'Budget: ' + input.budget + ' units', state.verdict,
+      ['Feature cost', 'Feasibility balance', 'Decision'])}
+  />
+}
+export function DecisionWorkbench() {
+  return <Machine id="05.04" initial={unreviewed}
+    initialInput={{ choice: 'simplify', cards: { Problem: true, Evidence: true, Metric: false, Unknown: false } } satisfies DecisionInput}
+    ticket="Decision brief" results={['Incomplete brief', 'Ready to discuss: build', 'Ready to discuss: reuse', 'Ready to discuss: simplify', 'Ready to discuss: abandon']}
+    actions={[{ label: 'Inspect decision', run: inspectDecision }]}
+    controls={(input: DecisionInput, set) => <>
+      <Selector label="Decision" value={input.choice} items={[['build', 'Build'], ['reuse', 'Reuse'], ['simplify', 'Simplify'], ['abandon', 'Abandon']]}
+        setValue={choice => set({ ...input, choice })} />
+      {briefFields.map(field => <Switch key={field} label={field} value={input.cards[field]}
+        setValue={attached => set({ ...input, cards: { ...input.cards, [field]: attached } })} />)}
+    </>}
+    stations={(state, input) => desk(input.choice, <ul>{briefFields.map(field =>
+      <li key={field}>{field}: {input.cards[field] ? briefText[field] : 'Missing'}</li>)}</ul>, state.verdict,
+      ['Proposed decision', 'Evidence checklist', 'Discussion docket'])}
+  />
+}
+export function ClassificationWorkbench() {
+  return <Machine id="06.01" initial={unreviewed}
+    initialInput={{ card: 'function', prediction: 'function' } satisfies ClassificationInput}
+    ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} actions={[{ label: 'Compare', run: classify }]}
+    controls={(input: ClassificationInput, set) => <>
+      <Selector label="Requirement card" value={input.card}
+        items={[['function', requirementCards.function], ['quality', requirementCards.quality], ['revise', requirementCards.revise]]}
+        setValue={card => set({ ...input, card })} />
+      <Selector label="Classify as" value={input.prediction} items={[['function', 'Function'], ['quality', 'Quality'], ['revise', 'Needs revision']]}
+        setValue={prediction => set({ ...input, prediction })} />
+    </>}
+    stations={(state, input) => desk(requirementCards[input.card], 'Can someone observe the result?', state.verdict,
+      ['Requirement', 'Measurement check', 'Classification'])}
+  />
+}
+export function ScopeWorkbench() {
+  return <Machine id="06.02" initial={unreviewed}
+    initialInput={{ Create: true, 'Mark done': true, Persist: true, Sync: false } satisfies ScopeInput}
+    ticket="Scope slip" results={['Sequence Create, Mark done, Persist', 'Sequence Create, Mark done', 'Over budget',
+      'Missing prerequisite: Create', 'Missing prerequisite: Persist', 'Missing required flow: Create', 'Missing required flow: Mark done']}
+    actions={[{ label: 'Inspect scope', run: inspectScope }]}
+    controls={(input: ScopeInput, set) => scopeItems.map(item => <Switch key={item} label={item + ' · ' + scopeCosts[item] + ' points'}
+      value={input[item]} setValue={include => set({ ...input, [item]: include })} />)}
+    stations={(state, input) => desk(scopeItems.filter(item => input[item]).join(', ') || 'Empty', scopeCost(input) + ' / 7 points', state.verdict,
+      ['Feature board', 'Scope budget', 'Delivery sequence'])}
+  />
+}
+export function AcceptanceWorkbench() {
+  return <Machine id="06.03" initial={unreviewed} initialInput={{ title: 'blank', proposesAdd: true } satisfies AcceptanceInput}
+    ticket="Acceptance case" results={['Matches', 'Revise expectation']} actions={[{ label: 'Review case', run: reviewAcceptance }]}
+    controls={(input: AcceptanceInput, set) => <>
+      <Selector label="Title fixture" value={input.title} items={[['blank', 'Blank'], ['80', '80 ASCII letters'], ['81', '81 ASCII letters']]}
+        setValue={title => set({ ...input, title })} />
+      <Switch label="Expect one row added" value={input.proposesAdd} setValue={proposesAdd => set({ ...input, proposesAdd })} />
+    </>}
+    stations={(state, input) => desk('Prior rows: 2', input.proposesAdd ? 'Add one' : 'Reject without mutation', state.verdict,
+      ['Starting state', 'Expected result', 'Acceptance review'])}
+  />
+}
+export function JourneyWorkbench() {
+  return <Machine id="07.01" initial={initialJourney} initialInput={{ complete: true, returning: false } satisfies JourneyInput}
+    ticket="Task journey" results={['Task appears', 'Journey blocked']} actions={[{ label: 'Walk through', run: walkJourney }]}
+    controls={(input: JourneyInput, set) => <>
+      <Switch label="Complete wireframe" value={input.complete} setValue={complete => set({ ...input, complete })} />
+      <Switch label="Returning user" value={input.returning} setValue={returning => set({ ...input, returning })} />
+    </>}
+    stations={(state, input) => desk(input.returning ? 'Returning user' : 'New user',
+      input.complete || input.returning ? 'Add task control' : 'Blank empty state',
+      <><p>{state.tasks} tasks</p><p>{state.outcome}</p></>, ['Arrival', 'Wireframe', 'Completed task'])}
+  />
+}
+export function LayoutWorkbench() {
+  return <Machine id="07.02" initial={initialLayout} initialInput={{ repaired: false, width: '320' } satisfies LayoutInput}
+    ticket="Focus probe" results={['Layout fits', 'Cannot complete']} actions={[{ label: 'Inspect keyboard path', run: checkLayout }]}
+    controls={(input: LayoutInput, set) => <>
+      <Switch label="Repaired fixture" value={input.repaired} setValue={repaired => set({ ...input, repaired })} />
+      <Selector label="Model viewport" value={input.width} items={[['320', '320 CSS px'], ['768', '768 CSS px']]} setValue={width => set({ ...input, width })} />
+    </>}
+    stations={(state, input) => desk(
+      <><p>Viewport: {input.width} CSS px</p><p>{input.repaired ? 'Panel wraps' : 'Fixed panel: 640 CSS px'}</p></>,
+      <><p>Focus: {state.focus}</p><p>{input.repaired ? 'Task title → Add task' : 'Placeholder alone · click-only Add'}</p></>,
+      state.receipt, ['Width gauge', 'Focus rail', 'Keyboard outcome'])}
+  />
+}
+export function SaveWorkbench() {
+  const titleRef = useRef<HTMLInputElement>(null)
+  return <Machine<SaveState, SaveInput> id="07.03" initial={initialSave} initialInput={{ title: 'Read notes', saveWorks: true } satisfies SaveInput}
+    ticket="Save request" results={['Task added', 'Draft retained', 'Nothing saved']} actions={[{ label: 'Add task', run: saveTask }]}
+    afterRun={(input, run) => run.result === 'Task added' ? { ...input, title: '' } : input}
+    onFinish={run => { if (run.evidence === 'invalid') titleRef.current?.focus() }}
+    controls={(input: SaveInput, set) => <>
+      <label>Task title<input ref={titleRef} value={input.title} onChange={event => set({ ...input, title: event.target.value })} /></label>
+      <Switch label="Save works" value={input.saveWorks} setValue={saveWorks => set({ ...input, saveWorks })} />
+    </>}
+    stations={(state, input) => desk(input.title || 'Empty draft', state.status,
+      <ul>{state.tasks.map((task, index) => <li key={index}>{task}</li>)}</ul>, ['Draft', 'Storage status', 'Task list'])}
+  />
+}
+export function BoundaryDesignWorkbench() {
+  return <Machine id="08.01" initial={unreviewed} initialInput={{ need: 'same', stack: 'browser' } satisfies BoundaryInput}
+    ticket="System boundary" results={['Same-device need met', 'Requirement gap', 'Additional operations', 'Requires identity and operating plan']}
+    actions={[{ label: 'Review system', run: reviewBoundary }]}
+    controls={(input: BoundaryInput, set) => <>
+      <Selector label="Requirement" value={input.need} items={[['same', 'Same device'], ['cross', 'Cross device']]} setValue={need => set({ ...input, need })} />
+      <Selector label="Stack" value={input.stack} items={[['browser', 'Browser only'], ['api', 'API + shared store']]} setValue={stack => set({ ...input, stack })} />
+    </>}
+    stations={(state, input) => desk(input.need === 'same' ? 'Same device' : 'Cross device',
+      <code>{input.stack === 'browser' ? 'Browser → local storage' : 'Browser → API → shared store'}</code>,
+      state.verdict, ['Requirement', 'System diagram', 'Boundary review'])}
+  />
+}
+export function InvariantWorkbench() {
+  return <Machine id="08.02" initial={initialInvariants} initialInput={{ record: 'good' } satisfies InvariantInput}
+    ticket="Task record" results={['Row accepted: 3', 'ID already exists', 'Expected boolean', 'Invalid title']}
+    actions={[{ label: 'Apply candidate', run: applyInvariant }]}
+    controls={(input: InvariantInput, set) => <Selector label="Candidate" value={input.record}
+      items={[['good', 'Valid record'], ['duplicate', 'Duplicate ID 2'], ['string', 'String flag'], ['blank', 'Blank title']]}
+      setValue={record => set({ record })} />}
+    stations={(state, input) => desk(<code>{JSON.stringify(candidates[input.record])}</code>, state.verdict,
+      <ul>{state.rows.map(row => <li key={row.id}>#{row.id} {row.title} · {row.completed ? 'Done' : 'Pending'}</li>)}</ul>,
+      ['Candidate', 'Invariant check', 'Accepted records'])}
+  />
+}
+export function ArchitectureWorkbench() {
+  return <Machine id="08.03" initial={unreviewed}
+    initialInput={{ stack: 'managed', need: 'cross', boundary: 'api', exit: false, terms: false } satisfies ArchitectureInput}
+    ticket="Architecture record" results={['Ready for decision review', 'Review blocked', 'Portability unknown', 'Terms unknown']}
+    actions={[{ label: 'Inspect decision', run: inspectArchitecture }]}
+    controls={(input: ArchitectureInput, set) => <>
+      <Selector label="Stack" value={input.stack} items={[['managed', 'Managed API'], ['static', 'Static + browser store']]}
+        setValue={stack => set({ ...input, stack })} />
+      <Selector label="Requirement" value={input.need} items={[['cross', 'Cross device'], ['same', 'Single device']]}
+        setValue={need => set({ ...input, need })} />
+      <Selector label="Trust boundary" value={input.boundary} items={[['api', 'Browser/API'], ['store', 'Browser/store']]}
+        setValue={boundary => set({ ...input, boundary })} />
+      <Switch label="JSON export" value={input.exit} setValue={exit => set({ ...input, exit })} />
+      <Switch label="Terms reviewed" value={input.terms} setValue={terms => set({ ...input, terms })} />
+    </>}
+    stations={(state, input) => desk(input.stack === 'managed' ? 'Managed API' : 'Static + browser store',
+      <ul><li>Boundary: Browser/{input.boundary}</li><li>Exit: {input.exit ? 'JSON export' : 'None'}</li><li>Terms: {input.terms ? 'Reviewed' : 'Unknown'}</li></ul>,
+      state.verdict, ['Architecture choice', 'Risk and portability', 'Decision review'])}
+  />
+}

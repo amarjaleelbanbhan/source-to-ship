@@ -14,3 +14,9 @@
 - Added all AI literacy and program execution modes. Updated the HTTP return path to use the receipt rail and represented permission denial with a drop toward the rejection area.
 - `npm test` passed 73 checks. Lint, type checking and the static build passed. The Chromium suite passed nine tests initially. A search for the visible task count also matched a hidden prediction option. Scoping the assertion to the task station made the tenth test pass without changing the application or the expected behavior.
 - The [first hosted checkpoint](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48233670349) passed on eac2625. The current checkpoint requires its own hosted run.
+
+## Planning and design
+
+- Completed Chapters 05–08 with evidence, scope, boundary, responsive journey and architecture decisions. Storage feedback retains a failed draft, clears only after commit, and focuses the title after validation failure.
+- `npm test` passed 106 checks. Lint, type checking, static build and 11 Chromium Playwright checks passed.
+- The [Foundations hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48234472229) passed on e50d4a6.

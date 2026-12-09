@@ -1,4 +1,4 @@
-export interface Checkpoint<T> { message: string; station: number; state?: T; path?: 'return' | 'reject' }
+export interface Checkpoint<T> { message: string; station: number; state?: T; path?: 'return' | 'reject'; pause?: boolean }
 export interface Run<T> { steps: Checkpoint<T>[]; result: string; evidence: string; cause: number }
 export interface Trace<T> {
   generation: number
@@ -45,7 +45,7 @@ export function traceReducer<T>(trace: Trace<T>, action: TraceAction<T>): Trace<
       return {
         ...trace, cursor, frontier: cursor,
         domain: trace.run.steps[cursor].state ?? trace.domain,
-        playing: trace.playing && cursor < trace.run.steps.length - 1,
+        playing: trace.playing && !trace.run.steps[cursor].pause && cursor < trace.run.steps.length - 1,
       }
     }
   }

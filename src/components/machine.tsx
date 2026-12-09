@@ -23,6 +23,8 @@ interface MachineProps<T, Input> {
   stations: (state: T, input: Input) => Station[]
   raw?: (state: T) => ReactNode
   ticket: string
+  afterRun?: (input: Input, run: Run<T>) => Input
+  onFinish?: (run: Run<T>) => void
 }
 
 type Choice<T> = readonly [T, string]
@@ -45,7 +47,7 @@ export function Switch({ label, value, setValue }: { label: string; value: boole
 export function Machine<T, Input>(props: MachineProps<T, Input>) {
   const { actions, id, initial, initialInput, results } = props
   const [trace, dispatch] = useReducer(traceReducer<T>, initialTrace(initial))
-  const [input, setInput] = useState(initialInput)
+  const [draft, setDraft] = useState({ value: initialInput, generation: 0 })
   const [runInput, setRunInput] = useState(initialInput)
   const [prediction, setPrediction] = useState('')
   const [capturedPrediction, setCapturedPrediction] = useState('')
@@ -60,6 +62,9 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   const locked = running || inHistory
   const run = trace.run
   const finished = run !== null && !locked
+  const input = locked ? runInput : finished && run && props.afterRun && draft.generation !== trace.generation
+    ? props.afterRun(runInput, run) : draft.value
+  function setInput(value: Input) { setDraft({ value, generation: trace.generation }) }
   const checkpoint = run?.steps[trace.cursor]
   const saved = run?.steps.slice(0, trace.cursor + 1).findLast(step => step.state !== undefined)
   const [startState, setStartState] = useState(initial)
@@ -82,6 +87,11 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
       ? previous : { ...previous, cases: [...previous.cases, run.evidence] })
   }, [capturedPrediction, finished, id, requiredCases, run])
 
+  const onFinish = props.onFinish
+  useEffect(() => {
+    if (run && finished) onFinish?.(run)
+  }, [finished, onFinish, run])
+
   function start(action: Action<T, Input>) {
     if (locked) return
     setCapturedPrediction(prediction)
@@ -93,7 +103,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   }
   function reset() {
     dispatch({ type: 'reset', domain: initial })
-    setInput(initialInput)
+    setDraft({ value: initialInput, generation: trace.generation + 1 })
     setRunInput(initialInput)
     setPrediction('')
     setCapturedPrediction('')

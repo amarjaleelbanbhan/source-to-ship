@@ -18,6 +18,12 @@ import {
   LoopWorkbench, PredicateWorkbench, PromptWorkbench, SnippetWorkbench, TypesWorkbench,
 } from './foundations'
 
+import {
+  AcceptanceWorkbench, ArchitectureWorkbench, BoundaryDesignWorkbench, ClassificationWorkbench, DecisionWorkbench,
+  EvidenceWorkbench, FeasibilityWorkbench, InvariantWorkbench, JourneyWorkbench, LayoutWorkbench, ProblemsWorkbench,
+  SaveWorkbench, ScopeWorkbench,
+} from './planning-workbenches'
+
 function HttpLedger() {
   return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
     ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
@@ -148,6 +154,19 @@ export function LiveWorkbench({ id }: { id: LiveLesson }) {
     case '04.03': return <ApiWorkbench />
     case '04.04': return <HttpLedger />
     case '04.05': return <PersistenceWorkbench />
+    case '05.01': return <ProblemsWorkbench />
+    case '05.02': return <EvidenceWorkbench />
+    case '05.03': return <FeasibilityWorkbench />
+    case '05.04': return <DecisionWorkbench />
+    case '06.01': return <ClassificationWorkbench />
+    case '06.02': return <ScopeWorkbench />
+    case '06.03': return <AcceptanceWorkbench />
+    case '07.01': return <JourneyWorkbench />
+    case '07.02': return <LayoutWorkbench />
+    case '07.03': return <SaveWorkbench />
+    case '08.01': return <BoundaryDesignWorkbench />
+    case '08.02': return <InvariantWorkbench />
+    case '08.03': return <ArchitectureWorkbench />
     case '11.01': return <BriefWorkbench />
     case '11.02': return <AgentGate />
     case '11.03': return <ApprovalWorkbench />
