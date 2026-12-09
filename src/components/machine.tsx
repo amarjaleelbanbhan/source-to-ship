@@ -19,7 +19,7 @@ interface MachineProps<T, Input> {
   initialInput: Input
   results: string[]
   actions: Action<T, Input>[]
-  controls: (input: Input, setInput: (input: Input) => void) => ReactNode
+  controls: (input: Input, setInput: (input: Input) => void, state: T) => ReactNode
   stations: (state: T, input: Input) => Station[]
   raw?: (state: T) => ReactNode
   ticket: string
@@ -124,7 +124,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
     <section className="machine-frame" aria-label="Simulation workbench">
       <div className="machine-kicker mono">SIMULATION · no external execution</div>
       <fieldset className="controls machine-inputs" disabled={locked}>
-        <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput)}
+        <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
       </fieldset>
       <div className="controls prediction">
         <label>What do you expect to happen?

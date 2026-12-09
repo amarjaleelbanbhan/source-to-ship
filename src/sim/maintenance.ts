@@ -7,7 +7,7 @@ export function correlate(_: Report, input: IncidentInput) {
   const all = input.reported && input.released && input.smoked
   if (input.released) steps.push('C2 deployed 10:01')
   if (input.reported) steps.push(all ? 'Report 10:03' : 'Report received')
-  if (input.smoked) steps.push(all ? 'Smoke failure 10:05' : 'C2 add failure confirmed')
+  if (input.smoked) steps.push(all || !input.reported ? 'Smoke failure 10:05' : 'C2 add failure confirmed')
   if (all) return report('Release correlated; cause unknown', 'correlated', ...steps)
   if (input.reported && input.smoked) return report('Mitigation needed', 'impact', ...steps)
   return report('Impact not yet confirmed', 'unconfirmed', ...steps)

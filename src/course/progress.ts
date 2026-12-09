@@ -61,7 +61,7 @@ export const requirements: Record<LiveLesson, string[]> = {
   '04.01': ['with-script', 'no-script', 'no-css'],
   '04.02': ['200', 'dns', 'https', '404'],
   '04.03': ['get', 'post', '404', '405'],
-  '04.04': ['201', '401', '403', '400', '500', '201-boundary'],
+  '04.04': ['201', '401', '403', '400', '500', '201-boundary', '201-repeat'],
   '04.05': ['memory', 'browser', 'server', 'origin'],
   '05.01': ['solution', 'observed'],
   '05.02': ['sample', 'population', 'manual', 'assertion'],

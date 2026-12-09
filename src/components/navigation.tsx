@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useProgress, clearProgress } from '@/course/progress-store'
 import { complete } from '@/course/progress'
 
@@ -12,6 +12,8 @@ export interface NavigationChapter {
   lessons: { id: string; title: string; url: string }[]
 }
 
+const subscribeToReadiness = () => () => {}
+
 export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const { progress, problem } = useProgress()
   const pathname = usePathname()
@@ -20,19 +22,21 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const mobile = useRef<HTMLDetailsElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
+  const interactive = useSyncExternalStore(subscribeToReadiness, () => true, () => false)
   const entries = chapters.flatMap(chapter => [
     { id: chapter.id, title: chapter.title, url: chapter.url },
     ...chapter.lessons,
   ])
   const results = entries.filter(entry =>
     (entry.id + ' ' + entry.title).toLowerCase().includes(query.trim().toLowerCase())).slice(0, 20)
-  const resume = entries.find(entry => entry.id === progress.resume)
+  const current = entries.find(entry => entry.id.includes('.') && entry.url.replace(/\/$/, '') === pathname.replace(/\/$/, ''))
+  const resume = entries.find(entry => entry.id === progress.resume) ?? current
 
   function showSearch() {
     if (!search.current?.open && !reset.current?.open) search.current?.showModal()
     if (search.current?.open) searchInput.current?.focus()
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !event.repeat) {
         event.preventDefault()
@@ -44,7 +48,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   }, [])
   const list = () => <ul className="chapter-list">
     {chapters.map(chapter => <li key={chapter.id}>
-      <Link href={chapter.url} aria-current={pathname === chapter.url ? 'page' : undefined}
+      <Link href={chapter.url} prefetch={false} aria-current={pathname === chapter.url ? 'page' : undefined}
         onClick={() => { if (mobile.current) mobile.current.open = false }}
         className={pathname.startsWith(chapter.url) ? 'selected' : undefined}>
         <span className="mono">{chapter.id}</span><span>{chapter.title}</span>
@@ -55,7 +59,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   return <>
     <header className="masthead">
       <Link href="/" className="mono">FIELD MANUAL // AI-ASSISTED SOFTWARE ENGINEERING</Link>
-      <button className="button" onClick={showSearch}>Search <kbd>Ctrl / ⌘ K</kbd></button>
+      <button className="button" onClick={showSearch} disabled={!interactive}>Search <kbd>Ctrl / ⌘ K</kbd></button>
     </header>
     <aside className="chapter-sidebar">
       <nav aria-label="Chapters" className="chapter-desktop">{list()}</nav>
@@ -63,7 +67,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
       <div className="progress-tools">
         <Link href="/terms/">Technical terms</Link>
         {resume && <Link href={resume.url}>Resume {resume.id}</Link>}
-        <button className="text-button" onClick={() => reset.current?.showModal()}>Clear saved progress</button>
+        <button className="text-button" onClick={() => reset.current?.showModal()} disabled={!interactive}>Clear saved progress</button>
         {problem && <p role="status">Progress can’t be saved in this browser.</p>}
       </div>
     </aside>

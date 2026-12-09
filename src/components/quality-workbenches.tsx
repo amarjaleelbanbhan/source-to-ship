@@ -165,7 +165,9 @@ export function ResidualWorkbench() {
         ['dependency', 'Dependency unreviewed'], ['reviewed', 'Controls reviewed']]} setValue={scenario => set({ ...input, scenario })} />
       <Selector label="Recovery card" value={input.recovery} items={[['none', 'None'], ['rotate', 'Rotate and coordinate cleanup'],
         ['scope', 'Scope token to deploy'], ['review', 'Review lock and source']]} setValue={recovery => set({ ...input, recovery })} />
+      <label>Residual issue<input value={input.residual ?? ''} onChange={event => set({ ...input, residual: event.target.value })} /></label>
+      <label>Reviewer role<input value={input.reviewer ?? ''} onChange={event => set({ ...input, reviewer: event.target.value })} /></label>
     </>}
-    stations={(state, input) => panels([['Risk fixture', input.scenario], ['Selected action', input.recovery], ['Release evidence', state.outcome]])}
+    stations={(state, input) => panels([['Risk fixture', input.scenario], ['Selected action', input.recovery], ['Release evidence', <><p>{state.outcome}</p><p>Residual issue: {input.residual || 'Unrecorded'}</p><p>Reviewer role: {input.reviewer || 'Unassigned'}</p></>]])}
   />
 }

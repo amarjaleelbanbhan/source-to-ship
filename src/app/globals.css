@@ -141,6 +141,9 @@ input[type="checkbox"] { accent-color: var(--ink); width: 1rem; height: 1rem; }
 }
 @media (max-width: 660px) {
   .shell { padding: 14px 12px 40px; }
+  .lesson-tabs { gap: 0 6px; margin-bottom: 14px; }
+  .lesson-tabs a { min-width: 42px; min-height: 32px; padding: 5px 4px; text-align: center; }
+  .lesson-tab-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mechanism { padding: 12px 12px 12px 22px; }
   .track { display: none; }
   .stations { grid-template-columns: minmax(0,1fr); gap: 10px; border-left: var(--line); padding-left: 9px; }

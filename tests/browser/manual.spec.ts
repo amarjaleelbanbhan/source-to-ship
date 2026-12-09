@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { lessonUrl, readCatalog } from '../../src/course/catalog'
-import { isLiveLesson } from '../../src/course/live'
 
 const http = '/chapters/04-software-web/04.04/'
 const counter = '/chapters/01-first-working-program/01.01/'
@@ -14,7 +13,7 @@ async function stepThrough(page: Page) {
   throw new Error('Trace did not settle within twelve checkpoints')
 }
 
-test('all authored routes resolve and differentiate reading from workbenches', async ({ page }) => {
+test('all authored routes resolve and every workbench emits evidence', async ({ page }) => {
   test.setTimeout(260_000)
   const errors: string[] = []
   const external: string[] = []
@@ -30,14 +29,10 @@ test('all authored routes resolve and differentiate reading from workbenches', a
       const entry = await page.goto(lessonUrl(chapter.slug, lesson.id))
       expect(entry?.status()).toBe(200)
       await expect(page.getByRole('heading', { level: 1 })).toContainText(lesson.title)
-      if (isLiveLesson(lesson.id)) {
-        await page.getByRole('group', { name: 'Run simulation' }).getByRole('button').first().click()
-        await stepThrough(page)
-        await page.getByText('Evidence log', { exact: true }).click()
-        await expect(page.getByRole('list', { name: 'Checkpoint log' }).getByRole('listitem').last()).toHaveText(/\S/)
-      } else {
-        await expect(page.getByText('Interactive workbench pending')).toBeVisible()
-      }
+      await page.getByRole('group', { name: 'Run simulation' }).getByRole('button').first().click()
+      await stepThrough(page)
+      await page.getByText('Evidence log', { exact: true }).click()
+      await expect(page.getByRole('list', { name: 'Checkpoint log' }).getByRole('listitem').last()).toHaveText(/\S/)
     }
   }
   const missing = await page.goto('/chapters/not-a-chapter/00.00/')
@@ -79,6 +74,7 @@ test('HTTP denial protects the ledger and a corrected input commits once', async
 
 test('keyboard search and earned progress survive reload', async ({ page }) => {
   await page.goto('/')
+  await expect(page.getByRole('button', { name: /^Search/ })).toBeEnabled()
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('searchbox').fill('01.01')
@@ -125,6 +121,7 @@ test('mobile, tablet and desktop remain operable with reduced motion', async ({ 
 })
 
 test('an ignored instruction can pass permissions and fail review', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/chapters/11-ai-agents/11.02/')
   await page.getByRole('button', { name: 'Feed card' }).click()
   await stepThrough(page)
@@ -137,6 +134,7 @@ test('an ignored instruction can pass permissions and fail review', async ({ pag
 })
 
 test('failed preview protects production and verified preview may promote', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/chapters/20-deployment/20.02/')
   await page.getByLabel('First failure').selectOption('preview')
   await page.getByRole('button', { name: 'Start candidate' }).click()
@@ -222,6 +220,8 @@ test('failed save retains the draft and retry clears it after commit', async ({ 
   await action.click()
   await stepThrough(page)
   await expect(draft).toBeFocused()
+  await expect(draft).toHaveAccessibleName('Task title')
+  await expect(draft).toHaveAccessibleDescription('Enter a task title')
   await expect(page.getByText('Read notes', { exact: true })).toHaveCount(1)
 })
 
@@ -246,4 +246,67 @@ test('breakpoint stops playback before applying a write', async ({ page }) => {
   await expect(page.getByText('Rows unchanged', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await expect(page.locator('section.station').getByText('Wrote #3', { exact: true })).toBeVisible()
+})
+
+test('an unknown progress schema is preserved until an explicit reset', async ({ page }) => {
+  const value = '{"version":99,"lessons":{}}'
+  await page.addInitScript(raw => {
+    if (localStorage.getItem('fixture-seeded') === null) {
+      localStorage.setItem('fixture-seeded', 'yes')
+      localStorage.setItem('source-to-ship:progress:v1', raw)
+    }
+  }, value)
+  await page.goto(counter)
+  await expect(page.getByText('Progress can’t be saved in this browser.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.locator('section.station').getByText('Count: 1', { exact: true }).first()).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('source-to-ship:progress:v1'))).toBe(value)
+  await page.getByRole('button', { name: 'Clear saved progress' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Clear progress' }).click()
+  expect(await page.evaluate(() => localStorage.getItem('source-to-ship:progress:v1'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('fixture-seeded'))).toBe('yes')
+})
+
+test('a title is rendered as text under the deployment security headers', async ({ page }) => {
+  const response = await page.goto(http)
+  expect(await response?.headerValue('content-security-policy')).toContain("connect-src 'self'")
+  expect(await response?.headerValue('x-content-type-options')).toBe('nosniff')
+  const literal = '<strong>Practice title</strong>'
+  await page.getByRole('textbox', { name: 'Task title' }).fill(literal)
+  await page.getByRole('button', { name: 'Send POST' }).click()
+  await stepThrough(page)
+  const task = page.getByRole('table', { name: 'Simulated SQL ledger' }).getByRole('row').last()
+  await expect(task).toContainText(literal)
+  await expect(task.locator('strong')).toHaveCount(0)
+})
+
+test('capstone integrity veto overrides a high score', async ({ page }, info) => {
+  await page.goto('/chapters/22-capstone/22.03/')
+  const input = page.getByRole('combobox', { name: 'Rubric fixture' })
+  const action = page.getByRole('button', { name: 'Assess rubric' })
+  await input.selectOption('critical')
+  await action.click()
+  await stepThrough(page)
+  await expect(page.locator('.status-strip').getByRole('status')).toHaveText('Completion held')
+  await page.screenshot({ path: info.outputPath('capstone-audit.png'), fullPage: true })
+  await input.selectOption('passing')
+  await action.click()
+  await stepThrough(page)
+  await expect(page.locator('.status-strip').getByRole('status')).toHaveText('Score threshold met; verify independent exercise')
+  await page.getByText('Completion evidence', { exact: true }).click()
+  await expect(page.getByText('Simulation evidence incomplete', { exact: true })).toBeVisible()
+})
+
+test('blocked browser storage still permits a lesson run', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() { throw new DOMException('Storage blocked', 'SecurityError') },
+    })
+  })
+  await page.goto(counter)
+  await expect(page.getByText('Progress can’t be saved in this browser.', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.locator('section.station').getByText('Count: 1', { exact: true }).first()).toBeVisible()
 })

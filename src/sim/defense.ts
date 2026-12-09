@@ -27,7 +27,7 @@ export function inspectBinding(_: BoundaryState, input: BoundaryInput) {
     'SQL parameter $1 attached', 'bind', 2)
 }
 
-export interface ResidualInput { scenario: 'marker' | 'token' | 'dependency' | 'reviewed'; recovery: 'none' | 'rotate' | 'scope' | 'review' }
+export interface ResidualInput { scenario: 'marker' | 'token' | 'dependency' | 'reviewed'; recovery: 'none' | 'rotate' | 'scope' | 'review'; residual?: string; reviewer?: string }
 export function inspectResidual(_: Report, input: ResidualInput) {
   switch (input.scenario) {
     case 'marker': return input.recovery === 'rotate'

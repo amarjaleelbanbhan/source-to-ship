@@ -34,8 +34,8 @@ export default async function LessonPage({ params }: Props) {
   return <>
     <Remember id={lesson.id} />
     <nav className="lesson-tabs" aria-label="Lessons in this chapter">
-      {chapter.lessons.map(entry => <Link key={entry.id} href={lessonUrl(chapter.slug, entry.id)}
-        aria-current={entry.id === lesson.id ? 'page' : undefined}>{entry.id} {entry.title}</Link>)}
+      {chapter.lessons.map(entry => <Link key={entry.id} prefetch={false} href={lessonUrl(chapter.slug, entry.id)}
+        aria-current={entry.id === lesson.id ? 'page' : undefined}>{entry.id}<span className="lesson-tab-title"> {entry.title}</span></Link>)}
     </nav>
     <header className="lesson-heading">
       <p className="eyebrow mono"><Link href={'/chapters/' + chapter.slug + '/'}>{chapter.title}</Link></p>

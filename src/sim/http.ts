@@ -51,7 +51,8 @@ export function sendHttp(state: HttpState, input: HttpInput): Run<HttpState> {
   const row = { id: state.nextId, title }
   const outcome = { ...state, rows: [...state.rows, row], nextId: row.id + 1 }
   steps.push([2, 'Committed #' + row.id, outcome])
-  return finish(0, '', length === 80 ? '201-boundary' : '201', outcome, row, title)
+  const repeated = state.rows.some(existing => existing.id >= 3 && existing.title === title)
+  return finish(0, '', repeated ? '201-repeat' : length === 80 ? '201-boundary' : '201', outcome, row, title)
 }
 
 export function rawHttp(receipt: HttpReceipt) {

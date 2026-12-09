@@ -51,7 +51,7 @@ export function sendEnvelope(_: NetworkState, input: NetworkInput) {
   return sequence(steps, receipt, evidence, cause)
 }
 
-export interface BuildInput { failure: 'none' | 'checks' | 'build' | 'preview' }
+export interface BuildInput { failure: 'none' | 'checks' | 'build' | 'preview'; configured?: boolean }
 export interface BuildState {
   production: 'C1' | 'C2'
   preview: 'absent' | 'published' | 'passing' | 'failing'
@@ -67,7 +67,8 @@ export function startBuild(state: BuildState, input: BuildInput) {
     return sequence(steps, production, 'checks', 0)
   }
   steps.push([0, 'Checks passed', staging])
-  if (input.failure === 'build') {
+  if (input.failure === 'build' || input.configured === false) {
+    if (input.configured === false) steps.push([1, 'Missing build configuration'])
     steps.push([1, 'Build failed'], [2, 'No preview'], [3, production])
     return sequence(steps, production, 'build', 1)
   }

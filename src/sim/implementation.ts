@@ -76,18 +76,39 @@ export interface PersistenceState { stored: Task[]; working: Task[]; status: str
 export const initialPersistence: PersistenceState = {
   stored: [{ id: 1, title: 'Setup', completed: false }], working: [], status: 'Ready',
 }
+function readEnvelope(raw: string): Task[] | null {
+  let payload: unknown
+  try { payload = JSON.parse(raw) } catch { return null }
+  if (!payload || typeof payload !== 'object' || !('version' in payload) || payload.version !== 1 ||
+      !('tasks' in payload) || !Array.isArray(payload.tasks)) return null
+  const records: Task[] = []
+  const ids = new Set<number>()
+  for (const row of payload.tasks as unknown[]) {
+    if (!row || typeof row !== 'object' || !('id' in row) || !('title' in row) || !('completed' in row)) return null
+    if (typeof row.id !== 'number' || !Number.isSafeInteger(row.id) || row.id < 1 || ids.has(row.id) ||
+        typeof row.title !== 'string' || normalizeTitle(row.title) !== row.title || typeof row.completed !== 'boolean') return null
+    records.push({ id: row.id, title: row.title, completed: row.completed })
+    ids.add(row.id)
+  }
+  return records
+}
+export function rawEnvelope(state: PersistenceState, input: PersistenceInput): string {
+  return input.mode === 'corrupt' ? '{"version":1,"tasks":[' : JSON.stringify({ version: 1, tasks: state.stored }, null, 2)
+}
 export function loadStored(state: PersistenceState, input: PersistenceInput) {
-  if (input.mode === 'corrupt') return sequence<PersistenceState>([[0, 'Malformed data'], [1, 'Recovery required'],
+  const records = readEnvelope(rawEnvelope(state, input))
+  if (!records) return sequence<PersistenceState>([[0, 'Malformed data'], [1, 'Recovery required'],
     [2, 'Original retained', { ...state, status: 'Recovery required' }]], 'Recovery required', 'corrupt', 0)
-  return sequence<PersistenceState>([[1, 'Version 1 and records valid'], [2, 'Working: ' + state.stored.map(task => task.title).join(', '),
-    { ...state, working: state.stored, status: 'Loaded' }]], 'Loaded', 'loaded', 0)
+  return sequence<PersistenceState>([[1, 'Version 1 and records valid'], [2, 'Working: ' + records.map(task => task.title).join(', '),
+    { ...state, working: records, status: 'Loaded' }]], 'Loaded', 'loaded', 0)
 }
 export function saveStored(state: PersistenceState, input: PersistenceInput) {
-  if (input.mode === 'corrupt') return sequence<PersistenceState>([[1, 'Save blocked', { ...state, status: 'Recovery required' }]],
+  const records = readEnvelope(rawEnvelope(state, input))
+  if (!records) return sequence<PersistenceState>([[1, 'Save blocked', { ...state, status: 'Recovery required' }]],
     'Save blocked', 'corrupt-save', 0)
   if (input.mode === 'blocked') return sequence<PersistenceState>([[1, 'Storage write failed'], [1, 'Draft retained'],
     [2, 'Stored and working unchanged', { ...state, status: 'Draft retained' }]], 'Draft retained', 'blocked', 0)
-  if (state.stored.some(task => task.id === 2)) return sequence<PersistenceState>([[1, 'Candidate already stored']], 'Candidate already stored', 'already', 0)
+  if (records.some(task => task.id === 2)) return sequence<PersistenceState>([[1, 'Candidate already stored']], 'Candidate already stored', 'already', 0)
   const next = [...state.stored, { id: 2, title: 'Read', completed: false }]
   return sequence<PersistenceState>([[0, 'Encoded Setup + Read'], [1, 'Storage written', { ...state, stored: next }],
     [2, 'Working: Setup, Read', { stored: next, working: next, status: 'Saved' }]], 'Saved', 'saved', 1)

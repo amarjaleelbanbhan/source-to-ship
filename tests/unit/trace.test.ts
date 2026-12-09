@@ -128,3 +128,10 @@ it('indexes the complete curriculum without miscounting fixtures', () => {
   expect(new Set(lessons.map(lesson => lesson.id)).size).toBe(75)
   expect(lessons.reduce((count, lesson) => count + lesson.cases.length, 0)).toBe(285)
 })
+
+it('holds production when required build configuration is absent', () => {
+  const broken = startBuild(initialBuild, { failure: 'none', configured: false })
+  expect(broken.steps.map(step => step.message)).toContain('Missing build configuration')
+  expect(finish(initialBuild, broken)).toEqual(initialBuild)
+  expect(promote(finish(initialBuild, broken)).result).toBe('Promotion blocked')
+})

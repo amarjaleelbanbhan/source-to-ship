@@ -11,7 +11,7 @@ import {
 } from '@/sim/git'
 import {
   createRecord, displayedRows, editRecord, initialCreate, initialEdit, initialEditInput, initialHandoff,
-  initialPersistence, inspectPatch, loadStored, runBaseline, saveStored, stageHandoff,
+  initialPersistence, inspectPatch, loadStored, rawEnvelope, runBaseline, saveStored, stageHandoff,
   type BaselineInput, type CreateInput, type CreateState, type HandoffInput, type PatchInput, type PersistenceInput,
 } from '@/sim/implementation'
 import {
@@ -163,7 +163,8 @@ export function SchemaWorkbench() {
     actions={[{ label: 'Load', run: loadStored }, { label: 'Save candidate Read', run: saveStored }]}
     controls={(input: PersistenceInput, set) => <Selector label="Storage mode" value={input.mode}
       items={[['healthy', 'Healthy'], ['corrupt', 'Corrupt'], ['blocked', 'Write blocked']]} setValue={mode => set({ mode })} />}
-    stations={state => panels([['Stored envelope', rows(state.stored)], ['Storage status', state.status], ['Working state', rows(state.working)]])}
+    stations={(state, input) => panels([['Storage readout', <pre key="envelope" className="response-pre">{rawEnvelope(state, input)}</pre>],
+      ['Storage status', state.status], ['Working state', rows(state.working)]])}
   />
 }
 export function ReproduceWorkbench() {

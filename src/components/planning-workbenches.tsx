@@ -146,10 +146,16 @@ export function SaveWorkbench() {
     ticket="Save request" results={['Task added', 'Draft retained', 'Nothing saved']} actions={[{ label: 'Add task', run: saveTask }]}
     afterRun={(input, run) => run.result === 'Task added' ? { ...input, title: '' } : input}
     onFinish={run => { if (run.evidence === 'invalid') titleRef.current?.focus() }}
-    controls={(input: SaveInput, set) => <>
-      <label>Task title<input ref={titleRef} value={input.title} onChange={event => set({ ...input, title: event.target.value })} /></label>
+    controls={(input: SaveInput, set, state) => {
+      const invalid = state.status.startsWith('Enter a ') && (!input.title.trim() || Array.from(input.title.trim()).length > 80)
+      return <>
+      <div>
+        <label>Task title<input ref={titleRef} value={input.title} aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? 'save-title-error' : undefined} onChange={event => set({ ...input, title: event.target.value })} /></label>
+        {invalid && <span id="save-title-error">{state.status}</span>}
+      </div>
       <Switch label="Save works" value={input.saveWorks} setValue={saveWorks => set({ ...input, saveWorks })} />
-    </>}
+    </> }}
     stations={(state, input) => desk(input.title || 'Empty draft', state.status,
       <ul>{state.tasks.map((task, index) => <li key={index}>{task}</li>)}</ul>, ['Draft', 'Storage status', 'Task list'])}
   />

@@ -32,3 +32,26 @@
 - `npm test` passed 208 cases. Lint, type checking, metadata validation and the Next.js production build passed.
 - The Chromium suite passed 13 tests, including the default learner action on every workbench and selected alternate and failure paths. The sweep checked console errors and external runtime requests. The service returned the intended missing-route page.
 - The [Engineering hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48236368223) passed on 3399be6.
+
+## Release review
+
+- The [full-curriculum hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48237118376) exposed a keyboard shortcut race during hydration. Search and progress reset become available when their client handlers are ready. The browser check waits for the Search button to be enabled, then uses the keyboard shortcut and opens the lesson result.
+- The local release sweep found that a visible validation message changed a task input’s accessible name. Moving the message outside the label preserves the name, associates the message as its accessible description, and keeps focus on the invalid field.
+- Chapters 04, 07, 13, 18, 20 and 21 gained checks for literal input and accessible errors, recovery after invalid persistence, separate review evidence, deployment build configuration errors, and unconfirmed incident impact. The browser suite distinguishes simulated verification from capstone attestation.
+- Lesson text is compiled from repository Markdown with JSX and ESM disabled. The browser receives synthetic fixtures and local learning records. Headers restrict framing, objects and network connections. Browser verification checks literal text rendering and confirms the all-mode sweep stays on the local origin. The lockfile audit reported zero vulnerabilities, and a pattern search found no common credential signatures in application, test, workflow or script paths.
+- The tracked Markdown audit checked 492 internal links, 75 unique indexed lessons and 285 published scenario rows. The metadata command verifies the live mode list and both original reference hashes.
+
+## Performance
+
+Loopback static export, Chrome 158.0.8127.107, three cold contexts per profile. Values are medians for opening lesson 04.04 and playing its trace. The narrow profile uses 4× CPU slowdown. Layout shift is the observed sum without recent input. These measurements depend on the host and omit network latency.
+
+| Metric | Desktop baseline | Desktop candidate | Narrow baseline | Narrow candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Resource requests | 58 | 25 | 35 | 25 |
+| Decoded script bytes | 596,325 | 599,304 | 596,325 | 599,304 |
+| Load event, ms | 491 | 456 | 1,551 | 1,840 |
+| Layout shift | 0.0086 | 0.0086 | 0.1456 | 0.0007 |
+| Trace frame interval p95, ms | 17.2 | 17.0 | 16.7 | 16.8 |
+| Used JavaScript heap, MB | 6.06 | 6.43 | 6.69 | 6.49 |
+
+Suppressing automatic chapter and lesson-tab prefetch cut initial requests. Giving narrow lesson tabs stable widths eliminated the font-swap row break on the measured route while retaining complete accessible names. The browser loaded self-hosted IBM Plex on each sample. The mobile load median was slower on this sample. The measurements show lower request volume and improved narrow layout stability.
