@@ -7,10 +7,18 @@ import {
   networkResults, probe, promote, rollBack, rollbackResults, sendEnvelope, startBuild,
   type BuildInput, type RollbackInput,
 } from '@/sim/deploy'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
+
+const responseExplanation: Partial<Record<number, string>> = {
+  201: 'The server saved one new task.',
+  400: 'The title did not meet the input rule. No task was created.',
+  401: 'The server could not authenticate the user. No task was created.',
+  403: 'The signed-in user did not have permission to create a task. No task was created.',
+  500: 'The database was unavailable. No task was saved.',
+}
 
 export function HttpLedger() {
-  return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
+  return <TechnicalExercise id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
     mechanism="http-ledger" ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
     controls={(input, set, state) => {
       const invalid = state.receipt?.status === 400 && state.receipt.title === input.title
@@ -27,7 +35,9 @@ export function HttpLedger() {
     </> }}
     stations={(state, input) => [
       { name: 'Browser', body: <><p className="mono">POST /api/tasks</p><p className="sample-value">{input.title || 'Empty title'}</p>
-        <dl className="receipt"><dt>Last response</dt><dd>{state.receipt?.label ?? '—'}</dd></dl></> },
+        <dl className="receipt"><dt>Last response</dt><dd>{state.receipt?.label ?? '—'}</dd>
+          {state.receipt && <dd>{responseExplanation[state.receipt.status]}</dd>}
+        </dl></> },
       { name: 'API server', body: <><div className="gate">Identity<span className="mono">{input.valid ? 'Valid token' : 'Invalid token'}</span></div>
         <div className="gate">Authorization<span className="mono">{input.allowed ? 'Create allowed' : 'Create forbidden'}</span></div></> },
       { name: 'SQL ledger', body: <><p className="mono">{state.rows.length} rows</p>
@@ -43,7 +53,7 @@ export function HttpLedger() {
 }
 
 export function AgentGate() {
-  return <Machine id="11.02" initial={initialAgent} initialInput={initialAgentInput} results={agentResults} mechanism="inspection-gate"
+  return <TechnicalExercise id="11.02" initial={initialAgent} initialInput={initialAgentInput} results={agentResults} mechanism="inspection-gate"
     ticket="Edit proposal" actions={[{ label: 'Feed card', run: feedAgent }]}
     controls={(input, set) => <>
       <Switch label="Project instructions" value={input.instructions} setValue={instructions => set({ ...input, instructions })} />
@@ -65,7 +75,7 @@ export function AgentGate() {
 }
 
 export function Network() {
-  return <Machine id="20.01" initial={initialNetwork} initialInput={initialNetworkInput} results={networkResults} mechanism="network-boundary"
+  return <TechnicalExercise id="20.01" initial={initialNetwork} initialInput={initialNetworkInput} results={networkResults} mechanism="network-boundary"
     ticket="Request envelope" actions={[{ label: 'Send request', run: sendEnvelope }]}
     controls={(input, set) => <>
       <Selector label="Source" value={input.source} items={[['laptop', 'Laptop'], ['phone', 'LAN phone'], ['outside', 'Outside browser']]}
@@ -84,7 +94,7 @@ export function Network() {
 }
 
 export function Build() {
-  return <Machine id="20.02" initial={initialBuild} initialInput={{ failure: 'none', configured: true } satisfies BuildInput}
+  return <TechnicalExercise id="20.02" initial={initialBuild} initialInput={{ failure: 'none', configured: true } satisfies BuildInput}
     results={buildResults} ticket="Commit C2" actions={[{ label: 'Start candidate', run: startBuild }, { label: 'Promote', run: promote }]}
     controls={(input: BuildInput, set) => <>
       <Selector label="First failure" value={input.failure}
@@ -103,7 +113,7 @@ export function Build() {
 }
 
 export function Rollback() {
-  return <Machine id="20.03" initial={initialRollback} initialInput={{ compatibility: 'compatible' } satisfies RollbackInput}
+  return <TechnicalExercise id="20.03" initial={initialRollback} initialInput={{ compatibility: 'compatible' } satisfies RollbackInput}
     results={rollbackResults} ticket="Versioned request" actions={[
       { label: 'Probe production', run: probe }, { label: 'Roll back code', run: rollBack }, { label: 'Check schema', run: checkSchema },
     ]}
@@ -118,7 +128,7 @@ export function Rollback() {
 }
 
 export function Counter() {
-  return <Machine id="01.01" initial={initialCounter} initialInput={{ step: '1' }}
+  return <TechnicalExercise id="01.01" initial={initialCounter} initialInput={{ step: '1' }}
     results={['Count increases', 'Count unchanged', 'Invalid input']} ticket="Add request" actions={[{ label: 'Add', run: add }]}
     controls={(input, set) => <label>Step<input inputMode="numeric" value={input.step} onChange={event => set({ step: event.target.value })} /></label>}
     stations={(state, input) => [

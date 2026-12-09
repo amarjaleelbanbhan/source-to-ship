@@ -1,9 +1,9 @@
 'use client'
 import { guides, initialApproval, initialApprovalInput, initialBrief, initialBriefInput, inspectBrief, processNote } from '@/sim/agent-context'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
 export function BriefWorkbench() {
-  return <Machine id="11.01" initial={initialBrief} initialInput={initialBriefInput} ticket="Handoff"
+  return <TechnicalExercise id="11.01" initial={initialBrief} initialInput={initialBriefInput} ticket="Handoff"
     results={['Verify actual discovery', 'Missing allowed files', 'Missing verification evidence', 'Ready for scoped proposal']}
     actions={[{ label: 'Inspect handoff', run: inspectBrief }]}
     controls={(input, set) => <>
@@ -22,7 +22,7 @@ export function BriefWorkbench() {
   />
 }
 export function ApprovalWorkbench() {
-  return <Machine id="11.03" initial={initialApproval} initialInput={initialApprovalInput} ticket="Requested read"
+  return <TechnicalExercise id="11.03" initial={initialApproval} initialInput={initialApprovalInput} ticket="Requested read"
     results={['No action performed', 'Documentation evidence attached', 'No evidence attached']}
     actions={[{ label: 'Process request', run: processNote }]}
     controls={(input, set) => <>

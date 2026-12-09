@@ -1,6 +1,6 @@
 # Simulation catalog
 
-There are 22 workbench families and 75 lesson simulations. One simulation is the independently selectable interaction mode for a stable lesson ID. A fixture variation within a mode does not add to the count. Build variants in the same frame. See the [contract](visual-implementation-contract.md) for event handling and the [curriculum](curriculum.md) for direct lesson links.
+There are 22 workbench families and 75 lesson simulations. One simulation is the independently selectable interaction mode for a stable lesson ID. A fixture variation within a mode does not add to the count. These counts identify existing technical exercises. Each lesson may teach through a worked example, comparison, drawing, sequence, or case before the existing verification activity. See the [contract](visual-implementation-contract.md) for event handling and the [curriculum](curriculum.md) for direct lesson links.
 
 | Chapter | Workbench family | Lesson modes |
 | --- | --- | --- |
@@ -31,12 +31,12 @@ There are 22 workbench families and 75 lesson simulations. One simulation is the
 
 | Component | Responsible for | Used in |
 | --- | --- | --- |
-| Frame and controls | Caption, labeled inputs, toolbar, active checkpoint and exact simulation label | All |
+| Frame | Keep related physical structures together where a transport or gate model calls for it | 04.04, 11.02, 19.02–19.03, 20.01–20.02 |
 | Paper ticket and rail | Carry a captured input or decision summary to the next named station | 04, 10–12, 18–20 |
 | Gate and chute | Stop or divert a blocked transition and expose the rule that blocked it | 04, 06, 11, 18–20, 22 |
 | Ledger and evidence drawer | Render durable domain records and user-visible trace; permit raw inspection | 04–06, 10, 13, 15–22 |
 | Code tape and slots | Show current instruction, typed value, runtime or resolved dependency | 01–03, 09, 14, 16 |
-| Docket and receipt | Show result and reasons as text with visual stamp | All |
+| Receipt | Show what a request, release action or write returned and why | As appropriate |
 
 ## Old 00–13 frontend map
 

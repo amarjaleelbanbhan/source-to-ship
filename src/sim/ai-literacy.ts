@@ -73,17 +73,20 @@ export function submitChat(state: ChatState, input: ChatInput) {
   return sequence<ChatState>([[1, 'Write allowed'], [2, 'File title: Today', { title: 'Today' }]], 'Write allowed', 'allowed', 0)
 }
 
-export interface SnippetState { verdict: string; visible: string }
+export interface SnippetState { verdict: string; visible: string; inspected?: ClaimInput; ran?: ClaimInput['sample']; runResult?: string }
 export const initialSnippet: SnippetState = { verdict: 'Unverified', visible: 'Waiting' }
 export const snippets = { A: "result.textContent = 'Done'", B: "result.setVisibleText('Done')" }
 export function inspectSnippet(state: SnippetState, input: ClaimInput) {
   const verdict = input.source && input.sample === 'A' ? 'Documented property' : 'Unverified'
+  const reviewed = { ...state, verdict, inspected: input }
   return sequence<SnippetState>(input.source && input.sample === 'B'
-    ? [[1, 'No matching method on reference card'], [2, verdict, { ...state, verdict }]]
-    : [[1, verdict, { ...state, verdict }]], verdict, verdict === 'Documented property' ? 'property' : 'unverified', 0)
+    ? [[1, 'No matching method on reference card'], [2, verdict, reviewed]]
+    : [[1, verdict, reviewed]], verdict, verdict === 'Documented property' ? 'property' : 'unverified', 0)
 }
 export function runSnippet(state: SnippetState, input: ClaimInput) {
-  if (input.sample === 'B') return sequence<SnippetState>([[1, 'TypeError: method unavailable'], [2, 'Visible: ' + state.visible]],
+  if (input.sample === 'B') return sequence<SnippetState>([[1, 'TypeError: method unavailable'], [2, 'Visible: ' + state.visible,
+    { ...state, ran: input.sample, runResult: 'TypeError. The attempted method call left the page text unchanged.' }]],
     'TypeError', 'method', 0)
-  return sequence<SnippetState>([[1, 'Text assigned', { ...state, visible: 'Done' }], [2, 'Visible: Done']], 'Visible: Done', 'assigned', 0)
+  return sequence<SnippetState>([[1, 'Text assigned', { ...state, visible: 'Done', ran: input.sample,
+    runResult: 'The assignment set the page text to Done.' }], [2, 'Visible: Done']], 'Visible: Done', 'assigned', 0)
 }

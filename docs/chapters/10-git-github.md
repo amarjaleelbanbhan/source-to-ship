@@ -17,9 +17,11 @@
 
 Working tree and index cards → branch track → remote review and revert rails.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 10.01 — Working tree, stage and commit
+
+**Teaching sequence.** Start with `task.txt` containing Base. Have the learner edit it to A, stage A, then edit the same file to B. Before the commit, display working B, staged A and committed Base side by side. After the commit, show C1 containing A and the working file still containing B. Explain inline that Git commits the staged copy and leaves the later edit uncommitted.
 
 **Stage caption.** “A commit captures the staged version of a file.”
 
@@ -54,6 +56,8 @@ Include status and redacted diffs. Verify with git show HEAD after the real comm
 **References.** [Pro Git](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository)
 
 ### 10.02 — Branches, remotes and review
+
+**Teaching sequence.** Grow an original commit graph from one shared snapshot through diverging branches and a merge with two parents. Introduce the remote and review activity after the local history makes sense.
 
 **Stage caption.** “Move a branch through review without confusing local and remote state.”
 

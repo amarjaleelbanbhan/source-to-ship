@@ -1,6 +1,6 @@
 'use client'
 import type { ReactNode } from 'react'
-import { Machine, Selector, Switch } from './machine'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import { initialReport } from '@/sim/preparation'
 import { sql } from '@/sim/http'
 import {
@@ -17,7 +17,7 @@ function panels(items: [string, ReactNode][]) {
   return items.map(([name, body]) => ({ name, body: <div className="paper-card">{body}</div> }))
 }
 export function AuditWorkbench() {
-  return <Machine id="15.01" initial={initialAudit}
+  return <TechnicalExercise id="15.01" initial={initialAudit}
     initialInput={{ code: 'constant', storage: true } satisfies AuditInput} ticket="Write evidence"
     results={['Defect: display disconnected', 'Receipt agrees', 'Defect: false success', 'Save failed']}
     actions={[{ label: 'Add unique title', run: auditWrite }]}
@@ -31,7 +31,7 @@ export function AuditWorkbench() {
   />
 }
 export function AssertionWorkbench() {
-  return <Machine id="15.02" initial={initialReport}
+  return <TechnicalExercise id="15.02" initial={initialReport}
     initialInput={{ code: 'constant', meaningful: false } satisfies WeakInput} ticket="Assertion"
     results={['Pass despite defect', 'Fail: Unique draft absent', 'Pass']} actions={[{ label: 'Run check', run: runAssertion }]}
     controls={(input: WeakInput, set) => <>
@@ -43,7 +43,7 @@ export function AssertionWorkbench() {
   />
 }
 export function FindingWorkbench() {
-  return <Machine id="15.03" initial={initialReport}
+  return <TechnicalExercise id="15.03" initial={initialReport}
     initialInput={{ finding: 'keyboard', evidence: 'diff' } satisfies FindingInput} ticket="Review finding"
     results={['Run keyboard walkthrough', 'Blocks core task', 'Maintenance review', 'License review pending', 'Evidence does not establish claim']}
     actions={[{ label: 'Compare evidence', run: weighFinding }]}
@@ -59,7 +59,7 @@ export function FindingWorkbench() {
   />
 }
 export function OracleWorkbench() {
-  return <Machine id="16.01" initial={initialReport} initialInput={{ fixture: '80', inclusive: false } satisfies OracleInput}
+  return <TechnicalExercise id="16.01" initial={initialReport} initialInput={{ fixture: '80', inclusive: false } satisfies OracleInput}
     ticket="Title specimen" results={['PASS', 'FAIL']} actions={[{ label: 'Run boundary check', run: runOracle }]}
     controls={(input: OracleInput, set) => <>
       <Selector label="Fixture" value={input.fixture} items={[['0', '0 letters'], ['1', '1 letter'], ['80', '80 letters'], ['81', '81 letters'], ['spaces', 'Spaces only']]}
@@ -70,7 +70,7 @@ export function OracleWorkbench() {
   />
 }
 export function LevelWorkbench() {
-  return <Machine id="16.02" initial={initialReport}
+  return <TechnicalExercise id="16.02" initial={initialReport}
     initialInput={{ defect: 'storage', level: 'unit' } satisfies LevelInput} ticket="Test boundary"
     results={['Storage unexamined', 'Keyboard unexamined', 'FAIL']} actions={[{ label: 'Run selected check', run: runLevel }]}
     controls={(input: LevelInput, set) => <>
@@ -84,7 +84,7 @@ export function LevelWorkbench() {
   />
 }
 export function IsolationWorkbench() {
-  return <Machine id="16.03" initial={initialReport}
+  return <TechnicalExercise id="16.03" initial={initialReport}
     initialInput={{ reset: true, seed: false } satisfies IsolationInput} ticket="Test sequence"
     results={['PASS', 'FAIL: leaked setup', 'FAIL: seeded unexpected row']} actions={[{ label: 'Run cases A and B', run: testIsolation }]}
     controls={(input: IsolationInput, set) => <>
@@ -96,7 +96,7 @@ export function IsolationWorkbench() {
   />
 }
 export function TraceEvidenceWorkbench() {
-  return <Machine id="17.01" initial={initialReport}
+  return <TechnicalExercise id="17.01" initial={initialReport}
     initialInput={{ requirement: 'keyboard', evidence: 'lint' } satisfies TraceEvidenceInput} ticket="Verification record"
     results={['Verified for tested boundary', 'Release blocker', 'Observe use', 'Required evidence missing']}
     actions={[{ label: 'Compare coverage', run: traceEvidence }]}
@@ -110,7 +110,7 @@ export function TraceEvidenceWorkbench() {
   />
 }
 export function MeasureWorkbench() {
-  return <Machine id="17.02" initial={initialReport} initialInput={{ dataset: 'fast', budget: '120', context: true } satisfies MeasureInput}
+  return <TechnicalExercise id="17.02" initial={initialReport} initialInput={{ dataset: 'fast', budget: '120', context: true } satisfies MeasureInput}
     ticket="Lab measurement" results={['No budget verdict', 'Meets lab budget', 'Budget exceeded']} actions={[{ label: 'Evaluate samples', run: measure }]}
     controls={(input: MeasureInput, set) => <>
       <Selector label="Dataset" value={input.dataset} items={[['fast', 'Fast samples'], ['slow', 'Slow samples']]} setValue={dataset => set({ ...input, dataset })} />
@@ -122,7 +122,7 @@ export function MeasureWorkbench() {
   />
 }
 export function CandidateWorkbench() {
-  return <Machine id="17.03" initial={initialReport} initialInput={{ fixture: 'persistence', owner: false } satisfies ReleaseInput}
+  return <TechnicalExercise id="17.03" initial={initialReport} initialInput={{ fixture: 'persistence', owner: false } satisfies ReleaseInput}
     ticket="Release docket" results={['Hold', 'Candidate accepted']} actions={[{ label: 'Review candidate', run: reviewCandidate }]}
     controls={(input: ReleaseInput, set) => <>
       <Selector label="Candidate condition" value={input.fixture}
@@ -134,7 +134,7 @@ export function CandidateWorkbench() {
   />
 }
 export function OwnerWorkbench() {
-  return <Machine id="18.01" initial={initialOwner} initialInput={{ identity: 'A' } satisfies OwnerInput}
+  return <TechnicalExercise id="18.01" initial={initialOwner} initialInput={{ identity: 'A' } satisfies OwnerInput}
     ticket="Update request" results={['Saved: Reviewed', '403 Forbidden', '401 Unauthorized']} actions={[{ label: 'Send update', run: checkOwner }]}
     controls={(input: OwnerInput, set) => <Selector label="Request identity" value={input.identity}
       items={[['A', 'Member A'], ['B', 'Member B'], ['none', 'None']]} setValue={identity => set({ identity })} />}
@@ -143,7 +143,7 @@ export function OwnerWorkbench() {
   />
 }
 export function BindingWorkbench() {
-  return <Machine id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
+  return <TechnicalExercise id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
     ticket="Title value" results={['No record prepared', 'Operation blocked', 'SQL parameter $1 attached']}
     actions={[{ label: 'Inspect handling', run: inspectBinding }]}
     controls={(input: BoundaryInput, set) => <>
@@ -157,7 +157,7 @@ export function BindingWorkbench() {
   />
 }
 export function ResidualWorkbench() {
-  return <Machine id="18.03" initial={initialResidual}
+  return <TechnicalExercise id="18.03" initial={initialResidual}
     initialInput={{ scenario: 'marker', recovery: 'none' } satisfies ResidualInput} ticket="Risk review"
     results={['Hold', 'Release hold', 'Ready for review']} actions={[{ label: 'Review controls', run: inspectResidual }]}
     controls={(input: ResidualInput, set) => <>

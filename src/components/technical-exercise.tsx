@@ -14,14 +14,14 @@ interface Action<T, Input> {
 
 interface Station { name: string; body: ReactNode; className?: string }
 
-interface MachineProps<T, Input> {
+interface ExerciseProps<T, Input> {
   id: LiveLesson
   initial: T
   initialInput: Input
   results: string[]
   actions: Action<T, Input>[]
   controls: (input: Input, setInput: (input: Input) => void, state: T) => ReactNode
-  stations: (state: T, input: Input) => Station[]
+  stations: (state: T, input: Input, reviewedInput?: Input) => Station[]
   raw?: (state: T) => ReactNode
   ticket: string
   mechanism?: 'http-ledger' | 'inspection-gate' | 'network-boundary'
@@ -30,6 +30,13 @@ interface MachineProps<T, Input> {
 }
 
 type Choice<T> = readonly [T, string]
+
+const timelines = new Set<LiveLesson>([
+  '01.02', '02.04', '03.03', '03.04', '03.05', '04.01', '07.01', '09.01',
+  '10.01', '10.02', '10.03', '12.01', '12.02', '14.01', '14.02', '16.03',
+  '19.01', '20.03', '21.01', '21.02', '22.02',
+])
+const pipeline = new Set<LiveLesson>(['19.02', '19.03', '20.02'])
 export function Selector<T extends string>({ label, value, items, setValue }: {
   label: string; value: T; items: Choice<T>[]; setValue: (value: T) => void
 }) {
@@ -46,8 +53,8 @@ export function Switch({ label, value, setValue }: { label: string; value: boole
     onClick={() => setValue(!value)}><span>{label}</span><span className="lever mono">{value ? 'ON' : 'OFF'}</span></button>
 }
 
-export function Machine<T, Input>(props: MachineProps<T, Input>) {
-  const { actions, id, initial, initialInput, results } = props
+function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
+  const { id, initial, initialInput } = props
   const interactive = useInteractive()
   const [trace, dispatch] = useReducer(traceReducer<T>, initialTrace(initial))
   const [draft, setDraft] = useState({ value: initialInput, generation: 0 })
@@ -73,8 +80,6 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   const [startState, setStartState] = useState(initial)
   const lastFinished = useRef<Run<T> | null>(null)
   const shownState = inHistory ? saved?.state ?? startState : trace.domain
-  const shownInput = locked ? runInput : input
-  const stations = props.stations(shownState, shownInput)
 
   useEffect(() => {
     if (!trace.playing) return
@@ -130,53 +135,63 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
         ? previous : { ...previous, explained: [...previous.explained, run.evidence] })
     }
   }
-  const position = checkpoint?.station ?? 0
+  return { interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
+    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
+    checkpoint, shownState, runInput, start, reset, checkExplanation }
+}
+
+export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
+  const { actions, id, results } = props
+  const {
+    interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
+    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
+    checkpoint, shownState, runInput, start, reset, checkExplanation,
+  } = useTraceExercise(props)
+  const stations = props.stations(shownState, input, finished ? runInput : undefined)
+  const presentation = props.mechanism || pipeline.has(id) ? 'mechanical' : timelines.has(id) ? 'sequence' : 'comparison'
+  const readings = stations.map((station, index) => ({ ...station, active: checkpoint?.station === index, message: checkpoint?.station === index ? checkpoint.message : undefined }))
   return <>
-    <section className="machine-frame" aria-label="Simulation workbench">
+    <section className="machine-frame" data-presentation={presentation} aria-label="Simulation workbench">
       <div className="machine-kicker mono">SIMULATION · no external execution</div>
       <fieldset className="controls machine-inputs" disabled={locked || !interactive}>
         <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
       </fieldset>
       <div className="controls prediction">
-        <label>What do you expect to happen?
-          <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
-            <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
-          </select>
-        </label>
         <div className="controls" role="group" aria-label="Run simulation">
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
           disabled={locked || !interactive} onClick={() => start(action)}>{action.label}</button>)}
         </div>
+        <details className="optional-exercise-control">
+          <summary>Record a prediction</summary>
+          <p className="caption">Explore without predicting. To record completion evidence, choose an expected result before running the exercise.</p>
+          <label>What do you expect to happen?
+            <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
+              <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
+            </select>
+          </label>
+        </details>
       </div>
-      <div className="mechanism" data-mechanism={props.mechanism} style={{ '--station-count': stations.length } as CSSProperties}>
-        <div className="track" aria-hidden="true">
-          <svg viewBox="0 0 100 42" preserveAspectRatio="none">
-            <path d="M2 16H98M95 12L98 16 95 20" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-            <path d="M98 33H2M5 29L2 33 5 37" fill="none" stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {props.mechanism === 'inspection-gate' &&
-            <span className="permission-blade" data-lowered={checkpoint?.path === 'reject'} />}
-          {run && <span className={'paper-ticket mono ' + (checkpoint?.path ?? '')} style={{ '--position': position } as CSSProperties}>{checkpoint?.path === 'return' ? 'HTTP receipt' : props.ticket}</span>}
-        </div>
-        <div className="stations">
-          {stations.map((station, index) => <section key={station.name} className={'station ' + (station.className ?? '')}
-            data-active={checkpoint?.station === index ? 'true' : undefined}>
-            <h2 className="station-heading mono">{station.name}</h2>
-            <div className="station-body">{station.body}
-              {checkpoint?.station === index && <p className="station-event mono">{checkpoint.message}</p>}
-            </div>
-          </section>)}
-        </div>
-      </div>
+      {presentation === 'mechanical'
+        ? <MechanicalRun stations={readings} mechanism={props.mechanism}
+            ticket={run ? (checkpoint?.path === 'return' ? 'HTTP receipt' : props.ticket) : undefined}
+            path={checkpoint?.path} position={checkpoint?.station ?? 0} />
+        : presentation === 'sequence'
+          ? <TraceSequence readings={readings} />
+          : <EvidenceComparison readings={readings} />}
       <div className="status-strip">
         <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}</p>
         <div className="controls">
-          <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>{checkpoint?.pause && !inHistory ? 'Continue' : 'Next step'}</button>
-          <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
-            {trace.playing ? 'Pause' : 'Play trace'}
-          </button>
           <button className="button" disabled={!interactive} onClick={reset}>Reset workbench</button>
+          <details className="optional-exercise-control">
+            <summary>Trace controls</summary>
+            <div className="controls">
+              <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
+              <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
+                {trace.playing ? 'Pause' : 'Play trace'}
+              </button>
+            </div>
+          </details>
         </div>
         {finished && capturedPrediction && <p className="prediction-record mono">Prediction: {capturedPrediction}</p>}
       </div>
@@ -209,4 +224,49 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
       </label>
     </Drawer>
   </>
+}
+
+type Reading = Station & { active: boolean; message?: string }
+
+function ReadingSection({ reading, heading }: { reading: Reading; heading: string }) {
+  return <section className={'station ' + (reading.className ?? '')} data-active={reading.active || undefined}>
+    <h2 className={heading}>{reading.name}</h2>
+    <div className="station-body">{reading.body}
+      {reading.message && <p className="station-event mono">{reading.message}</p>}
+    </div>
+  </section>
+}
+
+function TraceSequence({ readings }: { readings: Reading[] }) {
+  return <ol className="mechanism trace-readings">
+    {readings.map(reading => <li key={reading.name} aria-current={reading.active ? 'step' : undefined}>
+      <ReadingSection reading={reading} heading="station-heading mono" />
+    </li>)}
+  </ol>
+}
+
+function EvidenceComparison({ readings }: { readings: Reading[] }) {
+  return <div className="mechanism">
+    <div className="stations" style={{ '--station-count': readings.length } as CSSProperties}>
+      {readings.map(reading => <ReadingSection key={reading.name} reading={reading} heading="station-heading mono" />)}
+    </div>
+  </div>
+}
+
+function MechanicalRun({ stations, mechanism, ticket, path, position }: {
+  stations: Reading[]; mechanism?: string; ticket?: string; path?: string; position: number
+}) {
+  return <div className="mechanism" data-mechanism={mechanism} style={{ '--station-count': stations.length } as CSSProperties}>
+    <div className="track" aria-hidden="true">
+      <svg viewBox="0 0 100 42" preserveAspectRatio="none">
+        <path d="M2 16H98M95 12L98 16 95 20" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
+        <path d="M98 33H2M5 29L2 33 5 37" fill="none" stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {mechanism === 'inspection-gate' && <span className="permission-blade" data-lowered={path === 'reject'} />}
+      {ticket && <span className={'paper-ticket mono ' + (path ?? '')} style={{ '--position': position } as CSSProperties}>{ticket}</span>}
+    </div>
+    <div className="stations">
+      {stations.map(reading => <ReadingSection key={reading.name} reading={reading} heading="station-heading mono" />)}
+    </div>
+  </div>
 }

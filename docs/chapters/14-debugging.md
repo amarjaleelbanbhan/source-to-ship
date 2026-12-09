@@ -17,7 +17,7 @@
 
 Symptom desk → trace and breakpoint rail → repair and regression lanes.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 14.01 — Reproduce and isolate
 
@@ -88,6 +88,8 @@ Provide only synthetic IDs and relevant frames. Inspect the actual variables bef
 **References.** [Chrome DevTools debugging](https://developer.chrome.com/docs/devtools/javascript) · [MDN JavaScript Guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide)
 
 ### 14.03 — Refactor under a regression check
+
+**Teaching sequence.** Show before and after code for each patch and highlight the lines that change. Run the same two checks on both versions and show their expected results separately. Compare the repaired task lookup, the equivalent helper extraction and the helper that changes the blank-title rule.
 
 **Stage caption.** “Improve the structure while preserving the agreed behavior.”
 

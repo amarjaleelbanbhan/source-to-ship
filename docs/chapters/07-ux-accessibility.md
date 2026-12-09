@@ -17,9 +17,11 @@
 
 Interface repair bench → focus rail → status cards. Provide a text inspector even when preview elements are deliberately depicted as defective.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 07.01 — User journey and wireframe
+
+**Teaching sequence.** Compare two empty task screens. Let the learner use the keyboard to find an Add action, open the form and save a task. The first screen has no starting action in the new-user path. Returning from the planner menu exposes the action on both screens. Reveal the explanation after the learner has inspected the screens.
 
 **Stage caption.** “Follow someone from arriving on the page to finishing the task.”
 

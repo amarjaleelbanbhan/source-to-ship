@@ -9,9 +9,18 @@ export function runBaseline(_: Report, input: BaselineInput) {
   return report('Ready to edit', 'ready', 'Baseline C0: pass', 'Slice: create task')
 }
 export interface PatchInput { patch: 'valid' | 'count' | 'extra' }
+export function patchObservations(patch: PatchInput['patch']) {
+  if (patch === 'extra') return []
+  const limit = patch === 'valid' ? 80 : 79
+  return [
+    { name: 'Normal', length: 10, expected: 3 },
+    { name: 'Boundary', length: 80, expected: 3 },
+    { name: 'Above limit', length: 81, expected: 2 },
+  ].map(check => ({ ...check, observed: check.length <= limit ? 3 : 2 }))
+}
 export function inspectPatch(_: Report, input: PatchInput) {
   if (input.patch === 'extra') return report('Nothing staged', 'scope', 'Unexpected destructive change', 'Stop for scope decision')
-  return input.patch === 'valid'
+  return patchObservations(input.patch).every(check => check.expected === check.observed)
     ? report('Ready to stage', 'valid', 'Diff within scope', 'Normal passes', 'Boundary passes')
     : report('Repair', 'repair', 'Diff within scope', 'Normal passes', 'Boundary fails')
 }

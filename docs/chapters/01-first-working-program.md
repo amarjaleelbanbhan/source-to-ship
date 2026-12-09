@@ -18,9 +18,11 @@
 
 Input slots → rule plate → count or task tray. Show before and after values beside the step currently being applied.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 01.01 — Input, rule, output
+
+**Teaching sequence.** Start at a notebook shop. Let the learner change quantity and unit price and see the live total. Show the JavaScript beside a separate simulated console. Each input change clears the simulated console and line selection. The Run example button or the final instruction displays the current result in that console. The page models the displayed JavaScript without executing it. Use the task counter afterward for the original boundary fixtures.
 
 **Stage caption.** “Predict the next count before you move the lever.”
 
@@ -130,7 +132,7 @@ Provide the comparison rule and initial count. Verify the arithmetic. Record obs
 
 **Inspection drawer.** A list keeps each title and whether it is complete. The count is a summary of those records. Trim removes surrounding whitespace. A title made of spaces has no useful visible name.
 
-**Controls and state.** Title is free text. Add task trims it and accepts 1–80 Unicode code points. Assign next integer ID on append. Mark done takes an existing incomplete ID and sets completed to true. Derive Done: completed/total. Unknown ID displays Task not found; completed ID displays Already complete.
+**Controls and state.** Open with a list that lets the learner add a task by title and mark that row done. In the technical exercise, choose the named task from the list of titles. Add task trims the title and accepts 1–80 Unicode code points. The model assigns an integer ID on append. Mark done resolves the selected ID and sets completed to true. Derive Done: completed/total. Missing or unknown selections show Task not found. A completed selection shows Already complete.
 
 **Reset state.** Empty task tray; next ID 1; Done: 0/0; title Read notes.
 

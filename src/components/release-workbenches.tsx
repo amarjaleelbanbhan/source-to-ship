@@ -1,6 +1,6 @@
 'use client'
-import type { ReactNode } from 'react'
-import { Machine, Selector, Switch } from './machine'
+import { useState, type ReactNode } from 'react'
+import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import { initialReport } from '@/sim/preparation'
 import {
   checkMerge, checkWorkflow, gateNames, initialGates, runGates, triggerJob,
@@ -18,7 +18,7 @@ function stations(items: [string, ReactNode][]) {
 }
 
 export function TriggerWorkbench() {
-  return <Machine id="19.01" initial={initialReport}
+  return <TechnicalExercise id="19.01" initial={initialReport}
     initialInput={{ event: 'pr', lock: true } satisfies TriggerInput} ticket="Workflow event"
     results={['No runner assigned', 'Install succeeded', 'Job failed']} actions={[{ label: 'Send event', run: triggerJob }]}
     controls={(input: TriggerInput, set) => <>
@@ -30,7 +30,7 @@ export function TriggerWorkbench() {
   />
 }
 export function GateWorkbench() {
-  return <Machine id="19.02" initial={initialGates}
+  return <TechnicalExercise id="19.02" initial={initialGates}
     initialInput={{ candidate: 'C1', fail: 'Test', enforcement: true } satisfies GateInput} ticket="CI candidate"
     results={['No artifact', 'Artifact C1', 'Artifact C2', 'Review required', 'Merge eligible', 'Merge blocked']}
     actions={[{ label: 'Start checks', run: runGates }, { label: 'Check merge', run: checkMerge }]}
@@ -45,7 +45,7 @@ export function GateWorkbench() {
   />
 }
 export function WorkflowWorkbench() {
-  return <Machine id="19.03" initial={initialReport}
+  return <TechnicalExercise id="19.03" initial={initialReport}
     initialInput={{ job: 'verify', scope: 'read', reviewed: false, matches: false } satisfies WorkflowInput} ticket="Workflow handoff"
     results={['Job eligible', 'Release eligible', 'Hold']} actions={[{ label: 'Inspect job', run: checkWorkflow }]}
     controls={(input: WorkflowInput, set) => <>
@@ -59,7 +59,7 @@ export function WorkflowWorkbench() {
   />
 }
 export function IncidentWorkbench() {
-  return <Machine id="21.01" initial={initialReport}
+  return <TechnicalExercise id="21.01" initial={initialReport}
     initialInput={{ reported: true, released: false, smoked: false } satisfies IncidentInput} ticket="Incident evidence"
     results={['Impact not yet confirmed', 'Mitigation needed', 'Release correlated; cause unknown']}
     actions={[{ label: 'Correlate evidence', run: correlate }]}
@@ -74,7 +74,7 @@ export function IncidentWorkbench() {
   />
 }
 export function RestoreWorkbench() {
-  return <Machine id="21.02" initial={initialRestore}
+  return <TechnicalExercise id="21.02" initial={initialRestore}
     initialInput={{ action: 'restore', backup: 'healthy' } satisfies RestoreInput} ticket="Recovery candidate"
     results={['Verified 2/2', 'Recovery failed', 'Data restore remains untested', 'Hold']}
     actions={[{ label: 'Rehearse recovery', run: rehearseRestore }]}
@@ -84,12 +84,22 @@ export function RestoreWorkbench() {
       <Selector label="Backup fixture" value={input.backup} items={[['healthy', 'Healthy backup'], ['incomplete', 'Incomplete backup'], ['schema', 'Schema mismatch']]}
         setValue={backup => set({ ...input, backup })} />
     </>}
-    stations={state => stations([['Running source', 'IDs ' + JSON.stringify(state.source)],
-      ['Isolated tray', 'IDs ' + JSON.stringify(state.isolated)], ['Restore verification', state.outcome]])}
+    stations={(state, _input, reviewed) => {
+      const restored = state.outcome === 'Verified 2/2' || state.outcome === 'Recovery failed'
+      return stations([
+        ['Running source', 'IDs ' + JSON.stringify(state.source)],
+        ['Current recovery attempt', reviewed ? <>
+          <p>{reviewed.action === 'rollback' ? 'Code rollback' : 'Restore isolated'} · {reviewed.backup === 'schema' ? 'Schema mismatch' : reviewed.backup === 'healthy' ? 'Healthy backup' : 'Incomplete backup'}</p>
+          <p>{restored ? 'IDs restored in this attempt: ' + JSON.stringify(state.isolated) : 'No data restored in this attempt.'}</p>
+          <p>{state.outcome}</p>
+        </> : 'Finish the rehearsal to see its result.'],
+        ['Last verified isolated restore', state.lastVerified ? 'Verified IDs ' + JSON.stringify(state.lastVerified) : 'No verified restore yet.'],
+      ])
+    }}
   />
 }
 export function OwnershipWorkbench() {
-  return <Machine id="21.03" initial={initialReport}
+  return <TechnicalExercise id="21.03" initial={initialReport}
     initialInput={{ action: 'update', regression: false, exported: false, owner: true } satisfies OwnershipInput} ticket="Ownership decision"
     results={['Decision held', 'Update ready', 'Hold dependency update', 'Verify export before retirement', 'Communicate retirement']}
     actions={[{ label: 'Review ownership', run: reviewOwnership }]}
@@ -105,7 +115,8 @@ export function OwnershipWorkbench() {
 }
 
 export function CapstoneBriefWorkbench() {
-  return <Machine id="22.01" initial={initialReport}
+  const [rule, setRule] = useState<'vague' | 'checkable'>('vague')
+  return <TechnicalExercise id="22.01" initial={initialReport}
     initialInput={{ project: 'clone', problem: false, acceptance: false, architecture: false, risk: false } satisfies BriefInput}
     ticket="Project dossier" results={['Choose independent problem', 'Problem evidence missing', 'Acceptance rule missing', 'Architecture missing', 'Risk missing', 'Ready for brief review']}
     actions={[{ label: 'Inspect dossier', run: reviewBrief }]}
@@ -113,16 +124,38 @@ export function CapstoneBriefWorkbench() {
       <Selector label="Project proposal" value={input.project} items={[['clone', 'Planner clone'], ['quiz', 'Vocabulary quiz']]} setValue={project => set({ ...input, project })} />
       <Switch label="Problem evidence" value={input.problem} setValue={problem => set({ ...input, problem })} />
       <Switch label="Acceptance rule" value={input.acceptance} setValue={acceptance => set({ ...input, acceptance })} />
+      {input.project === 'quiz' && input.acceptance && <Selector label="Rule to inspect" value={rule}
+        items={[['vague', 'The quiz feels useful'], ['checkable', 'One correct answer adds one point']]} setValue={setRule} />}
       <Switch label="Architecture choice" value={input.architecture} setValue={architecture => set({ ...input, architecture })} />
       <Switch label="Risk card" value={input.risk} setValue={risk => set({ ...input, risk })} />
     </>}
-    stations={(state, input) => stations([['Project evidence', input.project === 'clone' ? 'Planner clone' : 'Vocabulary quiz'],
-      ['Brief checklist', [input.problem && 'Problem', input.acceptance && 'Acceptance', input.architecture && 'Architecture', input.risk && 'Risk'].filter(Boolean).join(', ') || 'No cards'],
-      ['Review docket', state.outcome]])}
+    stations={(state, input, reviewed) => [
+      { name: 'Project evidence', body: input.project === 'clone' ? <p>The planner repeats the guided project. Choose an independent problem.</p> : <>
+        <h3>Vocabulary quiz · synthetic dossier</h3>
+        <dl>
+          <dt>Problem observation</dt><dd>{input.problem ? 'In this fictional study session, a learner recognized a word while reading but could not recall its meaning when the translation was covered.' : 'No observation attached.'}</dd>
+          <dt>Acceptance rule</dt><dd>{!input.acceptance ? 'No rule attached.' : rule === 'vague' ? 'The quiz feels useful.' :
+            'Given a three-card quiz at zero points, selecting the correct answer adds exactly one point. Selecting it again leaves the score unchanged.'}</dd>
+          <dt>Architecture choice</dt><dd>{input.architecture ? 'Use a browser-only quiz with three built-in cards and an in-memory score.' : 'No architecture attached.'}</dd>
+          <dt>Risk and response</dt><dd>{input.risk ? 'A double click could inflate the score. Verify that submitting twice for the same card still scores once.' : 'No risk attached.'}</dd>
+        </dl>
+      </> },
+      { name: 'Evidence quality', body: <div aria-live="polite">
+        <p>Completeness counts attached cards. Quality depends on what those cards let someone verify.</p>
+        {input.project === 'quiz' && input.acceptance && <p>{rule === 'vague'
+          ? 'The rule is present but weak. It names no action or measurable outcome.'
+          : 'A reviewer can start at zero, answer once, answer again, and compare both readings with the expected score of one.'}</p>}
+      </div> },
+      { name: 'Review docket', body: <>
+        <p>{reviewed && Object.keys(input).every(key => input[key as keyof BriefInput] === reviewed[key as keyof BriefInput])
+          ? state.outcome : 'Inspect the selected cards to check completeness.'}</p>
+        <p>A person reviews your real project brief and evidence before acceptance.</p>
+      </> },
+    ]}
   />
 }
 export function DossierWorkbench() {
-  return <Machine id="22.02" initial={initialReport}
+  return <TechnicalExercise id="22.02" initial={initialReport}
     initialInput={{ test: 'C1', audit: false, release: false, runbook: false } satisfies DossierInput}
     ticket="Versioned evidence" results={['Hold', 'Evidence packet ready for human review']} actions={[{ label: 'Submit evidence', run: verifyDossier }]}
     controls={(input: DossierInput, set) => <>
@@ -135,7 +168,7 @@ export function DossierWorkbench() {
   />
 }
 export function RubricWorkbench() {
-  return <Machine id="22.03" initial={initialReport} initialInput={{ fixture: 'incomplete' } satisfies RubricInput}
+  return <TechnicalExercise id="22.03" initial={initialReport} initialInput={{ fixture: 'incomplete' } satisfies RubricInput}
     ticket="Scoring record" results={['Revision required', 'Score threshold met; verify independent exercise', 'Completion held']}
     actions={[{ label: 'Assess rubric', run: assessRubric }]}
     controls={(input: RubricInput, set) => <Selector label="Rubric fixture" value={input.fixture}

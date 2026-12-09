@@ -17,9 +17,11 @@
 
 Specimen tray → unit, integration and browser benches → red/green report.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 16.01 — Oracles and boundaries
+
+**Teaching sequence.** Compare a plain title, an empty title and a title made of spaces. Show separately what the requirement says, what the program does and what the test reports. Highlight the disagreement when the program accepts spaces and the test fails. Trim the spaces, keep the requirement fixed and check why the test now passes.
 
 **Stage caption.** “Write the expected result before reading the implementation result.”
 

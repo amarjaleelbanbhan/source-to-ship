@@ -17,7 +17,7 @@
 
 Requirement ledger → measurement bench → release docket.
 
-Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md). On desktop use the stated station order from left to right. At narrow widths stack in the same order and put the readout after the active station. Active paper tickets travel to the next named station on each event. A blocked ticket stops at the causing station and a receipt travels to the output tray. The stage draws from state. Its record remains legible as a keyboard-operable text sequence with motion disabled.
+Apply the [shared implementation and acceptance contract](../visual-implementation-contract.md) to modeled behavior. The station names describe domain states and event order. The [lesson redesign register](../implementation/lesson-redesign-register.md) records learner-facing compositions. Any interaction must be legible and keyboard-operable without motion.
 
 ### 17.01 — Trace requirements to evidence
 
@@ -55,6 +55,8 @@ Supply recorded results and release criteria. Verify each linked result yourself
 **References.** [IEEE SWEBOK](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf) · [WAI Easy Checks](https://www.w3.org/WAI/test-evaluate/preliminary/)
 
 ### 17.02 — Performance and representative evaluation
+
+**Teaching sequence.** Plot the three readings on one scale with a budget marker. Compare the identical median with the changing maximum. Show the browser and device, workload and timing procedure together. Withhold the budget verdict when those conditions are missing. Identify the readings as synthetic lab observations.
 
 **Stage caption.** “Keep the measurement tied to its conditions and sample.”
 

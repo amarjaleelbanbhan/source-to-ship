@@ -13,7 +13,7 @@ export function correlate(_: Report, input: IncidentInput) {
   return report('Impact not yet confirmed', 'unconfirmed', ...steps)
 }
 export interface RestoreInput { backup: 'healthy' | 'incomplete' | 'schema'; action: 'restore' | 'rollback' }
-export interface RestoreState { source: number[]; isolated: number[]; outcome: string }
+export interface RestoreState { source: number[]; isolated: number[]; outcome: string; lastVerified?: number[] }
 export const initialRestore: RestoreState = { source: [1, 2], isolated: [], outcome: '—' }
 export function rehearseRestore(state: RestoreState, input: RestoreInput) {
   if (input.backup === 'schema') return sequence<RestoreState>([[1, 'Compatibility unknown'], [2, 'Hold', { ...state, outcome: 'Hold' }]],
@@ -26,7 +26,7 @@ export function rehearseRestore(state: RestoreState, input: RestoreInput) {
   const steps: [number, string, RestoreState?][] = [[0, 'Restore to isolated tray'],
     [1, verified ? 'IDs [1,2]' : 'ID [1]', { ...state, isolated, outcome: 'Inspecting' }]]
   if (!verified) steps.push([1, 'Missing #2'])
-  steps.push([2, outcome, { ...state, isolated, outcome }], [2, 'Source unchanged'])
+  steps.push([2, outcome, { ...state, isolated, outcome, lastVerified: verified ? isolated : state.lastVerified }], [2, 'Source unchanged'])
   return sequence(steps, outcome, verified ? 'verified' : 'missing', verified ? 1 : 2)
 }
 
