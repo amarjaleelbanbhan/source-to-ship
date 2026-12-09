@@ -38,3 +38,8 @@ export function ApprovalWorkbench() {
     ]}
   />
 }
+
+export const workbenches = {
+  '11.01': BriefWorkbench,
+  '11.03': ApprovalWorkbench,
+}

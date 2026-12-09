@@ -1,0 +1,6 @@
+# Visual audit
+
+- The original prototype and candidate were captured in Chrome 158 at the same 1440 × 900 viewport, with settled fonts and idle workbenches. Candidate chapter-family examples were also captured at 360 CSS px. The developer shell, prediction, and separate advisory/permission/readout stations are intentional additions.
+- The comparison found a 300px common stage where the reference inspection and deployment stages use about 410px. The gate lacked a rail-level actuated blade and the reject tray lacked its hatch. The audit restored these cues on the affected scenes, used the reference desktop title and caption scale, and preserved the exact design tokens.
+- Narrow layouts keep station order and render outcomes and checkpoints in text. Reduced motion removes ticket and permission-blade transitions. A terminal prediction is available beside its outcome, and explanations, code and references remain behind drawers.
+- The automated sweep recorded the captions, stage, stations and drawer inventory on every lesson route and checked visible controls and page width at 320, 360, 390, 768, 1024 and 1440 CSS px. The screenshot set contains desktop and narrow representatives for all 22 chapter families. The remaining visual judgment is owner signoff.

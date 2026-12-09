@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useReducer, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useReducer, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { LiveLesson } from '@/course/live'
 import { emptyEvidence, requirements, stageComplete } from '@/course/progress'
 import { useProgress, writeEvidence } from '@/course/progress-store'
 import { active, initialTrace, traceReducer, type Run } from '@/sim/trace'
 import { Drawer } from './inspection'
+import { useInteractive } from './use-interactive'
 
 interface Action<T, Input> {
   label: string
@@ -23,6 +24,7 @@ interface MachineProps<T, Input> {
   stations: (state: T, input: Input) => Station[]
   raw?: (state: T) => ReactNode
   ticket: string
+  mechanism?: 'http-ledger' | 'inspection-gate' | 'network-boundary'
   afterRun?: (input: Input, run: Run<T>) => Input
   onFinish?: (run: Run<T>) => void
 }
@@ -46,6 +48,7 @@ export function Switch({ label, value, setValue }: { label: string; value: boole
 
 export function Machine<T, Input>(props: MachineProps<T, Input>) {
   const { actions, id, initial, initialInput, results } = props
+  const interactive = useInteractive()
   const [trace, dispatch] = useReducer(traceReducer<T>, initialTrace(initial))
   const [draft, setDraft] = useState({ value: initialInput, generation: 0 })
   const [runInput, setRunInput] = useState(initialInput)
@@ -68,6 +71,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   const checkpoint = run?.steps[trace.cursor]
   const saved = run?.steps.slice(0, trace.cursor + 1).findLast(step => step.state !== undefined)
   const [startState, setStartState] = useState(initial)
+  const lastFinished = useRef<Run<T> | null>(null)
   const shownState = inHistory ? saved?.state ?? startState : trace.domain
   const shownInput = locked ? runInput : input
   const stations = props.stations(shownState, shownInput)
@@ -75,22 +79,29 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   useEffect(() => {
     if (!trace.playing) return
     const advance = () => {
-      if (!document.hidden) dispatch({ type: 'advance', generation: trace.generation })
+      if (!document.hidden) dispatch({ type: 'advance', generation: trace.generation, automatic: true })
+    }
+    const pauseWhenHidden = () => {
+      if (document.hidden) dispatch({ type: 'play', value: false })
     }
     const interval = window.setInterval(advance, 700)
-    return () => window.clearInterval(interval)
+    document.addEventListener('visibilitychange', pauseWhenHidden)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', pauseWhenHidden)
+    }
   }, [trace.playing, trace.generation])
-  useEffect(() => {
-    if (!finished || !capturedPrediction || !run) return
-    if (!requiredCases.includes(run.evidence)) return
-    writeEvidence(id, previous => previous.cases.includes(run.evidence)
-      ? previous : { ...previous, cases: [...previous.cases, run.evidence] })
-  }, [capturedPrediction, finished, id, requiredCases, run])
 
   const onFinish = props.onFinish
   useEffect(() => {
-    if (run && finished) onFinish?.(run)
-  }, [finished, onFinish, run])
+    if (!finished || !run || lastFinished.current === run) return
+    lastFinished.current = run
+    if (capturedPrediction && requiredCases.includes(run.evidence)) {
+      writeEvidence(id, previous => previous.cases.includes(run.evidence)
+        ? previous : { ...previous, cases: [...previous.cases, run.evidence] })
+    }
+    onFinish?.(run)
+  }, [capturedPrediction, finished, id, onFinish, requiredCases, run])
 
   function start(action: Action<T, Input>) {
     if (locked) return
@@ -99,7 +110,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
     setFeedback('')
     setStartState(trace.domain)
     setRunInput(input)
-    dispatch({ type: 'start', run: action.run(trace.domain, input) })
+    dispatch({ type: 'start', run: action.run(trace.domain, input), expectedGeneration: trace.generation })
   }
   function reset() {
     dispatch({ type: 'reset', domain: initial })
@@ -115,7 +126,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
     const matched = Number(explanation) === run.cause
     setFeedback(matched ? 'That event explains the result.' : 'Look for the decision that caused the outcome, then try again.')
     if (matched && capturedPrediction && requiredCases.includes(run.evidence)) {
-      writeEvidence(id, previous => previous.explained.includes(run.evidence)
+      writeEvidence(id, previous => !previous.cases.includes(run.evidence) || previous.explained.includes(run.evidence)
         ? previous : { ...previous, explained: [...previous.explained, run.evidence] })
     }
   }
@@ -123,26 +134,28 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
   return <>
     <section className="machine-frame" aria-label="Simulation workbench">
       <div className="machine-kicker mono">SIMULATION · no external execution</div>
-      <fieldset className="controls machine-inputs" disabled={locked}>
+      <fieldset className="controls machine-inputs" disabled={locked || !interactive}>
         <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
       </fieldset>
       <div className="controls prediction">
         <label>What do you expect to happen?
-          <select value={prediction} disabled={locked} onChange={event => setPrediction(event.target.value)}>
+          <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
             <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
           </select>
         </label>
         <div className="controls" role="group" aria-label="Run simulation">
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
-          disabled={locked} onClick={() => start(action)}>{action.label}</button>)}
+          disabled={locked || !interactive} onClick={() => start(action)}>{action.label}</button>)}
         </div>
       </div>
-      <div className="mechanism" style={{ '--station-count': stations.length } as CSSProperties}>
+      <div className="mechanism" data-mechanism={props.mechanism} style={{ '--station-count': stations.length } as CSSProperties}>
         <div className="track" aria-hidden="true">
           <svg viewBox="0 0 100 42" preserveAspectRatio="none">
             <path d="M2 16H98M95 12L98 16 95 20" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
             <path d="M98 33H2M5 29L2 33 5 37" fill="none" stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
           </svg>
+          {props.mechanism === 'inspection-gate' &&
+            <span className="permission-blade" data-lowered={checkpoint?.path === 'reject'} />}
           {run && <span className={'paper-ticket mono ' + (checkpoint?.path ?? '')} style={{ '--position': position } as CSSProperties}>{checkpoint?.path === 'return' ? 'HTTP receipt' : props.ticket}</span>}
         </div>
         <div className="stations">
@@ -163,8 +176,9 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
             {trace.playing ? 'Pause' : 'Play trace'}
           </button>
-          <button className="button" onClick={reset}>Reset workbench</button>
+          <button className="button" disabled={!interactive} onClick={reset}>Reset workbench</button>
         </div>
+        {finished && capturedPrediction && <p className="prediction-record mono">Prediction: {capturedPrediction}</p>}
       </div>
     </section>
     {props.raw && <Drawer title="Raw HTTP and SQL">{props.raw(shownState)}</Drawer>}
@@ -188,7 +202,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
       <p role="status">{verified ? 'Simulation evidence verified' : 'Simulation evidence incomplete'}</p>
       <p>{evidence.cases.filter(item => requiredCases.includes(item)).length}/{requiredCases.length} required cases · {evidence.explained.length} explanations</p>
       <label className="check-line">
-        <input type="checkbox" checked={evidence.attested} onChange={event => {
+        <input type="checkbox" checked={evidence.attested} disabled={!interactive} onChange={event => {
           const attested = event.target.checked
           writeEvidence(id, previous => ({ ...previous, attested }))
         }} /> External practice · self-attested

@@ -146,3 +146,15 @@ export function RubricWorkbench() {
       ['Integrity gate', rubric[input.fixture].veto ? 'Critical blocker' : 'No blocker recorded'], ['Independent assessment', state.outcome]])}
   />
 }
+
+export const workbenches = {
+  '19.01': TriggerWorkbench,
+  '19.02': GateWorkbench,
+  '19.03': WorkflowWorkbench,
+  '21.01': IncidentWorkbench,
+  '21.02': RestoreWorkbench,
+  '21.03': OwnershipWorkbench,
+  '22.01': CapstoneBriefWorkbench,
+  '22.02': DossierWorkbench,
+  '22.03': RubricWorkbench,
+}

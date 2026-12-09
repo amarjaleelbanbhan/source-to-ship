@@ -157,3 +157,17 @@ export function PredicateWorkbench() {
       state.result, ['Tasks', 'Predicate', 'Result'])}
   />
 }
+
+export const workbenches = {
+  '02.01': ClaimWorkbench,
+  '02.02': ContextWorkbench,
+  '02.03': PromptWorkbench,
+  '02.04': ChatWorkbench,
+  '02.05': SnippetWorkbench,
+  '03.01': TypesWorkbench,
+  '03.02': ConditionWorkbench,
+  '03.03': LoopWorkbench,
+  '03.04': FunctionWorkbench,
+  '03.05': AsyncWorkbench,
+  '03.06': PredicateWorkbench,
+}

@@ -16,8 +16,26 @@ export interface Lesson {
   references: string
   cases: Scenario[]
 }
-export interface Chapter { id: string; slug: string; title: string; lessons: Lesson[]; starter?: string }
+export interface Chapter {
+  id: string
+  slug: string
+  title: string
+  lessons: Lesson[]
+  starter?: string
+  example?: { lesson: string; title: string; body: string }
+}
 const directory = join(process.cwd(), 'docs', 'chapters')
+const workedExamples: Partial<Record<string, { lesson: string; title: string }>> = {
+  '16': { lesson: '16.01', title: 'Worked title-rule test' },
+  '19': { lesson: '19.01', title: 'Learner workflow example' },
+  '22': { lesson: '22.03', title: 'Rubric and review' },
+}
+
+function chapterSection(source: string, heading: string) {
+  const section = source.split('\n## ' + heading + '\n')[1]?.split('\n## ')[0]?.trim()
+  if (!section) throw new Error('Missing chapter section ' + heading)
+  return section
+}
 
 function parseLesson(id: string, title: string, text: string): Lesson {
   const fields = new Map<string, string>()
@@ -66,8 +84,10 @@ export function readCatalog(): Chapter[] {
       if (header[1] !== expected) throw new Error('Expected lesson ' + expected)
       return parseLesson(header[1], header[2], source.slice(header.index + header[0].length, headers[index + 1]?.index))
     })
-    const starter = source.split(/^## Local starter/m)[1]?.split(/\n## /)[0]?.replace(/^.*\n/, '').trim()
-    return { id, slug, title, lessons, starter }
+    const starter = id === '01' ? chapterSection(source, 'Local starter for 01.01–01.03') : undefined
+    const worked = workedExamples[id]
+    const example = worked ? { ...worked, body: chapterSection(source, worked.title) } : undefined
+    return { id, slug, title, lessons, starter, example }
   })
   return chapters
 }

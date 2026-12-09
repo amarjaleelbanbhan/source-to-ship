@@ -60,3 +60,10 @@ Loopback static export, Chrome 158.0.8127.107, three cold contexts per profile. 
 Suppressing automatic chapter and lesson-tab prefetch cut initial requests. Giving narrow lesson tabs stable widths eliminated the font-swap row break on the measured route while retaining complete accessible names. The browser loaded self-hosted IBM Plex on each sample. The mobile load median was slower on this sample. The measurements show lower request volume and improved narrow layout stability.
 
 On application commit `c7862c8`, selecting the 04.04 tab from lesson 04.03 reached the destination heading and workbench button in a median 375 ms at 1440 CSS px and 1,130 ms at 360 CSS px with 4× CPU slowdown. Each measurement includes Playwright click and locator overhead.
+
+## Independent production autopsy
+
+- Rebuilt an archive of `b1ef125` independently with Node 26.12.1 and npm 12.2.1. Curriculum validation, lint, strict type checking, 209 Vitest checks, static export and 17 Chrome browser tests passed. The two-tab overwrite and replay-after-clear still reproduced on that baseline.
+- The new scenario gate compares case-level event sequences with 285 authored rows. Some fixture checks also assert protected state, boundary values and ordered decisions. See the [scenario register](scenario-verification.md) and [findings](autopsy-report.md).
+- The first after-build width sweep returned all 99 routes with no visible-control or document overflow at all six specified widths. Native focus, live status, keyboard operation, touch, and open drawers require separate browser checks. The [visual audit](visual-audit.md) records the screenshot conditions.
+- The audit traced input text through React text rendering and local models. No application service accepts learner source. The dependency audit reported zero vulnerabilities, and a tracked-file scan found no common credential signatures. Static CSP limits script sources to the deployment origin and permits inline bootstrap required by the export. The release does not claim a nonce or hash-only CSP.

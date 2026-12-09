@@ -17,7 +17,13 @@ test('all authored routes resolve and every workbench emits evidence', async ({ 
   test.setTimeout(260_000)
   const errors: string[] = []
   const external: string[] = []
+  const policyErrors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error' && /content security policy/i.test(message.text())) {
+      policyErrors.push(message.text())
+    }
+  })
   page.on('request', request => {
     if (!request.url().startsWith('http://127.0.0.1:4175/') && !request.url().startsWith('data:')) external.push(request.url())
   })
@@ -43,6 +49,7 @@ test('all authored routes resolve and every workbench emits evidence', async ({ 
   await expect(page.getByRole('link', { name: 'Authentication and SQL', exact: true })).toBeVisible()
   expect(errors).toEqual([])
   expect(external).toEqual([])
+  expect(policyErrors).toEqual([])
 })
 
 test('HTTP denial protects the ledger and a corrected input commits once', async ({ page }) => {
@@ -126,10 +133,12 @@ test('an ignored instruction can pass permissions and fail review', async ({ pag
   await page.getByRole('button', { name: 'Feed card' }).click()
   await stepThrough(page)
   await expect(page.getByText('1 denied', { exact: true })).toBeVisible()
+  await expect(page.locator('.permission-blade')).toHaveAttribute('data-lowered', 'true')
   await page.getByLabel('Permissions').selectOption('all')
   await page.getByRole('button', { name: 'Feed card' }).click()
   await stepThrough(page)
   await expect(page.getByText('1 accepted · 1 defects', { exact: true })).toBeVisible()
+  await expect(page.locator('.permission-blade')).toHaveAttribute('data-lowered', 'false')
   await page.screenshot({ path: info.outputPath('agent-gate.png'), fullPage: true })
 })
 
@@ -271,6 +280,7 @@ test('an unknown progress schema is preserved until an explicit reset', async ({
 test('a title is rendered as text under the deployment security headers', async ({ page }) => {
   const response = await page.goto(http)
   expect(await response?.headerValue('content-security-policy')).toContain("connect-src 'self'")
+  expect(await response?.headerValue('content-security-policy')).toContain("script-src 'self' 'unsafe-inline'")
   expect(await response?.headerValue('x-content-type-options')).toBe('nosniff')
   const literal = '<strong>Practice title</strong>'
   await page.getByRole('textbox', { name: 'Task title' }).fill(literal)

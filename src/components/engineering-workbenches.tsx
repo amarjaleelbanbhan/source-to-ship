@@ -198,3 +198,21 @@ export function RefactorWorkbench() {
       ['Regression checks', 'Reversed update · blank edit'], ['Oracle receipt', state.outcome]])}
   />
 }
+
+export const workbenches = {
+  '09.01': EnvironmentWorkbench,
+  '09.02': InstallWorkbench,
+  '09.03': PortWorkbench,
+  '10.01': GitIndexWorkbench,
+  '10.02': GitBranchWorkbench,
+  '10.03': HygieneWorkbench,
+  '12.01': BaselineWorkbench,
+  '12.02': PatchWorkbench,
+  '12.03': HandoffWorkbench,
+  '13.01': CreateWorkbench,
+  '13.02': EditWorkbench,
+  '13.03': SchemaWorkbench,
+  '14.01': ReproduceWorkbench,
+  '14.02': BreakpointWorkbench,
+  '14.03': RefactorWorkbench,
+}

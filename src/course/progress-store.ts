@@ -7,19 +7,31 @@ const server = { progress: emptyProgress, problem: false }
 let current = server
 let booted = false
 let preserve = false
+let lastRead: string | null | undefined
 const listeners = new Set<() => void>()
 function notify() { for (const listener of listeners) listener() }
-function load() {
-  if (booted) return
-  booted = true
+function sync() {
   try {
-    const decoded = decodeProgress(localStorage.getItem(progressKey))
+    const raw = localStorage.getItem(progressKey)
+    if (raw === lastRead) return
+    lastRead = raw
+    const decoded = decodeProgress(raw)
     preserve = decoded.readOnly
     current = { progress: decoded.progress, problem: decoded.readOnly }
   } catch {
-    current = { progress: emptyProgress, problem: true }
+    if (current.problem) return
+    current = { ...current, problem: true }
   }
   notify()
+}
+function load() {
+  if (booted) return
+  booted = true
+  // Storage events arrive from other documents on the same origin.
+  window.addEventListener('storage', event => {
+    if (event.key === progressKey || event.key === null) sync()
+  })
+  sync()
 }
 function listen(listener: () => void) {
   listeners.add(listener)
@@ -32,13 +44,18 @@ export function useProgress() {
 function persist(progress: Progress) {
   let problem = preserve
   if (!preserve) {
-    try { localStorage.setItem(progressKey, JSON.stringify(progress)) } catch { problem = true }
+    try {
+      const saved = JSON.stringify(progress)
+      localStorage.setItem(progressKey, saved)
+      lastRead = saved
+    } catch { problem = true }
   }
   current = { progress, problem }
   notify()
 }
 export function writeEvidence(id: LiveLesson, update: (evidence: Evidence) => Evidence) {
   load()
+  sync()
   const { progress } = current
   const before = progress.lessons[id] ?? emptyEvidence
   const after = update(before)
@@ -46,11 +63,13 @@ export function writeEvidence(id: LiveLesson, update: (evidence: Evidence) => Ev
 }
 export function rememberLesson(id: string) {
   load()
+  sync()
   if (current.progress.resume !== id) persist({ ...current.progress, resume: id })
 }
 export function clearProgress() {
   try {
     localStorage.removeItem(progressKey)
+    lastRead = null
     preserve = false
     current = server
   } catch {

@@ -49,3 +49,9 @@ export function TaskWorkbench() {
     ]}
   />
 }
+
+export const workbenches = {
+  '01.02': HandlerWorkbench,
+  '01.03': BoundaryWorkbench,
+  '01.04': TaskWorkbench,
+}

@@ -11,7 +11,7 @@ import { Machine, Selector, Switch } from './machine'
 
 export function HttpLedger() {
   return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
-    ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
+    mechanism="http-ledger" ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
     controls={(input, set, state) => {
       const invalid = state.receipt?.status === 400 && state.receipt.title === input.title
       return <>
@@ -43,7 +43,7 @@ export function HttpLedger() {
 }
 
 export function AgentGate() {
-  return <Machine id="11.02" initial={initialAgent} initialInput={initialAgentInput} results={agentResults}
+  return <Machine id="11.02" initial={initialAgent} initialInput={initialAgentInput} results={agentResults} mechanism="inspection-gate"
     ticket="Edit proposal" actions={[{ label: 'Feed card', run: feedAgent }]}
     controls={(input, set) => <>
       <Switch label="Project instructions" value={input.instructions} setValue={instructions => set({ ...input, instructions })} />
@@ -65,7 +65,7 @@ export function AgentGate() {
 }
 
 export function Network() {
-  return <Machine id="20.01" initial={initialNetwork} initialInput={initialNetworkInput} results={networkResults}
+  return <Machine id="20.01" initial={initialNetwork} initialInput={initialNetworkInput} results={networkResults} mechanism="network-boundary"
     ticket="Request envelope" actions={[{ label: 'Send request', run: sendEnvelope }]}
     controls={(input, set) => <>
       <Selector label="Source" value={input.source} items={[['laptop', 'Laptop'], ['phone', 'LAN phone'], ['outside', 'Outside browser']]}
@@ -127,4 +127,13 @@ export function Counter() {
       { name: 'Count tray', body: <p className="receipt mono">Count: {state.count}</p> },
     ]}
   />
+}
+
+export const workbenches = {
+  '01.01': Counter,
+  '04.04': HttpLedger,
+  '11.02': AgentGate,
+  '20.01': Network,
+  '20.02': Build,
+  '20.03': Rollback,
 }

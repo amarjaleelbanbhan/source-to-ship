@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { evaluate } from '@mdx-js/mdx'
+import { isValidElement, type ComponentProps } from 'react'
 import * as runtime from 'react/jsx-runtime'
 import { lessonUrl, readCatalog } from '@/course/catalog'
 import { isLiveLesson } from '@/course/live'
-import { CopyPrompt, Drawer } from '@/components/inspection'
+import { CopyText, Drawer } from '@/components/inspection'
 import { Remember } from '@/components/remember'
 import { LiveWorkbench } from '@/components/workbenches'
 
@@ -19,7 +20,14 @@ export async function generateMetadata({ params }: Props) {
 async function Text({ source }: { source: string }) {
   // Reviewed repository Markdown is compiled at build time with JSX and ESM disabled.
   const { default: Content } = await evaluate(source, { ...runtime, format: 'md' })
-  return <Content />
+  return <Content components={{ pre: CodeBlock }} />
+}
+function CodeBlock({ children, ...props }: ComponentProps<'pre'>) {
+  const text = isValidElement<{ children?: unknown }>(children) ? children.props.children : undefined
+  return <>
+    <pre {...props}>{children}</pre>
+    {typeof text === 'string' && <CopyText text={text} kind="code" />}
+  </>
 }
 export default async function LessonPage({ params }: Props) {
   const { chapter: slug, lesson: lessonId } = await params
@@ -50,11 +58,14 @@ export default async function LessonPage({ params }: Props) {
     <Drawer title="AI collaboration prompt">
       <blockquote>{lesson.prompt}</blockquote>
       {lesson.promptContext && <Text source={lesson.promptContext} />}
-      <CopyPrompt prompt={lesson.prompt} />
+      <CopyText text={lesson.prompt} kind="prompt" />
     </Drawer>
     <Drawer title="Independent practice">
       <Text source={lesson.practice} /><Text source={lesson.completion} />
       {chapter.starter && lesson.id !== '01.04' && <Text source={chapter.starter} />}
+      {chapter.example?.lesson === lesson.id && <>
+        <h3>{chapter.example.title}</h3><Text source={chapter.example.body} />
+      </>}
     </Drawer>
     <Drawer title="References"><Text source={lesson.references} /></Drawer>
     <nav className="lesson-pagination" aria-label="Previous and next lesson">

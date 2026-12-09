@@ -78,3 +78,10 @@ export function PersistenceWorkbench() {
     ]}
   />
 }
+
+export const workbenches = {
+  '04.01': FilesWorkbench,
+  '04.02': VisitWorkbench,
+  '04.03': ApiWorkbench,
+  '04.05': PersistenceWorkbench,
+}

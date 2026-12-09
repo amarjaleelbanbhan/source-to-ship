@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useProgress, clearProgress } from '@/course/progress-store'
 import { complete } from '@/course/progress'
+import { useInteractive } from './use-interactive'
 
 export interface NavigationChapter {
   id: string
@@ -11,8 +12,6 @@ export interface NavigationChapter {
   url: string
   lessons: { id: string; title: string; url: string }[]
 }
-
-const subscribeToReadiness = () => () => {}
 
 export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const { progress, problem } = useProgress()
@@ -22,7 +21,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const mobile = useRef<HTMLDetailsElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
-  const interactive = useSyncExternalStore(subscribeToReadiness, () => true, () => false)
+  const interactive = useInteractive()
   const entries = chapters.flatMap(chapter => [
     { id: chapter.id, title: chapter.title, url: chapter.url },
     ...chapter.lessons,

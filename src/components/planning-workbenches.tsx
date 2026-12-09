@@ -135,8 +135,23 @@ export function LayoutWorkbench() {
       <Selector label="Model viewport" value={input.width} items={[['320', '320 CSS px'], ['768', '768 CSS px']]} setValue={width => set({ ...input, width })} />
     </>}
     stations={(state, input) => desk(
-      <><p>Viewport: {input.width} CSS px</p><p>{input.repaired ? 'Panel wraps' : 'Fixed panel: 640 CSS px'}</p></>,
-      <><p>Focus: {state.focus}</p><p>{input.repaired ? 'Task title → Add task' : 'Placeholder alone · click-only Add'}</p></>,
+      <>
+        <svg viewBox="0 0 820 96" aria-hidden="true" className="model-width-gauge">
+          <rect x="20" y="12" width={Number(input.width)} height="72" fill="var(--white)" stroke="var(--ink)" vectorEffect="non-scaling-stroke" />
+          <rect x="20" y="32" width={input.repaired ? Number(input.width) - 24 : 640} height="31"
+            fill="var(--stone)" stroke="var(--ink)" vectorEffect="non-scaling-stroke" />
+          {!input.repaired && input.width === '320' &&
+            <rect x="340" y="32" width="320" height="31" fill="var(--accent-tint)" stroke="var(--accent)" vectorEffect="non-scaling-stroke" />}
+        </svg>
+        <p>Viewport: {input.width} CSS px</p><p>{input.repaired ? 'Panel wraps inside viewport' : 'Fixed panel: 640 CSS px'}</p>
+      </>,
+      <>
+        <div className="model-focus-rail" aria-hidden="true">
+          <span data-focused={state.focus === 'Task title' || state.focus.startsWith('Field')}>{input.repaired ? 'Task title' : 'Placeholder'}</span>
+          <span data-focused={state.focus === 'Add task'}>{input.repaired ? 'Add task' : 'Click-only Add'}</span>
+        </div>
+        <p>Focus: {state.focus}</p><p>{input.repaired ? 'Task title → Add task' : 'Placeholder alone · click-only Add'}</p>
+      </>,
       state.receipt, ['Width gauge', 'Focus rail', 'Keyboard outcome'])}
   />
 }
@@ -204,4 +219,20 @@ export function ArchitectureWorkbench() {
       <ul><li>Boundary: Browser/{input.boundary}</li><li>Exit: {input.exit ? 'JSON export' : 'None'}</li><li>Terms: {input.terms ? 'Reviewed' : 'Unknown'}</li></ul>,
       state.verdict, ['Architecture choice', 'Risk and portability', 'Decision review'])}
   />
+}
+
+export const workbenches = {
+  '05.01': ProblemsWorkbench,
+  '05.02': EvidenceWorkbench,
+  '05.03': FeasibilityWorkbench,
+  '05.04': DecisionWorkbench,
+  '06.01': ClassificationWorkbench,
+  '06.02': ScopeWorkbench,
+  '06.03': AcceptanceWorkbench,
+  '07.01': JourneyWorkbench,
+  '07.02': LayoutWorkbench,
+  '07.03': SaveWorkbench,
+  '08.01': BoundaryDesignWorkbench,
+  '08.02': InvariantWorkbench,
+  '08.03': ArchitectureWorkbench,
 }
