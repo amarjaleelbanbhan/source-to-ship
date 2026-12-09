@@ -60,6 +60,7 @@ h3 { font-size: 1rem; font-weight: 600; }
 .lesson-practice { border-top: var(--line); padding-top: 12px; overflow-wrap: anywhere; }
 .lesson-practice pre { max-width: 100%; overflow: auto; white-space: pre-wrap; background: var(--stone); padding: 8px; margin: 8px 0; font-size: .8rem; }
 .concept button { margin-bottom: 3px; }
+.concept input[type="range"], .concept input[type="radio"] { accent-color: var(--ink); }
 .lesson-observe { border-left: 3px solid var(--accent); padding-left: 10px; }
 .orientation-sequence { display: flex; flex-wrap: wrap; gap: 5px 24px; font: .86rem var(--mono); margin: 13px 0; }
 .orientation-sequence li { border-bottom: 1px solid var(--ink); padding: 3px 0; }
@@ -81,7 +82,8 @@ h3 { font-size: 1rem; font-weight: 600; }
 .lesson-comparison { margin: 9px 0; }
 .lesson-comparison caption { text-align: left; padding-bottom: 4px; }
 .reach-sources { margin: 10px 0; }
-.reach-sources label { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+.reach-sources .check-line { min-height: 28px; margin: 3px 0; }
+.reach-sources input[type="radio"] { min-height: auto; width: 1rem; height: 1rem; padding: 0; }
 .reach-path { margin-top: 10px; }
 .context-window { border-left: 3px solid var(--ink); padding-left: 10px; margin: 14px 0; }
 .context-budget { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(100%, 320px); margin: 5px 0; }

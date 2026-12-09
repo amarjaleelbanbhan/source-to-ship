@@ -165,9 +165,9 @@ export function NetworkReach() {
     <h2>Which device can open the planner?</h2>
     <p>A local address and a public address reach different places. Choose where the request starts and which copy of the site you want to reach.</p>
     <fieldset className="reach-sources"><legend>Where are you opening it?</legend>
-      <label><input type="radio" name="reach-source" checked={source === 'laptop'} onChange={() => setSource('laptop')} /> Developer’s laptop</label>
-      <label><input type="radio" name="reach-source" checked={source === 'phone'} onChange={() => setSource('phone')} /> Phone on the same network</label>
-      <label><input type="radio" name="reach-source" checked={source === 'remote'} onChange={() => setSource('remote')} /> Away from home</label>
+      <label className="check-line"><input type="radio" name="reach-source" checked={source === 'laptop'} onChange={() => setSource('laptop')} /> Developer’s laptop</label>
+      <label className="check-line"><input type="radio" name="reach-source" checked={source === 'phone'} onChange={() => setSource('phone')} /> Phone on the same network</label>
+      <label className="check-line"><input type="radio" name="reach-source" checked={source === 'remote'} onChange={() => setSource('remote')} /> Away from home</label>
     </fieldset>
     <label>Which copy? <select value={target} onChange={event => {
       const value = event.target.value

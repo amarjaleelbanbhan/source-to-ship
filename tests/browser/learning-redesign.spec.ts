@@ -79,9 +79,15 @@ test('changing the rule fixes the whitespace case without changing its expected 
 })
 
 test('reachability changes with source and address', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('/chapters/20-deployment/20.01')
   await expect(page.getByText(/Reachable in this example/)).toBeVisible()
-  await page.getByRole('radio', { name: 'Phone on the same network' }).check()
+  const laptop = page.getByRole('radio', { name: 'Developer’s laptop' })
+  const phone = page.getByRole('radio', { name: 'Phone on the same network' })
+  await laptop.focus()
+  await laptop.press('ArrowDown')
+  await expect(phone).toBeChecked()
+  expect(await phone.evaluate(node => getComputedStyle(node.closest('label')!).display)).toBe('flex')
   await expect(page.getByText(/No connection to the planner.*Localhost/)).toBeVisible()
   await page.getByLabel('Which copy?').selectOption('lan')
   await expect(page.getByText(/Reachable in this example/)).toBeVisible()
