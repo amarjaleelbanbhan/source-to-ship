@@ -37,24 +37,24 @@ Route coverage and simulation delivery are separate. Implemented modes have tran
 | STS-08.01 | Choose system boundaries | 4 | Implemented |
 | STS-08.02 | Data model and invariants | 5 | Implemented |
 | STS-08.03 | Trade-offs and trust boundaries | 4 | Implemented |
-| STS-09.01 | Terminal, path and version | 3 | Pending |
-| STS-09.02 | Lockfile and reproducible install | 4 | Pending |
-| STS-09.03 | Ports and configuration | 4 | Pending |
-| STS-10.01 | Working tree, stage and commit | 3 | Pending |
-| STS-10.02 | Branches, remotes and review | 4 | Pending |
-| STS-10.03 | Revert and repository hygiene | 4 | Pending |
+| STS-09.01 | Terminal, path and version | 3 | Implemented |
+| STS-09.02 | Lockfile and reproducible install | 4 | Implemented |
+| STS-09.03 | Ports and configuration | 4 | Implemented |
+| STS-10.01 | Working tree, stage and commit | 3 | Implemented |
+| STS-10.02 | Branches, remotes and review | 4 | Implemented |
+| STS-10.03 | Revert and repository hygiene | 4 | Implemented |
 | STS-11.01 | Repository map and instructions | 4 | Implemented |
 | STS-11.02 | Guidance versus enforcement | 4 | Implemented |
 | STS-11.03 | Untrusted material and approvals | 4 | Implemented |
-| STS-12.01 | Baseline and vertical slice | 3 | Pending |
-| STS-12.02 | Review, test and stop | 3 | Pending |
-| STS-12.03 | Evidence and commit handoff | 3 | Pending |
-| STS-13.01 | Create and read real state | 4 | Pending |
-| STS-13.02 | Edit, complete and delete | 5 | Pending |
-| STS-13.03 | Persistence, schema and failure | 4 | Pending |
-| STS-14.01 | Reproduce and isolate | 3 | Pending |
-| STS-14.02 | Read traces and test a hypothesis | 3 | Pending |
-| STS-14.03 | Refactor under a regression check | 3 | Pending |
+| STS-12.01 | Baseline and vertical slice | 3 | Implemented |
+| STS-12.02 | Review, test and stop | 3 | Implemented |
+| STS-12.03 | Evidence and commit handoff | 3 | Implemented |
+| STS-13.01 | Create and read real state | 4 | Implemented |
+| STS-13.02 | Edit, complete and delete | 5 | Implemented |
+| STS-13.03 | Persistence, schema and failure | 4 | Implemented |
+| STS-14.01 | Reproduce and isolate | 3 | Implemented |
+| STS-14.02 | Read traces and test a hypothesis | 3 | Implemented |
+| STS-14.03 | Refactor under a regression check | 3 | Implemented |
 | STS-15.01 | Trace the real path | 4 | Pending |
 | STS-15.02 | Tests that prove too little | 3 | Pending |
 | STS-15.03 | Evidence, provenance and priority | 4 | Pending |

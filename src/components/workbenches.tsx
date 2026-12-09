@@ -24,6 +24,8 @@ import {
   SaveWorkbench, ScopeWorkbench,
 } from './planning-workbenches'
 
+import { EnvironmentWorkbench, InstallWorkbench, PortWorkbench, GitIndexWorkbench, GitBranchWorkbench, HygieneWorkbench, BaselineWorkbench, PatchWorkbench, HandoffWorkbench, CreateWorkbench, EditWorkbench, SchemaWorkbench, ReproduceWorkbench, BreakpointWorkbench, RefactorWorkbench } from './engineering-workbenches'
+
 function HttpLedger() {
   return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
     ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
@@ -134,6 +136,21 @@ function Counter() {
 }
 export function LiveWorkbench({ id }: { id: LiveLesson }) {
   switch (id) {
+    case '09.01': return <EnvironmentWorkbench />
+    case '09.02': return <InstallWorkbench />
+    case '09.03': return <PortWorkbench />
+    case '10.01': return <GitIndexWorkbench />
+    case '10.02': return <GitBranchWorkbench />
+    case '10.03': return <HygieneWorkbench />
+    case '12.01': return <BaselineWorkbench />
+    case '12.02': return <PatchWorkbench />
+    case '12.03': return <HandoffWorkbench />
+    case '13.01': return <CreateWorkbench />
+    case '13.02': return <EditWorkbench />
+    case '13.03': return <SchemaWorkbench />
+    case '14.01': return <ReproduceWorkbench />
+    case '14.02': return <BreakpointWorkbench />
+    case '14.03': return <RefactorWorkbench />
     case '01.01': return <Counter />
     case '01.02': return <HandlerWorkbench />
     case '01.03': return <BoundaryWorkbench />

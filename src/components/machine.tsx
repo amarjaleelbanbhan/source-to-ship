@@ -157,7 +157,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
         <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}</p>
         <div className="controls">
           <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
-          <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>Next step</button>
+          <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>{checkpoint?.pause && !inHistory ? 'Continue' : 'Next step'}</button>
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
             {trace.playing ? 'Pause' : 'Play trace'}
           </button>

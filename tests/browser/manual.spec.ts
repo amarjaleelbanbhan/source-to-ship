@@ -210,3 +210,26 @@ test('failed save retains the draft and retry clears it after commit', async ({ 
   await expect(draft).toBeFocused()
   await expect(page.getByText('Read notes', { exact: true })).toHaveCount(1)
 })
+
+test('an unstaged edit survives the modeled commit', async ({ page }) => {
+  await page.goto('/chapters/10-git-github/10.01/')
+  await page.getByRole('button', { name: 'Edit file' }).click()
+  await page.getByRole('button', { name: 'Stage file' }).click()
+  await page.getByLabel('File contents to edit').selectOption('B')
+  await page.getByRole('button', { name: 'Edit file' }).click()
+  await page.getByRole('button', { name: 'Commit', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.getByText('C1: A', { exact: true })).toBeVisible()
+  await expect(page.getByText('Unstaged B remains', { exact: true }).first()).toBeVisible()
+})
+
+test('breakpoint stops playback before applying a write', async ({ page }) => {
+  await page.goto('/chapters/14-debugging/14.02/')
+  await page.getByRole('combobox', { name: 'Breakpoint', exact: true }).selectOption('Write')
+  await page.getByRole('button', { name: 'Run trace' }).click()
+  await page.getByRole('button', { name: 'Play trace' }).click()
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeVisible()
+  await expect(page.getByText('Rows unchanged', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(page.locator('section.station').getByText('Wrote #3', { exact: true })).toBeVisible()
+})

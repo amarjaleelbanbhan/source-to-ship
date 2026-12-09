@@ -20,3 +20,8 @@
 - Completed Chapters 05–08 with evidence, scope, boundary, responsive journey and architecture decisions. Storage feedback retains a failed draft, clears only after commit, and focuses the title after validation failure.
 - `npm test` passed 106 checks. Lint, type checking, static build and 11 Chromium Playwright checks passed.
 - The [Foundations hosted run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48234472229) passed on e50d4a6.
+
+## Engineering workflows
+
+- Added Chapters 09, 10, 12, 13 and 14. The Git model preserves unstaged edits and aborts unapproved merges. The persistence model exposes failure and protects the original. The debugger pauses the playback frontier before a write.
+- Lint, type checking, 130 unit checks and static build passed. Chromium passed 12 tests initially. The breakpoint test retest passed after targeting the combobox role by its accessible name and scoping the output assertion to its station. The debugger verification still checks pause and qualifying mutation.

@@ -7,6 +7,21 @@ export const emptyProgress: Progress = { version: 1, lessons: {} }
 export const emptyEvidence: Evidence = { cases: [], explained: [], attested: false }
 
 export const requirements: Record<LiveLesson, string[]> = {
+  '09.01': ['folder', 'path', 'ready'],
+  '09.02': ['matched', 'drift', 'missing', 'unreviewed'],
+  '09.03': ['listening', 'configuration', 'occupied', 'stopped'],
+  '10.01': ['staged-only', 'empty', 'committed'],
+  '10.02': ['conflict', 'merged-update', 'push-required', 'merged'],
+  '10.03': ['revert', 'repeat', 'untracked', 'tracked'],
+  '12.01': ['ready', 'failed', 'scope'],
+  '12.02': ['valid', 'repair', 'scope'],
+  '12.03': ['committed', 'incomplete', 'repeat'],
+  '13.01': ['live', 'invalid', 'constant', 'repeat'],
+  '13.02': ['reverse', 'edit', 'invalid', 'delete', 'missing'],
+  '13.03': ['loaded', 'saved', 'corrupt', 'corrupt-save', 'blocked'],
+  '14.01': ['reverse', 'forward'],
+  '14.02': ['index-Resolve', 'stable-Resolve', 'index-Write'],
+  '14.03': ['fix', 'preserved', 'changed'],
   '01.01': ['increased', 'limited'],
   '01.02': ['connected', 'disconnected', 'limit'],
   '01.03': ['blocked', 'exact'],
