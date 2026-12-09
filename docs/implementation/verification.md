@@ -67,3 +67,21 @@ On application commit `c7862c8`, selecting the 04.04 tab from lesson 04.03 reach
 - The new scenario gate compares case-level event sequences with 285 authored rows. Some fixture checks also assert protected state, boundary values and ordered decisions. See the [scenario register](scenario-verification.md) and [findings](autopsy-report.md).
 - The first after-build width sweep returned all 99 routes with no visible-control or document overflow at all six specified widths. Native focus, live status, keyboard operation, touch, and open drawers require separate browser checks. The [visual audit](visual-audit.md) records the screenshot conditions.
 - The audit traced input text through React text rendering and local models. No application service accepts learner source. The dependency audit reported zero vulnerabilities, and a tracked-file scan found no common credential signatures. Static CSP limits script sources to the deployment origin and permits inline bootstrap required by the export. The release does not claim a nonce or hash-only CSP.
+- The Windows touch trace found segment 404s despite successful direct routes. Normalizing the export created 99 aliases, and a repeat normalization created zero. Four consecutive mobile counter journeys passed with the new assertion that no router payload returned 404. A portable unit test checks alias content and rejects a conflicting payload. [Upstream Windows export report](https://github.com/vercel/next.js/issues/85374)
+- An isolated negative control showed that the original blank-as-spaces fixture failed the new learning-evidence oracle. The context omission control already passed, so the speculative implementation change was dropped.
+
+### Independent performance comparison
+
+Five new browser contexts per profile on Chrome 158, with the static server on loopback and no network throttle. The narrow profile used a 360 CSS px viewport and 4× CPU slowdown. The protocol sampled start-up and the 04.04 trace. The measured after-build in this table uses the workbench family split before the later router alias correction.
+
+| Median metric | Desktop baseline | Desktop split | Narrow baseline | Narrow split |
+| --- | ---: | ---: | ---: | ---: |
+| JavaScript transfer, bytes | 601,466 | 510,738 | 601,466 | 510,738 |
+| Load event, ms | 626 | 769 | 1,200 | 1,469 |
+| Summed observed long tasks, ms | 213 | 150 | 463 | 393 |
+| Script evaluation, ms | 162 | 175 | 274 | 252 |
+| Used JavaScript heap, MB | 6.49 | 6.56 | 6.54 | 6.59 |
+| Observed layout shift | 0.0086 | 0.0084 | 0.0007 | 0.0007 |
+| Trace frame interval p95, ms | 17.1 | 17.2 | 17.2 | 17.4 |
+
+The 122,336-byte baseline workbench asset included unrelated chapters. Splitting families reduced HTTP lesson JavaScript transfer by around 15%. IBM Plex loaded in all samples. Narrow load times varied from 905–1,974 ms at baseline and 1,205–3,893 ms in this candidate sample. Startup latency showed no reliable improvement under these conditions. Script timing includes work beyond hydration. The later touch failure identified a separate, reproducible Windows route-cache issue.

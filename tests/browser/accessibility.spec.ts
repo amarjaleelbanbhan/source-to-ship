@@ -87,6 +87,11 @@ test('review evidence reflects the submitted synthetic record until the next run
 test.describe('touch controls at 360 CSS px', () => {
   test.use({ hasTouch: true, viewport: { width: 360, height: 800 } })
   test('opens the chapter drawer and runs a workbench by touch', async ({ page }) => {
+    const failedSegments: string[] = []
+    page.on('response', response => {
+      const path = new URL(response.url()).pathname
+      if (path.includes('/__next.') && response.status() >= 400) failedSegments.push(path)
+    })
     await page.goto('/')
     await page.getByText('Chapters', { exact: true }).tap()
     await page.getByRole('navigation', { name: 'Chapters' }).getByRole('link', { name: /Your First Working Program/ }).tap()
@@ -95,5 +100,6 @@ test.describe('touch controls at 360 CSS px', () => {
     const next = page.getByRole('button', { name: 'Next step' })
     for (let i = 0; i < 3; i += 1) await next.tap()
     await expect(page.locator('.status-strip').getByRole('status')).toContainText('Count: 1')
+    expect(failedSegments).toEqual([])
   })
 })
