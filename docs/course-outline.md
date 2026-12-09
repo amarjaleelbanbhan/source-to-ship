@@ -193,14 +193,14 @@ Lessons: concept and purpose; concrete example; guided practice; AI-assisted wor
 
 ## Scope boundaries
 
-Core: small web applications, basic programming literacy, responsible AI assistance, lifecycle engineering. Extensions: mobile/desktop, deeper backend, Docker and orchestration, advanced agent integrations, AI-powered applications/RAG/ML evaluation, advanced security and open source. No promise of mastery across all stacks. The course site itself remains public, frontend-first, no sign-in or payment, with Vercel deployment planned; its final UI and framework are separate decisions.
+Core: small web applications, basic programming literacy, responsible AI assistance, lifecycle engineering. Extensions: mobile/desktop, deeper backend, Docker and orchestration, advanced agent integrations, AI-powered applications/RAG/ML evaluation, advanced security and open source. No promise of mastery across all stacks. The course site itself remains public, frontend-first, no sign-in or payment, with the interface and stack specified in the visual implementation contract.
 
 ## Research basis and design rationale
 
 Reviewed 2026-12-09. Sources inform the outline; this is an original adaptation, not an accredited or validated curriculum.
 
 - [ACM/IEEE-CS/AAAI CS2023 knowledge areas](https://csed.acm.org/knowledge-areas/): computing foundations, software engineering, HCI, ethics and security.
-- [IEEE SWEBOK V4 topics](https://www.computer.org/education/bodies-of-knowledge/software-engineering/topics): lifecycle coverage, requirements, design, construction, quality, operations and maintenance.
+- [IEEE SWEBOK v4.0a](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf): lifecycle coverage, requirements, design, construction, quality, operations and maintenance.
 - [Harvard CS50 syllabus](https://cs50.harvard.edu/college/2026/fall/syllabus/): problem solving and code literacy before framework complexity.
 - [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/): web foundations, accessibility and progressive skill development.
 - [University of Helsinki Full Stack Open](https://fullstackopen.com/en/): practical application integration; reference for later exercises, not a zero-prerequisite template.
@@ -215,4 +215,4 @@ Reviewed 2026-12-09. Sources inform the outline; this is an original adaptation,
 
 ## Remaining work
 
-Create lesson-level syllabus and reference project specifications; author and execute labs; independently review content; pilot with actual beginners and revise difficulty and workload. Course outline is finalized as a planning baseline, not evidence of learning effectiveness.
+The [lesson index](curriculum.md) and [reference project](reference-project.md) implement the planning baseline as documentation. See [implementation readiness](implementation-readiness.md) for the prototype handoff, lab verification and beginner pilot.

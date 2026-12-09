@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backend Mechanics — Interactive Field Manual</title>
+
+  <!-- Google Fonts: IBM Plex Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. STRICT ANTI-SLOP PALETTE & BASE RESET
+       ========================================================================== */
+    :root {
+      --paper: #F5F4F0;
+      --white: #FFFFFF;
+      --stone: #EBE9E2;
+      --ink: #18181B;
+      --muted: #64646B;
+      --accent: #D9480F;
+      --accent-tint: #FFF1EB;
+      --border: 1.5px solid #18181B;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. CENTERED MANUAL CONTAINER & MINIMAL HEADER
+       ========================================================================== */
+    .manual-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .manual-header {
+      border-bottom: var(--border);
+      padding-bottom: 0;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .manual-kicker {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      margin-bottom: -1.5px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 8px 2px 12px;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       3. DIAGRAM SECTION STRUCTURE (80% MACHINE / 20% CAPTION)
+       ========================================================================== */
+    .diagram-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .diagram-view.active {
+      display: flex;
+    }
+
+    .diagram-intro {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .diagram-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .diagram-caption {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+
+    /* Crisp White Machine Frame */
+    .machine-frame {
+      background: var(--white);
+      border: var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .machine-toolbar {
+      background: var(--stone);
+      border-bottom: var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Tactile Mechanical Buttons & Switches */
+    .mech-btn {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      background: var(--white);
+      color: var(--ink);
+      border: var(--border);
+      transition: background-color 0.1s ease, color 0.1s ease;
+    }
+
+    .mech-btn:hover:not(:disabled) {
+      background: var(--paper);
+    }
+
+    .mech-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .mech-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .mech-btn.primary {
+      background: var(--accent);
+      color: var(--white);
+      border-color: var(--ink);
+    }
+
+    .mech-btn.primary:hover:not(:disabled) {
+      background: #BD3D0A;
+    }
+
+    .mech-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 10px;
+      background: var(--white);
+      border: var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-housing {
+      width: 36px;
+      height: 18px;
+      background: var(--stone);
+      border: 1.5px solid var(--ink);
+      position: relative;
+      display: inline-block;
+    }
+
+    .switch-slider {
+      position: absolute;
+      top: 1.5px;
+      left: 1.5px;
+      width: 14px;
+      height: 12px;
+      background: var(--ink);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .mech-switch.on .switch-slider {
+      transform: translateX(16px);
+      background: var(--accent);
+    }
+
+    .mech-switch.on {
+      background: var(--accent-tint);
+    }
+
+    /* ==========================================================================
+       4. DIAGRAM 01: CLAUDE.MD INSPECTION GATE
+       ========================================================================== */
+    .dot-grid-stage {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background-color: var(--white);
+      background-image: radial-gradient(#D5D3CB 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    #gateCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .machine-footer {
+      border-top: var(--border);
+      background: var(--stone);
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       5. DIAGRAM 02: BROWSER -> API -> SQL LEDGER
+       ========================================================================== */
+    .ledger-stage {
+      position: relative;
+      padding: 36px 20px 32px;
+      background-color: var(--white);
+      background-image: radial-gradient(#D5D3CB 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      overflow-x: auto;
+    }
+
+    .ledger-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 0.92fr 1.15fr;
+      gap: 54px;
+      align-items: stretch;
+      min-width: 780px;
+    }
+
+    .ledger-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .arch-box {
+      position: relative;
+      z-index: 3;
+      background: var(--white);
+      border: var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .arch-box-head {
+      padding: 9px 12px;
+      background: var(--stone);
+      border-bottom: var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .arch-box-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .task-text-input {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--paper);
+      border: var(--border);
+      outline: none;
+    }
+
+    .task-text-input:focus {
+      background: var(--white);
+      border-color: var(--accent);
+    }
+
+    .response-stamp-box {
+      margin-top: auto;
+      padding: 8px 10px;
+      background: var(--paper);
+      border: var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stamp-val {
+      font-weight: 600;
+      padding: 2px 6px;
+      border: 1px solid transparent;
+    }
+
+    .stamp-val.ok {
+      border-color: var(--ink);
+      background: var(--accent-tint);
+      color: var(--accent);
+    }
+
+    .stamp-val.err {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--white);
+    }
+
+    /* Mechanical Auth Stamp inside API Box */
+    .auth-stamp-mechanism {
+      border: var(--border);
+      background: var(--paper);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stamp-plunger {
+      border: var(--border);
+      background: var(--white);
+      padding: 8px 10px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .stamp-plunger.stamping {
+      transform: translateY(6px);
+      background: var(--accent);
+      color: var(--white);
+    }
+
+    .sql-rail-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      background: var(--paper);
+      border: var(--border);
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .sql-rail-banner.show {
+      opacity: 1;
+    }
+
+    /* Moving Paper Ticket */
+    .paper-ticket {
+      position: absolute;
+      z-index: 10;
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      width: 146px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .ticket-head {
+      font-weight: 600;
+      border-bottom: 1px solid var(--stone);
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ticket-stamp {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Printed SQL Ledger Table */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .ledger-table th,
+    .ledger-table td {
+      text-align: left;
+      padding: 6px 7px;
+      border-bottom: 1px solid #D4D2CA;
+    }
+
+    .ledger-table th {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .ledger-table tr.new-entry {
+      background-color: var(--accent-tint);
+      transition: background-color 1.4s ease;
+    }
+
+    /* Raw HTTP & SQL Printout */
+    .raw-printout {
+      display: none;
+      border-top: var(--border);
+      background: var(--paper);
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .raw-printout.open {
+      display: grid;
+    }
+
+    .raw-col {
+      padding: 14px 16px;
+      border-right: var(--border);
+    }
+
+    .raw-col:last-child {
+      border-right: none;
+    }
+
+    .raw-pre {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       6. DIAGRAM 03: LOCALHOST -> DEPLOY
+       ========================================================================== */
+    .build-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: var(--border);
+      background: var(--paper);
+    }
+
+    .build-step {
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      border-right: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .build-step:last-child {
+      border-right: none;
+    }
+
+    .build-step.active {
+      background: var(--accent-tint);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .build-step.done {
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .deploy-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      background-color: var(--white);
+      background-image: radial-gradient(#D5D3CB 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    #deployCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. COLLAPSIBLE MECHANICAL DRAWER ("INSPECT ACTUAL RULE & PROMPT")
+       ========================================================================== */
+    .rule-drawer {
+      border: var(--border);
+      background: var(--white);
+    }
+
+    .drawer-toggle {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--stone);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .drawer-toggle:hover {
+      background: #E3E0D7;
+    }
+
+    .drawer-content {
+      display: none;
+      padding: 16px;
+      border-top: var(--border);
+      background: var(--white);
+    }
+
+    .drawer-content.open {
+      display: block;
+    }
+
+    .drawer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .drawer-pre {
+      background: var(--paper);
+      border: var(--border);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 720px) {
+      .raw-printout.open {
+        grid-template-columns: 1fr;
+      }
+      .raw-col {
+        border-right: none;
+        border-bottom: var(--border);
+      }
+      .build-strip {
+        grid-template-columns: 1fr;
+      }
+      .build-step {
+        border-right: none;
+        border-bottom: var(--border);
+      }
+      .build-step:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="manual-container">
+    <!-- ======================================================================
+         MINIMAL TOP HEADER & NUMBERED TAB SWITCHER
+         ====================================================================== -->
+    <header class="manual-header">
+      <div class="manual-kicker mono">FIELD MANUAL // BACKEND MECHANICS</div>
+      <nav class="tab-nav" aria-label="Diagrams">
+        <button class="tab-btn active" data-tab="tab-1">01  CLAUDE.md Gate</button>
+        <button class="tab-btn" data-tab="tab-2">02  Browser → API → SQL</button>
+        <button class="tab-btn" data-tab="tab-3">03  localhost → Deploy</button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         DIAGRAM 01: CLAUDE.MD INSPECTION GATE
+         ====================================================================== -->
+    <section class="diagram-view active" id="tab-1">
+      <div class="diagram-intro">
+        <h1 class="diagram-title">01. CLAUDE.md Inspection Gate</h1>
+        <p class="diagram-caption">
+          Without rules, AI writes mixed code straight into your repo. Engage the CLAUDE.md gate to physically filter out fake data, dead code, and leaked keys.
+        </p>
+      </div>
+
+      <div class="machine-frame">
+        <div class="machine-toolbar">
+          <div class="toolbar-group">
+            <button class="mech-switch" id="gateToggleBtn" role="switch" aria-checked="false">
+              <span>CLAUDE.md GATE: <strong id="gateStateText">OFF</strong></span>
+              <span class="switch-housing"><span class="switch-slider"></span></span>
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button class="mech-btn primary" id="genFileBtn">Generate Next File</button>
+            <button class="mech-btn" id="autoFeedBtn">Auto-Feed: ON</button>
+            <button class="mech-btn" id="clearBinsBtn">Clear Bins</button>
+          </div>
+        </div>
+
+        <div class="dot-grid-stage">
+          <canvas id="gateCanvas"></canvas>
+        </div>
+
+        <div class="machine-footer">
+          <span>Accepted in src/: <strong id="cntAccepted">0</strong></span>
+          <span>Slop leaked into src/: <strong id="cntLeaked" style="color: var(--accent);">0</strong></span>
+          <span>Rejected by Gate: <strong id="cntRejected">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Collapsible Rule & Prompt Drawer -->
+      <div class="rule-drawer">
+        <button class="drawer-toggle" data-drawer="drawer-1">
+          <span>Inspect Actual Rule &amp; Prompt (CLAUDE.md)</span>
+          <span class="drawer-arrow">+</span>
+        </button>
+        <div class="drawer-content" id="drawer-1">
+          <div class="drawer-top-row">
+            <span class="mono" style="font-size: 11.5px; color: var(--muted);">FILE: CLAUDE.md (Place in repository root)</span>
+            <button class="mech-btn copy-trigger" data-copy="copy-1">Copy</button>
+          </div>
+          <pre class="drawer-pre" id="copy-1"># Project Guardrails (CLAUDE.md)
+1. Never return hardcoded mock arrays or fake data in place of real SQL queries.
+2. Never hardcode API keys or read .env directly; reference .env.example only.
+3. Keep files modular inside src/ — no duplicate files (e.g. app_v2_final.ts) or dead code.
+4. Run `npm test` after every edit before reporting a task complete.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DIAGRAM 02: BROWSER -> API -> SQL LEDGER
+         ====================================================================== -->
+    <section class="diagram-view" id="tab-2">
+      <div class="diagram-intro">
+        <h1 class="diagram-title">02. Browser → API → SQL Ledger</h1>
+        <p class="diagram-caption">
+          When you click Save, your browser sends a structured request ticket. The API checks your token before anything is allowed to write to SQL.
+        </p>
+      </div>
+
+      <div class="machine-frame">
+        <div class="ledger-stage" id="ledgerStage">
+          <div class="ledger-grid" id="ledgerGrid">
+            <!-- SVG Rails Overlay -->
+            <svg class="ledger-svg-overlay" id="ledgerSvg"></svg>
+
+            <!-- Moving Paper Ticket -->
+            <div class="paper-ticket" id="paperTicket">
+              <div class="ticket-head">
+                <span id="ticketMethod">POST /tasks</span>
+                <span class="ticket-stamp" id="ticketStamp"></span>
+              </div>
+              <div id="ticketPayload" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">"Fix login bug"</div>
+            </div>
+
+            <!-- BOX 1: BROWSER -->
+            <div class="arch-box" id="boxBrowser">
+              <div class="arch-box-head">
+                <span>BROWSER (localhost:3000)</span>
+                <span>CLIENT</span>
+              </div>
+              <div class="arch-box-body">
+                <div>
+                  <label class="field-label" for="ledgerTaskInput">Task Title</label>
+                  <input type="text" class="task-text-input" id="ledgerTaskInput" value="Fix login bug" />
+                </div>
+                <button class="mech-btn primary" id="sendPostBtn" style="width: 100%;">Send POST /tasks</button>
+
+                <div class="response-stamp-box">
+                  <span style="color: var(--muted);">Last Response</span>
+                  <span class="stamp-val" id="lastResponseStamp">—</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOX 2: API SERVER -->
+            <div class="arch-box" id="boxApi">
+              <div class="arch-box-head">
+                <span>API SERVER</span>
+                <span>MIDDLEWARE</span>
+              </div>
+              <div class="arch-box-body">
+                <div class="auth-stamp-mechanism">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="mono" style="font-size: 11px; font-weight: 600;">AUTH STAMP</span>
+                    <button class="mech-btn" id="tokenToggleBtn" style="padding: 4px 8px; font-size: 11px;">Token: VALID</button>
+                  </div>
+                  <div class="mono" style="font-size: 11px; color: var(--muted);">verifyJWT(header)</div>
+                  <div class="stamp-plunger" id="stampPlunger">READY</div>
+                </div>
+                <div class="mono" style="font-size: 11px; color: var(--muted); margin-top: auto;" id="apiNote">
+                  Valid tokens forward to PostgreSQL; invalid tokens return 401.
+                </div>
+              </div>
+            </div>
+
+            <!-- BOX 3: SQL LEDGER -->
+            <div class="arch-box" id="boxSql">
+              <div class="arch-box-head">
+                <span>SQL LEDGER (PostgreSQL)</span>
+                <span id="sqlRowCounter">2 ROWS</span>
+              </div>
+              <div class="arch-box-body" style="padding: 10px 12px;">
+                <table class="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>id</th>
+                      <th>task</th>
+                      <th>created</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerTableBody">
+                    <tr><td>1</td><td>Setup repo</td><td>09:00</td></tr>
+                    <tr><td>2</td><td>Write CLAUDE.md</td><td>09:15</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="sql-rail-banner" id="sqlRailBanner">INSERT INTO tasks (title) VALUES ($1);</div>
+        </div>
+
+        <div class="machine-footer">
+          <button class="mech-btn" id="toggleRawBtn">Show Raw HTTP &amp; SQL</button>
+          <span style="color: var(--muted);" id="ledgerFooterStatus">Idle — edit the task or click Send POST /tasks.</span>
+        </div>
+
+        <!-- Collapsible Raw HTTP & SQL Printout -->
+        <div class="raw-printout" id="rawPrintout">
+          <div class="raw-col">
+            <div class="mono" style="font-size: 11px; font-weight: 600; color: var(--muted);">RAW HTTP REQUEST / RESPONSE</div>
+            <pre class="raw-pre" id="rawHttpPre">// No request sent yet.</pre>
+          </div>
+          <div class="raw-col">
+            <div class="mono" style="font-size: 11px; font-weight: 600; color: var(--muted);">EXACT SQL STATEMENT</div>
+            <pre class="raw-pre" id="rawSqlPre">-- No SQL executed yet.</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Rule & Prompt Drawer -->
+      <div class="rule-drawer">
+        <button class="drawer-toggle" data-drawer="drawer-2">
+          <span>Inspect Actual Rule &amp; Prompt (POST /tasks)</span>
+          <span class="drawer-arrow">+</span>
+        </button>
+        <div class="drawer-content" id="drawer-2">
+          <div class="drawer-top-row">
+            <span class="mono" style="font-size: 11.5px; color: var(--muted);">PROMPT: Implementing a verified backend route</span>
+            <button class="mech-btn copy-trigger" data-copy="copy-2">Copy</button>
+          </div>
+          <pre class="drawer-pre" id="copy-2">Implement POST /api/tasks in src/api/tasks.ts:
+1. Call verifyJWT(req.headers.authorization). If invalid, return HTTP 401 immediately without querying the database.
+2. Validate that `title` is a non-empty string.
+3. Run a parameterized SQL INSERT: `INSERT INTO tasks (title) VALUES ($1) RETURNING id, title, created_at;`
+4. Return HTTP 201 with the created row.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DIAGRAM 03: LOCALHOST -> DEPLOY
+         ====================================================================== -->
+    <section class="diagram-view" id="tab-3">
+      <div class="diagram-intro">
+        <h1 class="diagram-title">03. localhost → Deploy</h1>
+        <p class="diagram-caption">
+          localhost only exists inside your own machine. Deployment copies your app onto a public server so outside devices can reach it.
+        </p>
+      </div>
+
+      <div class="machine-frame">
+        <div class="machine-toolbar">
+          <div class="toolbar-group">
+            <button class="mech-btn primary" id="deployToggleBtn">git push → Deploy to Server</button>
+            <button class="mech-btn" id="sendExtReqBtn">Send External Requests</button>
+          </div>
+          <div class="mono" style="font-size: 12px; font-weight: 600;" id="deployStateLabel">
+            STATE: LOCAL ONLY
+          </div>
+        </div>
+
+        <!-- 3-Step Build Strip -->
+        <div class="build-strip">
+          <div class="build-step" id="bStep1"><span>1. Push to GitHub</span><span class="b-ic">—</span></div>
+          <div class="build-step" id="bStep2"><span>2. Run Tests</span><span class="b-ic">—</span></div>
+          <div class="build-step" id="bStep3"><span>3. Build Container</span><span class="b-ic">—</span></div>
+        </div>
+
+        <div class="deploy-canvas-wrap">
+          <canvas id="deployCanvas"></canvas>
+        </div>
+
+        <div class="machine-footer">
+          <span id="deployFooterNote">Outside devices cannot cross your laptop's private boundary.</span>
+          <span class="mono" id="deployUrlReadout">URL: http://localhost:3000</span>
+        </div>
+      </div>
+
+      <!-- Collapsible Rule & Prompt Drawer -->
+      <div class="rule-drawer">
+        <button class="drawer-toggle" data-drawer="drawer-3">
+          <span>Inspect Actual Rule &amp; Prompt (Deployment Checklist)</span>
+          <span class="drawer-arrow">+</span>
+        </button>
+        <div class="drawer-content" id="drawer-3">
+          <div class="drawer-top-row">
+            <span class="mono" style="font-size: 11.5px; color: var(--muted);">PROMPT: Pre-deployment verification</span>
+            <button class="mech-btn copy-trigger" data-copy="copy-3">Copy</button>
+          </div>
+          <pre class="drawer-pre" id="copy-3">Before deploying tasks-app from localhost to production:
+1. Verify all secrets and DATABASE_URL are read from environment variables (never hardcoded).
+2. Confirm .env is listed in .gitignore.
+3. Run `npm test && npm run build` and confirm exit code 0.
+4. Provide the exact environment variables needed on the hosting platform.</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. TAB SWITCHING, DRAWERS & CLIPBOARD
+       ======================================================================== */
+    let activeTab = 'tab-1';
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.diagram-view').forEach((v) => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(activeTab).classList.add('active');
+
+        if (activeTab === 'tab-1') resizeCanvas('gateCanvas');
+        if (activeTab === 'tab-2') drawLedgerRails();
+        if (activeTab === 'tab-3') resizeCanvas('deployCanvas');
+      });
+    });
+
+    // Collapsible Drawers
+    document.querySelectorAll('.drawer-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('data-drawer'));
+        const isOpen = target.classList.toggle('open');
+        btn.querySelector('.drawer-arrow').textContent = isOpen ? '−' : '+';
+      });
+    });
+
+    // Safe Clipboard Copy
+    document.querySelectorAll('.copy-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.getAttribute('data-copy')).textContent;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          btn.textContent = 'Copied';
+          setTimeout(() => (btn.textContent = 'Copy'), 1500);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      });
+    });
+
+    function resizeCanvas(id) {
+      const c = document.getElementById(id);
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        c.width = Math.round(rect.width * window.devicePixelRatio);
+        c.height = Math.round(rect.height * window.devicePixelRatio);
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise((r) => setTimeout(r, ms));
+    }
+
+    /* ========================================================================
+       2. DIAGRAM 01: CLAUDE.MD INSPECTION GATE (60FPS MECHANICAL CANVAS)
+       ======================================================================== */
+    const CLEAN_CARDS = [
+      { name: 'auth.ts', tag: 'strict types', isSlop: false },
+      { name: 'tasks.sql', tag: 'parameterized', isSlop: false },
+      { name: 'tasks.test.ts', tag: 'unit test', isSlop: false },
+      { name: 'router.ts', tag: 'modular', isSlop: false }
+    ];
+
+    const SLOP_CARDS = [
+      { name: 'mockUsers()', tag: 'fake data', reason: 'REJECTED: FAKE DATA', isSlop: true },
+      { name: 'key="sk-99x"', tag: 'hardcoded secret', reason: 'REJECTED: SECRET', isSlop: true },
+      { name: 'unused.ts', tag: 'dead code', reason: 'REJECTED: DEAD CODE', isSlop: true },
+      { name: 'app_v2_final.ts', tag: 'duplicate', reason: 'REJECTED: DUPLICATE', isSlop: true }
+    ];
+
+    let gateEnabled = false;
+    let gateLift = 1; // 1 = lifted open, 0 = lowered engaged
+    let autoFeed = true;
+    let cardQueueIdx = 0;
+    let acceptedList = [];
+    let rejectedList = [];
+    let activeCards = [];
+    let cntAccepted = 0, cntLeaked = 0, cntRejected = 0;
+
+    const gateToggleBtn = document.getElementById('gateToggleBtn');
+    const gateStateText = document.getElementById('gateStateText');
+    const autoFeedBtn = document.getElementById('autoFeedBtn');
+
+    function updateGateCounters() {
+      document.getElementById('cntAccepted').textContent = cntAccepted;
+      document.getElementById('cntLeaked').textContent = cntLeaked;
+      document.getElementById('cntRejected').textContent = cntRejected;
+    }
+
+    gateToggleBtn.addEventListener('click', () => {
+      gateEnabled = !gateEnabled;
+      gateToggleBtn.classList.toggle('on', gateEnabled);
+      gateToggleBtn.setAttribute('aria-checked', String(gateEnabled));
+      gateStateText.textContent = gateEnabled ? 'ON' : 'OFF';
+    });
+
+    autoFeedBtn.addEventListener('click', () => {
+      autoFeed = !autoFeed;
+      autoFeedBtn.textContent = autoFeed ? 'Auto-Feed: ON' : 'Auto-Feed: OFF';
+    });
+
+    document.getElementById('clearBinsBtn').addEventListener('click', () => {
+      acceptedList = [];
+      rejectedList = [];
+      activeCards = [];
+      cntAccepted = 0;
+      cntLeaked = 0;
+      cntRejected = 0;
+      updateGateCounters();
+    });
+
+    function spawnGateCard() {
+      const isSlop = cardQueueIdx % 2 === 1;
+      const pool = isSlop ? SLOP_CARDS : CLEAN_CARDS;
+      const tpl = pool[Math.floor(cardQueueIdx / 2) % pool.length];
+      cardQueueIdx++;
+
+      activeCards.push({
+        ...tpl,
+        x: 0.16, // normalized 0..1 across canvas width
+        y: 0.36, // normalized 0..1 across canvas height
+        state: 'moving', // moving | paused | dropping
+        pauseUntil: 0,
+        stampText: ''
+      });
+    }
+
+    document.getElementById('genFileBtn').addEventListener('click', spawnGateCard);
+
+    let lastAutoSpawn = 0;
+    function animateGate(now) {
+      if (activeTab === 'tab-1') {
+        const c = document.getElementById('gateCanvas');
+        if (c.width > 0) {
+          const ctx = c.getContext('2d');
+          const dpr = window.devicePixelRatio;
+          const w = c.width, h = c.height;
+          ctx.clearRect(0, 0, w, h);
+
+          if (autoFeed && now - lastAutoSpawn > 1600) {
+            spawnGateCard();
+            lastAutoSpawn = now;
+          }
+
+          // Smooth mechanical gate movement
+          const targetLift = gateEnabled ? 0 : 1;
+          gateLift += (targetLift - gateLift) * 0.18;
+
+          const railY = h * 0.42;
+          const gateX = w * 0.50;
+          const leftBoxW = w * 0.17;
+          const rightBoxX = w * 0.77;
+          const rightBoxW = w * 0.20;
+
+          // 1. Horizontal Conveyor Rail
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(leftBoxW, railY);
+          ctx.lineTo(rightBoxX, railY);
+          ctx.stroke();
+
+          // 2. Downward Reject Chute & Crosshatched Reject Tray
+          const trayW = w * 0.24;
+          const trayX = gateX - trayW / 2;
+          const trayY = h * 0.68;
+          const trayH = h * 0.25;
+
+          // Chute walls
+          ctx.strokeStyle = '#64646B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.setLineDash([4 * dpr, 4 * dpr]);
+          ctx.beginPath();
+          ctx.moveTo(gateX - 58 * dpr, railY + 6 * dpr);
+          ctx.lineTo(gateX - 58 * dpr, trayY);
+          ctx.moveTo(gateX + 58 * dpr, railY + 6 * dpr);
+          ctx.lineTo(gateX + 58 * dpr, trayY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Reject Tray Box with subtle crosshatch
+          ctx.fillStyle = '#EBE9E2';
+          ctx.fillRect(trayX, trayY, trayW, trayH);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(trayX, trayY, trayW, trayH);
+          ctx.clip();
+          ctx.strokeStyle = '#D6D4CC';
+          ctx.lineWidth = 1 * dpr;
+          for (let hx = trayX - trayH; hx < trayX + trayW + trayH; hx += 12 * dpr) {
+            ctx.beginPath();
+            ctx.moveTo(hx, trayY);
+            ctx.lineTo(hx + trayH, trayY + trayH);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeRect(trayX, trayY, trayW, trayH);
+
+          ctx.fillStyle = '#18181B';
+          ctx.font = `600 ${10.5 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('REJECTED TRAY', gateX, trayY + 18 * dpr);
+
+          // Show last 2 rejected cards in tray
+          rejectedList.slice(-2).forEach((item, idx) => {
+            const ry = trayY + (28 + idx * 28) * dpr;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(trayX + 12 * dpr, ry, trayW - 24 * dpr, 22 * dpr);
+            ctx.strokeStyle = '#18181B';
+            ctx.lineWidth = 1 * dpr;
+            ctx.strokeRect(trayX + 12 * dpr, ry, trayW - 24 * dpr, 22 * dpr);
+            ctx.fillStyle = '#D9480F';
+            ctx.fillRect(trayX + 12 * dpr, ry, 4 * dpr, 22 * dpr);
+
+            ctx.fillStyle = '#18181B';
+            ctx.font = `500 ${9.5 * dpr}px "IBM Plex Mono", monospace`;
+            ctx.textAlign = 'left';
+            ctx.fillText(`${item.name} — ${item.reason}`, trayX + 20 * dpr, ry + 14 * dpr);
+          });
+
+          // 3. Left Dispenser Box: AI OUTPUT
+          const dispY = h * 0.22;
+          const dispH = h * 0.34;
+          ctx.fillStyle = '#EBE9E2';
+          ctx.fillRect(w * 0.03, dispY, leftBoxW - w * 0.03, dispH);
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeRect(w * 0.03, dispY, leftBoxW - w * 0.03, dispH);
+
+          ctx.fillStyle = '#18181B';
+          ctx.font = `600 ${11 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('AI OUTPUT', w * 0.03 + (leftBoxW - w * 0.03) / 2, dispY + 24 * dpr);
+          ctx.fillStyle = '#64646B';
+          ctx.font = `400 ${10 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.fillText('DISPENSER', w * 0.03 + (leftBoxW - w * 0.03) / 2, dispY + 42 * dpr);
+
+          // 4. Right Bin: src/ REPOSITORY
+          const repoY = h * 0.14;
+          const repoH = h * 0.78;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(rightBoxX, repoY, rightBoxW, repoH);
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeRect(rightBoxX, repoY, rightBoxW, repoH);
+
+          ctx.fillStyle = '#EBE9E2';
+          ctx.fillRect(rightBoxX, repoY, rightBoxW, 28 * dpr);
+          ctx.beginPath();
+          ctx.moveTo(rightBoxX, repoY + 28 * dpr);
+          ctx.lineTo(rightBoxX + rightBoxW, repoY + 28 * dpr);
+          ctx.stroke();
+
+          ctx.fillStyle = '#18181B';
+          ctx.font = `600 ${10.5 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('src/ REPOSITORY', rightBoxX + rightBoxW / 2, repoY + 18 * dpr);
+
+          // Render accepted stack (latest 7 files)
+          acceptedList.slice(-7).forEach((item, idx) => {
+            const iy = repoY + (38 + idx * 34) * dpr;
+            ctx.fillStyle = item.isSlop ? '#FFF1EB' : '#F5F4F0';
+            ctx.fillRect(rightBoxX + 10 * dpr, iy, rightBoxW - 20 * dpr, 26 * dpr);
+            ctx.strokeStyle = '#18181B';
+            ctx.lineWidth = 1 * dpr;
+            ctx.strokeRect(rightBoxX + 10 * dpr, iy, rightBoxW - 20 * dpr, 26 * dpr);
+            if (item.isSlop) {
+              ctx.fillStyle = '#D9480F';
+              ctx.fillRect(rightBoxX + 10 * dpr, iy, 4 * dpr, 26 * dpr);
+            }
+            ctx.fillStyle = '#18181B';
+            ctx.font = `500 ${10 * dpr}px "IBM Plex Mono", monospace`;
+            ctx.textAlign = 'left';
+            ctx.fillText(item.name, rightBoxX + 18 * dpr, iy + 16.5 * dpr);
+
+            if (item.isSlop) {
+              ctx.fillStyle = '#D9480F';
+              ctx.font = `600 ${8.5 * dpr}px "IBM Plex Mono", monospace`;
+              ctx.textAlign = 'right';
+              ctx.fillText('SLOP', rightBoxX + rightBoxW - 15 * dpr, iy + 16 * dpr);
+            }
+          });
+
+          // 5. Update & Draw Active Sliding Cards
+          for (let i = activeCards.length - 1; i >= 0; i--) {
+            const card = activeCards[i];
+            if (card.state === 'moving') {
+              card.x += 0.0046;
+              // Check gate collision
+              if (gateEnabled && card.isSlop && card.x >= 0.44 && card.x <= 0.50) {
+                card.state = 'paused';
+                card.pauseUntil = now + 150;
+                card.stampText = card.reason;
+              } else if (card.x >= 0.76) {
+                acceptedList.push(card);
+                cntAccepted++;
+                if (card.isSlop) cntLeaked++;
+                updateGateCounters();
+                activeCards.splice(i, 1);
+                continue;
+              }
+            } else if (card.state === 'paused') {
+              if (now >= card.pauseUntil) {
+                card.state = 'dropping';
+              }
+            } else if (card.state === 'dropping') {
+              card.y += 0.016;
+              if (card.y >= 0.72) {
+                rejectedList.push(card);
+                cntRejected++;
+                updateGateCounters();
+                activeCards.splice(i, 1);
+                continue;
+              }
+            }
+
+            // Draw Card
+            const cw = 114 * dpr, ch = 42 * dpr;
+            const cx = card.x * w - cw / 2;
+            const cy = card.y * h - ch / 2;
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(cx, cy, cw, ch);
+            ctx.strokeStyle = '#18181B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.strokeRect(cx, cy, cw, ch);
+
+            if (card.isSlop) {
+              ctx.fillStyle = '#D9480F';
+              ctx.fillRect(cx, cy, 5 * dpr, ch);
+            }
+
+            ctx.fillStyle = '#18181B';
+            ctx.font = `600 ${10 * dpr}px "IBM Plex Mono", monospace`;
+            ctx.textAlign = 'left';
+            ctx.fillText(card.name, cx + 10 * dpr, cy + 16 * dpr);
+
+            ctx.fillStyle = card.stampText ? '#D9480F' : '#64646B';
+            ctx.font = `${card.stampText ? '600' : '400'} ${8.5 * dpr}px "IBM Plex Mono", monospace`;
+            ctx.fillText(card.stampText || card.tag, cx + 10 * dpr, cy + 31 * dpr);
+          }
+
+          // 6. Mechanical Vertical Sliding CLAUDE.md Gate
+          const gateW = 28 * dpr;
+          const gateH = 84 * dpr;
+          const gateTopY = (h * 0.14) - (gateLift * 54 * dpr);
+
+          // Gate Mounting Pillar
+          ctx.fillStyle = '#EBE9E2';
+          ctx.fillRect(gateX - 6 * dpr, 0, 12 * dpr, gateTopY);
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeRect(gateX - 6 * dpr, 0, 12 * dpr, gateTopY);
+
+          // Gate Body
+          ctx.fillStyle = gateEnabled ? '#D9480F' : '#18181B';
+          ctx.fillRect(gateX - gateW / 2, gateTopY, gateW, gateH);
+          ctx.strokeStyle = '#18181B';
+          ctx.strokeRect(gateX - gateW / 2, gateTopY, gateW, gateH);
+
+          // Mechanical Teeth at bottom of gate
+          ctx.fillStyle = '#18181B';
+          for (let t = 0; t < 3; t++) {
+            const tx = gateX - gateW / 2 + (3 + t * 9) * dpr;
+            ctx.fillRect(tx, gateTopY + gateH, 5 * dpr, 6 * dpr);
+          }
+
+          // Gate Label Pill
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(gateX - 52 * dpr, h * 0.04, 104 * dpr, 20 * dpr);
+          ctx.strokeStyle = '#18181B';
+          ctx.strokeRect(gateX - 52 * dpr, h * 0.04, 104 * dpr, 20 * dpr);
+          ctx.fillStyle = gateEnabled ? '#D9480F' : '#18181B';
+          ctx.font = `600 ${9.5 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('CLAUDE.MD GATE', gateX, h * 0.04 + 13.5 * dpr);
+        }
+      }
+      requestAnimationFrame(animateGate);
+    }
+
+    /* ========================================================================
+       3. DIAGRAM 02: BROWSER -> API -> SQL LEDGER
+       ======================================================================== */
+    let tokenValid = true;
+    let ledgerBusy = false;
+    let nextSqlId = 3;
+
+    const ledgerGrid = document.getElementById('ledgerGrid');
+    const ledgerSvg = document.getElementById('ledgerSvg');
+    const paperTicket = document.getElementById('paperTicket');
+    const ticketMethod = document.getElementById('ticketMethod');
+    const ticketStamp = document.getElementById('ticketStamp');
+    const ticketPayload = document.getElementById('ticketPayload');
+    const stampPlunger = document.getElementById('stampPlunger');
+    const lastResponseStamp = document.getElementById('lastResponseStamp');
+    const sqlRailBanner = document.getElementById('sqlRailBanner');
+    const tokenToggleBtn = document.getElementById('tokenToggleBtn');
+    const sendPostBtn = document.getElementById('sendPostBtn');
+
+    function drawLedgerRails(blockSqlRail = false) {
+      ledgerSvg.innerHTML = '';
+      const gRect = ledgerGrid.getBoundingClientRect();
+      if (gRect.width === 0) return;
+
+      const b1 = document.getElementById('boxBrowser').getBoundingClientRect();
+      const b2 = document.getElementById('boxApi').getBoundingClientRect();
+      const b3 = document.getElementById('boxSql').getBoundingClientRect();
+
+      const yTop = (b1.top - gRect.top) + b1.height * 0.36;
+      const yBot = (b1.top - gRect.top) + b1.height * 0.72;
+
+      const x1R = b1.right - gRect.left;
+      const x2L = b2.left - gRect.left;
+      const x2R = b2.right - gRect.left;
+      const x3L = b3.left - gRect.left;
+
+      const lines = [
+        // Upper forward rails
+        { x1: x1R, y1: yTop, x2: x2L, y2: yTop, arrow: 'right' },
+        { x1: x2R, y1: yTop, x2: x3L, y2: yTop, arrow: 'right' },
+        // Lower return rail (API -> Browser)
+        { x1: x2L, y1: yBot, x2: x1R, y2: yBot, arrow: 'left', dashed: true }
+      ];
+
+      lines.forEach((l) => {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', l.x1);
+        line.setAttribute('y1', l.y1);
+        line.setAttribute('x2', l.x2);
+        line.setAttribute('y2', l.y2);
+        line.setAttribute('stroke', '#18181B');
+        line.setAttribute('stroke-width', '1.5');
+        if (l.dashed) line.setAttribute('stroke-dasharray', '4 4');
+        ledgerSvg.appendChild(line);
+
+        // Arrowhead
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        if (l.arrow === 'right') {
+          poly.setAttribute('points', `${l.x2},${l.y2} ${l.x2 - 8},${l.y2 - 4.5} ${l.x2 - 8},${l.y2 + 4.5}`);
+        } else {
+          poly.setAttribute('points', `${l.x2},${l.y2} ${l.x2 + 8},${l.y2 - 4.5} ${l.x2 + 8},${l.y2 + 4.5}`);
+        }
+        poly.setAttribute('fill', '#18181B');
+        ledgerSvg.appendChild(poly);
+      });
+
+      // Mechanical Blocker Bar on API -> SQL rail if denied
+      if (blockSqlRail) {
+        const midX = (x2R + x3L) / 2;
+        const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bar.setAttribute('x', midX - 4);
+        bar.setAttribute('y', yTop - 16);
+        bar.setAttribute('width', '8');
+        bar.setAttribute('height', '32');
+        bar.setAttribute('fill', '#D9480F');
+        bar.setAttribute('stroke', '#18181B');
+        bar.setAttribute('stroke-width', '1.5');
+        ledgerSvg.appendChild(bar);
+      }
+    }
+
+    tokenToggleBtn.addEventListener('click', () => {
+      tokenValid = !tokenValid;
+      tokenToggleBtn.textContent = tokenValid ? 'Token: VALID' : 'Token: INVALID';
+      tokenToggleBtn.style.background = tokenValid ? '#FFFFFF' : '#FFF1EB';
+      tokenToggleBtn.style.color = tokenValid ? '#18181B' : '#D9480F';
+    });
+
+    document.getElementById('toggleRawBtn').addEventListener('click', (e) => {
+      const open = document.getElementById('rawPrintout').classList.toggle('open');
+      e.currentTarget.textContent = open ? 'Hide Raw HTTP & SQL' : 'Show Raw HTTP & SQL';
+    });
+
+    function moveTicket(x1, y1, x2, y2, ms) {
+      return new Promise((resolve) => {
+        const t0 = performance.now();
+        paperTicket.style.opacity = '1';
+        function frame(now) {
+          const p = Math.min((now - t0) / ms, 1);
+          const x = x1 + (x2 - x1) * p;
+          const y = y1 + (y2 - y1) * p;
+          paperTicket.style.left = `${x.toFixed(1)}px`;
+          paperTicket.style.top = `${y.toFixed(1)}px`;
+          if (p < 1) requestAnimationFrame(frame);
+          else resolve();
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    async function runLedgerFlow() {
+      if (ledgerBusy) return;
+      ledgerBusy = true;
+      sendPostBtn.disabled = true;
+      drawLedgerRails(false);
+      sqlRailBanner.classList.remove('show');
+
+      const rawTitle = document.getElementById('ledgerTaskInput').value.trim() || 'Fix login bug';
+      const title = rawTitle.replace(/[<>'"]/g, '').slice(0, 26);
+
+      const gRect = ledgerGrid.getBoundingClientRect();
+      const b1 = document.getElementById('boxBrowser').getBoundingClientRect();
+      const b2 = document.getElementById('boxApi').getBoundingClientRect();
+      const b3 = document.getElementById('boxSql').getBoundingClientRect();
+
+      const yTop = (b1.top - gRect.top) + b1.height * 0.36 - 22;
+      const yBot = (b1.top - gRect.top) + b1.height * 0.72 - 22;
+      const xStart = (b1.right - gRect.left) - 40;
+      const xApi = (b2.left - gRect.left) + (b2.width / 2) - 73;
+      const xSql = (b3.left - gRect.left) + 20;
+
+      ticketMethod.textContent = 'POST /tasks';
+      ticketStamp.textContent = '';
+      ticketPayload.textContent = `"${title}"`;
+      document.getElementById('ledgerFooterStatus').textContent = 'Ticket dispatched from Browser to API Server...';
+
+      // Slide Browser -> API
+      await moveTicket(xStart, yTop, xApi, yTop, 460);
+
+      // Stamp down inside API Server
+      stampPlunger.classList.add('stamping');
+      stampPlunger.textContent = tokenValid ? '201 OK' : '401 DENIED';
+      await sleep(220);
+      stampPlunger.classList.remove('stamping');
+
+      if (!tokenValid) {
+        ticketStamp.textContent = '401 DENIED';
+        drawLedgerRails(true);
+        document.getElementById('ledgerFooterStatus').textContent = '401 DENIED — Blocker bar snapped shut. SQL Ledger untouched.';
+
+        document.getElementById('rawHttpPre').textContent =
+          `POST /api/tasks HTTP/1.1\nAuthorization: Bearer INVALID_TOKEN\nBody: { "title": "${title}" }\n\n→ HTTP/1.1 401 Unauthorized\n{ "error": "Invalid JWT token" }`;
+        document.getElementById('rawSqlPre').textContent = '-- NO SQL EXECUTED\n-- Request rejected at API Auth Stamp.';
+
+        await sleep(240);
+        await moveTicket(xApi, yBot, xStart, yBot, 440);
+        paperTicket.style.opacity = '0';
+
+        lastResponseStamp.textContent = '401 DENIED';
+        lastResponseStamp.className = 'stamp-val err';
+        stampPlunger.textContent = 'READY';
+        ledgerBusy = false;
+        sendPostBtn.disabled = false;
+        return;
+      }
+
+      // VALID -> Forward to SQL Ledger
+      ticketStamp.textContent = '201 OK';
+      sqlRailBanner.classList.add('show');
+      document.getElementById('ledgerFooterStatus').textContent = 'Token valid — writing new row into SQL Ledger...';
+      await moveTicket(xApi, yTop, xSql, yTop, 460);
+
+      // Append row to SQL Table
+      const id = nextSqlId++;
+      const nowStr = new Date().toTimeString().slice(0, 5);
+      const tbody = document.getElementById('ledgerTableBody');
+      const tr = document.createElement('tr');
+      tr.className = 'new-entry';
+      tr.innerHTML = `<td>${id}</td><td>${title}</td><td>${nowStr}</td>`;
+      tbody.appendChild(tr);
+      if (tbody.children.length > 5) tbody.removeChild(tbody.firstElementChild);
+      document.getElementById('sqlRowCounter').textContent = `${id} ROWS`;
+
+      // Fade highlight cleanly back to white
+      setTimeout(() => { tr.style.backgroundColor = 'transparent'; }, 350);
+
+      document.getElementById('rawHttpPre').textContent =
+        `POST /api/tasks HTTP/1.1\nAuthorization: Bearer eyJhbGci...\nBody: { "title": "${title}" }\n\n→ HTTP/1.1 201 Created\n{ "id": ${id}, "title": "${title}" }`;
+      document.getElementById('rawSqlPre').textContent =
+        `INSERT INTO tasks (title)\nVALUES ('${title}')\nRETURNING id, title, created_at;\n-- Row #${id} committed.`;
+
+      // Return receipt along lower rail
+      ticketMethod.textContent = '201 Created';
+      ticketPayload.textContent = `Row #${id} saved`;
+      await moveTicket(xApi, yBot, xStart, yBot, 420);
+      paperTicket.style.opacity = '0';
+      sqlRailBanner.classList.remove('show');
+
+      lastResponseStamp.textContent = '201 CREATED';
+      lastResponseStamp.className = 'stamp-val ok';
+      stampPlunger.textContent = 'READY';
+      document.getElementById('ledgerFooterStatus').textContent = `Row #${id} ("${title}") committed to PostgreSQL.`;
+
+      ledgerBusy = false;
+      sendPostBtn.disabled = false;
+    }
+
+    sendPostBtn.addEventListener('click', runLedgerFlow);
+    document.getElementById('ledgerTaskInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runLedgerFlow();
+    });
+
+    /* ========================================================================
+       4. DIAGRAM 03: LOCALHOST -> DEPLOY (ARCHITECTURAL BLUEPRINT CANVAS)
+       ======================================================================== */
+    let isDeployed = false;
+    let deployBusy = false;
+    let appSlideT = 0; // 0 = inside laptop only, 1 = copy arrived in public server
+    const extEnvelopes = [];
+
+    const EXT_DEVICES = [
+      { label: "Friend's Phone", rx: 0.78, ry: 0.56 },
+      { label: "Teammate's Laptop", rx: 0.78, ry: 0.74 },
+      { label: "Recruiter's Browser", rx: 0.78, ry: 0.90 }
+    ];
+
+    const deployToggleBtn = document.getElementById('deployToggleBtn');
+    const deployStateLabel = document.getElementById('deployStateLabel');
+    const deployFooterNote = document.getElementById('deployFooterNote');
+    const deployUrlReadout = document.getElementById('deployUrlReadout');
+
+    function fireExternalEnvelopes() {
+      EXT_DEVICES.forEach((_, idx) => {
+        extEnvelopes.push({
+          devIdx: idx,
+          progress: 0,
+          state: 'inbound', // inbound | recoil | return
+          recoilT: 0,
+          stamp: ''
+        });
+      });
+    }
+
+    document.getElementById('sendExtReqBtn').addEventListener('click', fireExternalEnvelopes);
+
+    function resetBuildStrip() {
+      ['bStep1', 'bStep2', 'bStep3'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.className = 'build-step';
+        el.querySelector('.b-ic').textContent = '—';
+      });
+    }
+
+    deployToggleBtn.addEventListener('click', async () => {
+      if (deployBusy) return;
+      deployBusy = true;
+      deployToggleBtn.disabled = true;
+
+      if (!isDeployed) {
+        resetBuildStrip();
+        const steps = ['bStep1', 'bStep2', 'bStep3'];
+        for (let i = 0; i < steps.length; i++) {
+          const el = document.getElementById(steps[i]);
+          el.classList.add('active');
+          el.querySelector('.b-ic').textContent = '...';
+          await sleep(320);
+          el.classList.remove('active');
+          el.classList.add('done');
+          el.querySelector('.b-ic').textContent = 'OK';
+        }
+        isDeployed = true;
+        deployToggleBtn.textContent = 'Revert to Local Only';
+        deployToggleBtn.classList.remove('primary');
+        deployStateLabel.textContent = 'STATE: DEPLOYED';
+        deployStateLabel.style.color = '#D9480F';
+        deployFooterNote.textContent = 'App is live on a public server — external devices connect cleanly with 200 OK.';
+        deployUrlReadout.textContent = 'URL: https://tasks.app.dev';
+        await sleep(320);
+        fireExternalEnvelopes();
+      } else {
+        isDeployed = false;
+        resetBuildStrip();
+        deployToggleBtn.textContent = 'git push → Deploy to Server';
+        deployToggleBtn.classList.add('primary');
+        deployStateLabel.textContent = 'STATE: LOCAL ONLY';
+        deployStateLabel.style.color = '#18181B';
+        deployFooterNote.textContent = "Outside devices cannot cross your laptop's private boundary.";
+        deployUrlReadout.textContent = 'URL: http://localhost:3000';
+      }
+
+      deployBusy = false;
+      deployToggleBtn.disabled = false;
+    });
+
+    function animateDeploy() {
+      if (activeTab === 'tab-3') {
+        const c = document.getElementById('deployCanvas');
+        if (c.width > 0) {
+          const ctx = c.getContext('2d');
+          const dpr = window.devicePixelRatio;
+          const w = c.width, h = c.height;
+          ctx.clearRect(0, 0, w, h);
+
+          appSlideT += ((isDeployed ? 1 : 0) - appSlideT) * 0.12;
+
+          // 1. Center-Left: YOUR LAPTOP — localhost:3000 (Closed 2px Boundary)
+          const lapX = w * 0.05, lapY = h * 0.24, lapW = w * 0.34, lapH = h * 0.56;
+          ctx.fillStyle = '#F5F4F0';
+          ctx.fillRect(lapX, lapY, lapW, lapH);
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 2.2 * dpr;
+          ctx.strokeRect(lapX, lapY, lapW, lapH);
+
+          // Laptop Header
+          ctx.fillStyle = '#EBE9E2';
+          ctx.fillRect(lapX, lapY, lapW, 28 * dpr);
+          ctx.beginPath();
+          ctx.moveTo(lapX, lapY + 28 * dpr);
+          ctx.lineTo(lapX + lapW, lapY + 28 * dpr);
+          ctx.stroke();
+
+          ctx.fillStyle = '#18181B';
+          ctx.font = `600 ${10 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'left';
+          ctx.fillText('YOUR LAPTOP — localhost:3000', lapX + 10 * dpr, lapY + 18 * dpr);
+
+          // Private Boundary Label
+          ctx.fillStyle = '#64646B';
+          ctx.font = `600 ${9 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillText('PRIVATE BOUNDARY', lapX + lapW / 2, lapY + lapH + 16 * dpr);
+
+          // App Block inside Laptop
+          const appW = 112 * dpr, appH = 44 * dpr;
+          const lapAppX = lapX + lapW / 2 - appW / 2;
+          const lapAppY = lapY + lapH / 2 - appH / 2 + 10 * dpr;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(lapAppX, lapAppY, appW, appH);
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.5 * dpr;
+          ctx.strokeRect(lapAppX, lapAppY, appW, appH);
+          ctx.fillStyle = '#18181B';
+          ctx.font = `600 ${11 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.fillText('tasks-app', lapAppX + appW / 2, lapAppY + 26 * dpr);
+
+          // 2. Top-Right: PUBLIC SERVER — https://tasks.app.dev
+          const srvX = w * 0.48, srvY = h * 0.08, srvW = w * 0.46, srvH = h * 0.30;
+          ctx.fillStyle = isDeployed ? '#FFFFFF' : '#F5F4F0';
+          ctx.fillRect(srvX, srvY, srvW, srvH);
+
+          ctx.strokeStyle = '#18181B';
+          ctx.lineWidth = 1.8 * dpr;
+          if (!isDeployed) ctx.setLineDash([6 * dpr, 5 * dpr]);
+          ctx.strokeRect(srvX, srvY, srvW, srvH);
+          ctx.setLineDash([]);
+
+          // Server Header
+          ctx.fillStyle = isDeployed ? '#D9480F' : '#EBE9E2';
+          ctx.fillRect(srvX, srvY, srvW, 26 * dpr);
+          ctx.beginPath();
+          ctx.moveTo(srvX, srvY + 26 * dpr);
+          ctx.lineTo(srvX + srvW, srvY + 26 * dpr);
+          ctx.stroke();
+
+          ctx.fillStyle = isDeployed ? '#FFFFFF' : '#64646B';
+          ctx.font = `600 ${10 * dpr}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'left';
+          ctx.fillText('PUBLIC SERVER — https://tasks.app.dev', srvX + 10 * dpr, srvY + 17 * dpr);
+
+          // Sliding copy of tasks-app into Public Server
+          if (appSlideT > 0.02) {
+            const targetAppX = srvX + srvW / 2 - appW / 2;
+            const targetAppY = srvY + 42 * dpr;
+            const curX = lapAppX + (targetAppX - lapAppX) * appSlideT;
+            const curY = lapAppY + (targetAppY - lapAppY) * appSlideT;
+
+            ctx.fillStyle = '#FFF1EB';
+            ctx.fillRect(curX, curY, appW, appH);
+            ctx.strokeStyle = '#18181B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.strokeRect(curX, curY, appW, appH);
+            ctx.fillStyle = '#18181B';
+            ctx.font = `600 ${11 * dpr}px "IBM Plex Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.fillText('tasks-app', curX + appW / 2, curY + 26 * dpr);
+          }
+
+          // 3. External Perimeter Devices
+          const devW = 154 * dpr, devH = 38 * dpr;
+          EXT_DEVICES.forEach((dev) => {
+            const dx = w * dev.rx - devW / 2;
+            const dy = h * dev.ry - devH / 2;
+
+            // Solid connection lines when deployed
+            if (isDeployed) {
+              ctx.strokeStyle = '#18181B';
+              ctx.lineWidth = 1.2 * dpr;
+              ctx.beginPath();
+              ctx.moveTo(dx, dy + devH / 2);
+              ctx.lineTo(srvX + srvW * 0.35, srvY + srvH);
+              ctx.stroke();
+            }
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(dx, dy, devW, devH);
+            ctx.strokeStyle = '#18181B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.strokeRect(dx, dy, devW, devH);
+
+            ctx.fillStyle = '#18181B';
+            ctx.font = `500 ${10.5 * dpr}px "IBM Plex Sans", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(dev.label, dx + devW / 2, dy + 23 * dpr);
+          });
+
+          // 4. Update & Draw Envelopes
+          for (let i = extEnvelopes.length - 1; i >= 0; i--) {
+            const env = extEnvelopes[i];
+            const dev = EXT_DEVICES[env.devIdx];
+            const sx = w * dev.rx - devW / 2;
+            const sy = h * dev.ry;
+
+            const tx = isDeployed ? srvX + srvW * 0.35 : lapX + lapW;
+            const ty = isDeployed ? srvY + srvH : lapY + lapH * 0.55;
+
+            if (env.state === 'inbound') {
+              env.progress += 0.025;
+              if (env.progress >= 1) {
+                if (isDeployed) {
+                  env.state = 'return';
+                  env.progress = 1;
+                  env.stamp = '200 OK';
+                } else {
+                  env.state = 'recoil';
+                  env.recoilT = 0;
+                  env.stamp = 'ERR_CONNECTION_REFUSED';
+                }
+              }
+            } else if (env.state === 'recoil') {
+              env.recoilT += 0.03;
+              if (env.recoilT >= 1) {
+                extEnvelopes.splice(i, 1);
+                continue;
+              }
+            } else if (env.state === 'return') {
+              env.progress -= 0.028;
+              if (env.progress <= 0) {
+                extEnvelopes.splice(i, 1);
+                continue;
+              }
+            }
+
+            let ex, ey;
+            if (env.state === 'recoil') {
+              ex = tx + env.recoilT * 26 * dpr;
+              ey = ty + (sy - ty) * (env.recoilT * 0.15);
+            } else {
+              ex = sx + (tx - sx) * env.progress;
+              ey = sy + (ty - sy) * env.progress;
+            }
+
+            // Crisp Paper Envelope
+            const ew = 26 * dpr, eh = 18 * dpr;
+            ctx.fillStyle = env.stamp === '200 OK' ? '#FFF1EB' : '#FFFFFF';
+            ctx.fillRect(ex - ew / 2, ey - eh / 2, ew, eh);
+            ctx.strokeStyle = env.stamp === 'ERR_CONNECTION_REFUSED' ? '#D9480F' : '#18181B';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.strokeRect(ex - ew / 2, ey - eh / 2, ew, eh);
+
+            // Envelope flap
+            ctx.beginPath();
+            ctx.moveTo(ex - ew / 2, ey - eh / 2);
+            ctx.lineTo(ex, ey + 2 * dpr);
+            ctx.lineTo(ex + ew / 2, ey - eh / 2);
+            ctx.stroke();
+
+            if (env.stamp) {
+              ctx.fillStyle = env.stamp === '200 OK' ? '#18181B' : '#D9480F';
+              ctx.font = `600 ${9 * dpr}px "IBM Plex Mono", monospace`;
+              ctx.textAlign = 'center';
+              ctx.fillText(env.stamp, ex, ey - 14 * dpr);
+            }
+          }
+        }
+      }
+      requestAnimationFrame(animateDeploy);
+    }
+
+    /* ========================================================================
+       5. INITIALIZATION
+       ======================================================================== */
+    window.addEventListener('resize', () => {
+      resizeCanvas('gateCanvas');
+      resizeCanvas('deployCanvas');
+      drawLedgerRails();
+    });
+
+    window.onload = function () {
+      resizeCanvas('gateCanvas');
+      resizeCanvas('deployCanvas');
+      drawLedgerRails();
+      spawnGateCard();
+      requestAnimationFrame(animateGate);
+      requestAnimationFrame(animateDeploy);
+    };
+  </script>
+</body>
+</html>
