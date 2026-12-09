@@ -22,7 +22,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 01.01 — Input, rule, output
 
-**Teaching sequence.** Start at a notebook shop. Let the learner change quantity and unit price and see the total. Walk through the four JavaScript instructions, then explain how a button can run them. Use the task counter afterward for the original boundary fixtures.
+**Teaching sequence.** Start at a notebook shop. Let the learner change quantity and unit price and see the live total. Show the JavaScript beside a separate simulated console. Each input change clears the simulated console and line selection. The Run example button or the final instruction displays the current result in that console. The page models the displayed JavaScript without executing it. Use the task counter afterward for the original boundary fixtures.
 
 **Stage caption.** “Predict the next count before you move the lever.”
 

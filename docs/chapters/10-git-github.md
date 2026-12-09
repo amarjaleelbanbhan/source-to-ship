@@ -21,6 +21,8 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 ### 10.01 — Working tree, stage and commit
 
+**Teaching sequence.** Start with `task.txt` containing Base. Have the learner edit it to A, stage A, then edit the same file to B. Before the commit, display working B, staged A and committed Base side by side. After the commit, show C1 containing A and the working file still containing B. Explain inline that Git commits the staged copy and leaves the later edit uncommitted.
+
 **Stage caption.** “A commit captures the staged version of a file.”
 
 **Objective.** Distinguish working file, staged content and committed snapshot after successive edits.

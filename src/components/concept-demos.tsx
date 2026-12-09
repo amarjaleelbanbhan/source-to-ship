@@ -12,7 +12,7 @@ export function NotebookProgram() {
     [`const price = ${price};`, `Call the price of one notebook price. Its value is ${price}.`],
     [`const quantity = ${quantity};`, `Call the number of notebooks quantity. Its value is ${quantity}.`],
     ['const total = price * quantity;', `Multiply the two values. The new name total holds ${total}.`],
-    ['console.log(total);', `Write ${total} to the console, where developers can inspect output.`],
+    ['console.log(total);', `This instruction would print ${total} in a JavaScript console, where developers can inspect output.`],
   ]
 
   return <section className="concept notebook-concept" aria-labelledby="notebooks-heading">
@@ -27,12 +27,13 @@ export function NotebookProgram() {
         <div className="notebook-stack" aria-hidden="true">{Array.from({ length: quantity }, (_, index) =>
           <svg viewBox="0 0 44 54" width="36" height="44" key={index}><path d="M4 3h35v48H4z" fill="var(--accent-tint)" stroke="currentColor" strokeWidth="2"/><path d="M11 3v48M18 16h14M18 22h10" fill="none" stroke="currentColor" strokeWidth="2"/></svg>
         )}</div>
-        <output className="notebook-total" aria-live="polite">{quantity} × PKR {price} = <strong>PKR {total}</strong></output>
+        <p className="mono" id="notebook-preview-label">Live total preview</p>
+        <output className="notebook-total" aria-labelledby="notebook-preview-label">{quantity} × PKR {price} = <strong>PKR {total}</strong></output>
       </div>
     </div>
     <p>A program is a set of instructions a computer follows. This one uses a rule you already know: <code>total = price * quantity</code>. JavaScript writes multiplication with <code>*</code>.</p>
     <h3>Read the instruction and see its effect</h3>
-    <p>A variable gives a value a name. Select <strong>Next instruction</strong> to see how the program names the numbers, calculates the total and prints it.</p>
+    <p>A variable gives a value a name. The preview changes as you move a slider. Step through the example to see how JavaScript would calculate and print the same number. This page models the displayed code without running it.</p>
     <ol className="instruction-list">
       {lines.map(([code, effect], index) => <li key={code} aria-current={line === index ? 'step' : undefined}>
         <code>{code}</code>{line === index && <span>{effect}</span>}
@@ -44,9 +45,13 @@ export function NotebookProgram() {
         setLine(next)
         setPrinted(next === 3 ? price * quantity : null)
       }}>{line === 3 ? 'Start from line one' : 'Next instruction'}</button>
-      <button className="button primary" onClick={() => { setPrinted(price * quantity); setLine(3) }}>Run on click</button>
+      <button className="button primary" onClick={() => { setPrinted(price * quantity); setLine(3) }}>Run example</button>
     </div>
-    <p role="status">{printed !== null ? `Console output: ${printed}` : line >= 0 ? lines[line][1] : 'Change either input to try another sale. Click Run on click to calculate and show the result.'}</p>
+    <div className="notebook-console">
+      <h4 className="mono" id="notebook-console-label">Simulated console</h4>
+      <output aria-labelledby="notebook-console-label">{printed === null ? 'No result yet. Run the example or step to the last line.' : printed}</output>
+    </div>
+    <span className="sr-only" role="status">{line >= 0 && line < 3 ? lines[line][1] : ''}</span>
     <p>In the Student Task Planner, a click can change a stored value too. When a student records finished tasks, the planner adds that number to the total already recorded and displays the result. Try it below.</p>
   </section>
 }

@@ -68,6 +68,9 @@ h3 { font-size: 1rem; font-weight: 600; }
 .notebook-sale input { width: 100%; accent-color: var(--ink); }
 .notebook-stack { display: flex; flex-wrap: wrap; gap: 2px; min-height: 46px; }
 .notebook-total, .memory-value { display: block; font-family: var(--mono); }
+.notebook-console { border-left: 3px solid var(--ink); padding-left: 10px; margin: 10px 0; }
+.notebook-console output { font-family: var(--mono); font-size: .85rem; overflow-wrap: anywhere; }
+.git-snapshots td { padding-block: 8px; font-size: 1rem; }
 .instruction-list { font-size: .9rem; margin: 8px 0 14px; padding: 0; list-style-position: inside; }
 .instruction-list li { padding: 6px 8px; border-bottom: 1px solid var(--dot-grid); }
 .instruction-list li[aria-current] { border-left: 4px solid var(--accent); background: var(--accent-tint); }

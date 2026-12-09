@@ -4,6 +4,43 @@ import { useState } from 'react'
 import { cards, initialContext, initialContextInput, packContext } from '@/sim/ai-literacy'
 import { debugClick, initialDebug } from '@/sim/debugging'
 import { addTask, emptyTray, markTask } from '@/sim/first-program'
+import { commitFile, editFile, head, initialGit, stageFile, type GitState } from '@/sim/git'
+
+const snapshotSteps = [
+  { action: 'Edit task.txt to A', apply: (state: GitState) => editFile(state, { value: 'A' }) },
+  { action: 'Stage A', apply: stageFile },
+  { action: 'Edit task.txt to B', apply: (state: GitState) => editFile(state, { value: 'B' }) },
+  { action: 'Commit staged A', apply: commitFile },
+]
+
+export function GitSnapshots() {
+  const [{ git, step }, setExample] = useState({ git: initialGit, step: 0 })
+  const commit = head(git)
+  const next = snapshotSteps[step]
+  const explanations = [
+    'Start with the same saved contents in all three places.',
+    'The file you are editing now says A. The staged copy and the last commit still say Base.',
+    'Staging copies A into the staging area. The last commit still says Base.',
+    'The working file now says B. The staged copy still says A because editing the file does not stage it again. Committing now will save A.',
+    'The new commit contains A because Git saved the staging area. B remains in the working file as an uncommitted edit.',
+  ]
+  return <section className="concept" aria-labelledby="git-snapshot-title">
+    <h2 id="git-snapshot-title">Which version will Git commit?</h2>
+    <p>You edit the same file twice but only want to save the first edit in Git history. Follow one action at a time and compare the copies of <code>task.txt</code>.</p>
+    <table className="lesson-comparison git-snapshots">
+      <caption>Copies of task.txt</caption>
+      <thead><tr><th scope="col">Working file</th><th scope="col">Staged copy</th><th scope="col">Latest commit</th></tr></thead>
+      <tbody><tr><td><code>{git.working}</code></td><td><code>{git.index}</code></td><td><code>{commit.value}</code> <span className="caption">({commit.id})</span></td></tr></tbody>
+    </table>
+    <p role="status">{explanations[step]}</p>
+    <button className="button" onClick={() => {
+      if (!next) { setExample({ git: initialGit, step: 0 }); return }
+      const updated = next.apply(git).steps.findLast(checkpoint => checkpoint.state)?.state
+      if (updated) setExample({ git: updated, step: step + 1 })
+    }}>{next?.action ?? 'Reset snapshot example'}</button>
+    <p className="caption">This example models Git locally in the page. It does not edit an actual file or repository.</p>
+  </section>
+}
 
 const contextNotes = {
   Goal: 'Show how many tasks are done.',
