@@ -50,6 +50,16 @@ h3 { font-size: 1rem; font-weight: 600; }
 .chapter-list .selected { background: var(--accent-tint); border-left: 3px solid var(--accent); padding-left: 2px; font-weight: 600; }
 .tally { font-size: .67rem; color: var(--muted); }
 .progress-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 5px; font-size: .8rem; }
+.progress-tools [aria-current="page"] { font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); }
+.site-footer { grid-column: 1 / -1; border-top: var(--line); margin-top: 22px; padding: 10px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; font-size: .8rem; }
+.site-footer nav, .about-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.site-footer a, .about-links a, .about-manual .prose a { text-decoration: underline; }
+.about-manual .prose { padding-top: 12px; border-top: 1px solid var(--dot-grid); }
+.about-inventory { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); max-width: 72ch; border: var(--line); border-left: 4px solid var(--accent); background: var(--stone); }
+.about-inventory div { padding: 8px 12px; }
+.about-inventory dt { font-size: .72rem; }
+.about-inventory dd { font-size: 1.125rem; font-weight: 600; }
+.about-links { margin-top: 10px; }
 .text-button { text-decoration: underline; text-underline-offset: .18em; }
 .chapter-mobile { display: none; }
 .lesson-tabs { display: flex; flex-wrap: wrap; border-bottom: var(--line); gap: 2px 14px; margin-bottom: 18px; }
