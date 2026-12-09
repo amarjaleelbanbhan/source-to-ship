@@ -157,15 +157,19 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
         <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
       </fieldset>
       <div className="controls prediction">
-        <label>What do you expect to happen?
-          <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
-            <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
-          </select>
-        </label>
         <div className="controls" role="group" aria-label="Run simulation">
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
           disabled={locked || !interactive} onClick={() => start(action)}>{action.label}</button>)}
         </div>
+        <details className="optional-exercise-control">
+          <summary>Record a prediction</summary>
+          <p className="caption">Explore without predicting. To record completion evidence, choose an expected result before running the exercise.</p>
+          <label>What do you expect to happen?
+            <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
+              <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
+            </select>
+          </label>
+        </details>
       </div>
       {presentation === 'mechanical'
         ? <MechanicalRun stations={readings} mechanism={props.mechanism}
@@ -177,12 +181,17 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
       <div className="status-strip">
         <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}</p>
         <div className="controls">
-          <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>{checkpoint?.pause && !inHistory ? 'Continue' : 'Next step'}</button>
-          <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
-            {trace.playing ? 'Pause' : 'Play trace'}
-          </button>
           <button className="button" disabled={!interactive} onClick={reset}>Reset workbench</button>
+          <details className="optional-exercise-control">
+            <summary>Trace controls</summary>
+            <div className="controls">
+              <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
+              <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'play', value: !trace.playing })}>
+                {trace.playing ? 'Pause' : 'Play trace'}
+              </button>
+            </div>
+          </details>
         </div>
         {finished && capturedPrediction && <p className="prediction-record mono">Prediction: {capturedPrediction}</p>}
       </div>

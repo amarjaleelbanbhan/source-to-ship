@@ -132,7 +132,7 @@ Provide the comparison rule and initial count. Verify the arithmetic. Record obs
 
 **Inspection drawer.** A list keeps each title and whether it is complete. The count is a summary of those records. Trim removes surrounding whitespace. A title made of spaces has no useful visible name.
 
-**Controls and state.** Title is free text. Add task trims it and accepts 1–80 Unicode code points. Assign next integer ID on append. Mark done takes an existing incomplete ID and sets completed to true. Derive Done: completed/total. Unknown ID displays Task not found; completed ID displays Already complete.
+**Controls and state.** Open with a list that lets the learner add a task by title and mark that row done. In the technical exercise, choose the named task from the list of titles. Add task trims the title and accepts 1–80 Unicode code points. The model assigns an integer ID on append. Mark done resolves the selected ID and sets completed to true. Derive Done: completed/total. Missing or unknown selections show Task not found. A completed selection shows Already complete.
 
 **Reset state.** Empty task tray; next ID 1; Done: 0/0; title Read notes.
 

@@ -10,12 +10,14 @@ import { Remember } from '@/components/remember'
 import { LiveWorkbench } from '@/components/workbenches'
 import { AIConversation, BranchGraph, BrowserExchange, NetworkReach, NotebookProgram, TestComparison, VariableMemory } from '@/components/concept-demos'
 import { ContextWindow, DebugTrace, FocusPreview, IterateTasks, TaskFormExample } from '@/components/applied-concepts'
+import { ArchitecturePaths, PreviewAndProduction, RecordAndDisplay, WeakAssertion } from '@/components/system-examples'
 import { lessonOrientation } from '@/course/lesson-orientation'
 
 const demonstrations = {
   '01.01': NotebookProgram, '01.04': TaskFormExample, '02.01': AIConversation, '02.02': ContextWindow,
   '03.01': VariableMemory, '03.03': IterateTasks, '04.02': BrowserExchange, '07.02': FocusPreview,
-  '10.02': BranchGraph, '14.02': DebugTrace, '16.01': TestComparison, '20.01': NetworkReach,
+  '08.01': ArchitecturePaths, '10.02': BranchGraph, '13.01': RecordAndDisplay, '14.02': DebugTrace,
+  '15.02': WeakAssertion, '16.01': TestComparison, '20.01': NetworkReach, '20.02': PreviewAndProduction,
 }
 
 type Props = { params: Promise<{ chapter: string; lesson: string }> }

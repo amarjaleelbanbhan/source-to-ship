@@ -25,6 +25,7 @@ test('sequential writes in concurrent tabs retain each lesson, and clearing upda
 
 test('reviewing a previously scored run cannot recreate cleared progress', async ({ page }) => {
   await page.goto(counter)
+  await page.getByText('Record a prediction', { exact: true }).click()
   await page.getByLabel('What do you expect to happen?').selectOption('Count increases')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   const next = page.getByRole('button', { name: 'Next step' })
@@ -32,6 +33,7 @@ test('reviewing a previously scored run cannot recreate cleared progress', async
   await expect.poll(() => page.evaluate(key => localStorage.getItem(key), progressKey)).toContain('increased')
   await page.getByRole('button', { name: 'Clear saved progress' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Clear progress' }).click()
+  await page.getByText('Trace controls', { exact: true }).click()
   await page.getByRole('button', { name: 'Previous step' }).click()
   await next.click()
   await page.getByText('Evidence log', { exact: true }).click()

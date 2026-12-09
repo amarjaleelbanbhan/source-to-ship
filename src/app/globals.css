@@ -95,6 +95,9 @@ h3 { font-size: 1rem; font-weight: 600; }
 .focus-preview label { flex: 1 1 140px; }
 .debug-values div { min-width: 70px; }
 .debug-values dd { font-family: var(--mono); }
+.architecture-path { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 7px 12px; padding: 10px 0; border-block: 1px solid var(--dot-grid); }
+.record-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0; overflow-wrap: anywhere; }
+.record-comparison caption { text-align: left; font-weight: 600; }
 @media (max-width: 500px) {
   .notebook-sale, .memory-demo, .conversation-example li { grid-template-columns: 1fr; }
 }
@@ -192,6 +195,9 @@ th { background: var(--stone); font-family: var(--mono); font-size: .7rem; text-
 th, td { padding: 4px; border-bottom: 1px solid var(--dot-grid); }
 .status-strip { padding: 8px 12px; border-top: var(--line); background: var(--stone); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .status-strip p { font-size: .75rem; }
+.optional-exercise-control { max-width: 38ch; font-size: .82rem; }
+.optional-exercise-control summary { padding: 5px 0; text-decoration: underline; }
+.optional-exercise-control > .controls { margin-top: 4px; }
 .machine-frame:not([data-presentation="mechanical"]) { border: 0; border-top: var(--line); background: transparent; }
 .machine-frame:not([data-presentation="mechanical"]) :is(.machine-kicker, .machine-inputs, .prediction, .status-strip) { background: transparent; padding-inline: 0; border-color: var(--dot-grid); }
 .machine-frame:not([data-presentation="mechanical"]) .mechanism { min-height: 0; background: none; padding: 12px 0; }

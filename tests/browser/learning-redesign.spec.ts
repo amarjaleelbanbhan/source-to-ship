@@ -139,3 +139,45 @@ test('highlighted debugger instructions identify the wrong row and then the clic
   for (let index = 0; index < 3; index++) await step.click()
   await expect(page.getByText('The clicked task was updated.')).toBeVisible()
 })
+
+test('turning on shared tasks introduces a service both clients depend on', async ({ page }) => {
+  await page.goto('/chapters/08-system-design/08.01')
+  await expect(page.getByText(/Opening the page on a phone does not copy/)).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Share tasks between devices' }).check()
+  await expect(page.getByText('Same service and task store', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Shared service available' }).uncheck()
+  await expect(page.getByText(/Both browsers lose access to the shared records/)).toBeVisible()
+})
+
+test('a fixed display diverges from an unchanged record store', async ({ page }) => {
+  await page.goto('/chapters/13-application-features/13.01')
+  await page.getByLabel('Title to store').fill('Review notes')
+  await page.getByRole('button', { name: 'Store task' }).click()
+  const comparison = page.locator('.record-comparison')
+  await expect(comparison.getByRole('cell', { name: 'Review notes' })).toBeVisible()
+  await expect(comparison.getByRole('listitem')).toHaveText('Review notes')
+  await page.getByRole('checkbox', { name: 'Display a fixed example' }).check()
+  await expect(comparison.getByRole('cell', { name: 'Review notes' })).toBeVisible()
+  await expect(comparison.getByRole('listitem')).toHaveText('Example task')
+})
+
+test('a presence-only assertion stays green when the visible task is wrong', async ({ page }) => {
+  await page.goto('/chapters/15-ai-slop/15.02')
+  const comparison = page.locator('.record-comparison')
+  await expect(comparison.getByText('Pass despite defect')).toBeVisible()
+  await expect(comparison.getByText('Fail: Unique draft absent')).toBeVisible()
+  await page.getByRole('checkbox', { name: /Read the saved title/ }).check()
+  await expect(comparison.locator('dd')).toHaveText(['Pass', 'Pass'])
+})
+
+test('the preview result controls whether a public pointer can change', async ({ page }) => {
+  await page.goto('/chapters/20-deployment/20.02')
+  await page.getByRole('button', { name: 'Build and check C2' }).click()
+  await page.getByRole('button', { name: 'Make C2 public' }).click()
+  await expect(page.getByText('Promotion blocked. A passing preview is required.')).toBeVisible()
+  await expect(page.locator('.debug-values dd')).toHaveText(['C2 · failing', 'C1'])
+  await page.getByRole('checkbox', { name: 'Make the preview check fail' }).uncheck()
+  await page.getByRole('button', { name: 'Build and check C2' }).click()
+  await page.getByRole('button', { name: 'Make C2 public' }).click()
+  await expect(page.locator('.debug-values dd')).toHaveText(['C2 · passing', 'C2'])
+})
