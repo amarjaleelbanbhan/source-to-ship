@@ -165,3 +165,28 @@ test('browser storage is origin-scoped in its model', async ({ page }) => {
   await expect(page.getByText('Origin B', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('region', { name: 'Simulation workbench' }).getByText('Read notes', { exact: true })).toHaveCount(0)
 })
+
+test('context cartridge omission is reversible', async ({ page }) => {
+  await page.goto('/chapters/02-ai-literacy/02.02/')
+  await page.getByRole('switch', { name: 'Boundary card' }).click()
+  await page.getByRole('button', { name: 'Pack', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.getByText('Omitted: Boundary', { exact: true })).toBeVisible()
+  await page.getByRole('switch', { name: 'Code card' }).click()
+  await page.getByRole('button', { name: 'Pack', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.getByText('Loaded: Goal, Boundary', { exact: true })).toBeVisible()
+})
+
+test('a rejected promise clears stale outputs', async ({ page }) => {
+  await page.goto('/chapters/03-programming-thinking/03.05/')
+  await page.getByRole('button', { name: 'Load', exact: true }).click()
+  await stepThrough(page)
+  await expect(page.locator('section.station').filter({ has: page.getByRole('heading', { name: 'Tasks', exact: true }) }).getByText('Tasks: 2', { exact: true }).first()).toBeVisible()
+  await page.getByRole('switch', { name: 'Promise fulfills' }).click()
+  await page.getByRole('button', { name: 'Load', exact: true }).click()
+  await expect(page.getByText('Tasks: —', { exact: true })).toBeVisible()
+  await stepThrough(page)
+  await expect(page.locator('section.station').getByText('Load failed', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('section.station').getByText('Tasks: 2', { exact: true })).toHaveCount(0)
+})

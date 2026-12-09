@@ -13,6 +13,11 @@ import { BoundaryWorkbench, HandlerWorkbench, TaskWorkbench } from './first-prog
 import { ApprovalWorkbench, BriefWorkbench } from './agent-context'
 import { ApiWorkbench, FilesWorkbench, PersistenceWorkbench, VisitWorkbench } from './web-workbenches'
 
+import {
+  AsyncWorkbench, ChatWorkbench, ClaimWorkbench, ConditionWorkbench, ContextWorkbench, FunctionWorkbench,
+  LoopWorkbench, PredicateWorkbench, PromptWorkbench, SnippetWorkbench, TypesWorkbench,
+} from './foundations'
+
 function HttpLedger() {
   return <Machine id="04.04" initial={initialHttp()} initialInput={initialHttpInput} results={httpResults}
     ticket="POST /api/tasks" actions={[{ label: 'Send POST', run: sendHttp }]}
@@ -127,6 +132,17 @@ export function LiveWorkbench({ id }: { id: LiveLesson }) {
     case '01.02': return <HandlerWorkbench />
     case '01.03': return <BoundaryWorkbench />
     case '01.04': return <TaskWorkbench />
+    case '02.01': return <ClaimWorkbench />
+    case '02.02': return <ContextWorkbench />
+    case '02.03': return <PromptWorkbench />
+    case '02.04': return <ChatWorkbench />
+    case '02.05': return <SnippetWorkbench />
+    case '03.01': return <TypesWorkbench />
+    case '03.02': return <ConditionWorkbench />
+    case '03.03': return <LoopWorkbench />
+    case '03.04': return <FunctionWorkbench />
+    case '03.05': return <AsyncWorkbench />
+    case '03.06': return <PredicateWorkbench />
     case '04.01': return <FilesWorkbench />
     case '04.02': return <VisitWorkbench />
     case '04.03': return <ApiWorkbench />

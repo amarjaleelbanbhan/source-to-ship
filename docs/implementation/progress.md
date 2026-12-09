@@ -1,9 +1,7 @@
-
 # Implementation progress
 
-- Milestone: static field manual foundation and reference workbenches.
-- All 22 chapter index routes and 75 lesson routes were built and opened in Chromium. Course reading uses the approved specification text.
-- Implemented and exercised: 4/22 chapter families, 15/75 lesson modes, covering 61/285 documented scenario rows by scope. The tests exercise rule branches and multi-action journeys. Counts do not certify every browser/practical acceptance requirement per lesson.
-- Gates: curriculum validator, lint, strict type checking, 47 Vitest checks, static production build, 8 Playwright checks and dependency audit passed locally.
-- Baseline: 7dd2c10. The workbench milestone commit records the verified source state.
-- Next task: add and verify the AI literacy and program execution mechanisms.
+- Milestone: Foundations and the agent/deployment reference workbenches.
+- Implemented: 6/22 chapter workbench families, 26/75 lesson modes, 99/285 documented scenario rows in scope. All 22 chapter and 75 lesson routes resolve. A route without a mode is labeled as reading.
+- Verified: 73 unit checks, lint, strict type checking, static production build and 10 Chromium browser checks across the suite and a targeted selector retest.
+- Latest hosted passing checkpoint: eac2625, [GitHub Actions run 48233670349](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48233670349). The Foundations changes have their own pending hosted run.
+- Next task: implement and verify the planning and design chapters 05–08.

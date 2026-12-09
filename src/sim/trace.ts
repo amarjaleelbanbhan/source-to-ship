@@ -1,4 +1,4 @@
-export interface Checkpoint<T> { message: string; station: number; state?: T }
+export interface Checkpoint<T> { message: string; station: number; state?: T; path?: 'return' | 'reject' }
 export interface Run<T> { steps: Checkpoint<T>[]; result: string; evidence: string; cause: number }
 export interface Trace<T> {
   generation: number
@@ -50,6 +50,6 @@ export function traceReducer<T>(trace: Trace<T>, action: TraceAction<T>): Trace<
     }
   }
 }
-export function sequence<T>(items: [number, string, T?][], result: string, evidence: string, cause: number): Run<T> {
-  return { steps: items.map(([station, message, state]) => ({ station, message, state })), result, evidence, cause }
+export function sequence<T>(items: [number, string, T?, Checkpoint<T>['path']?][], result: string, evidence: string, cause: number): Run<T> {
+  return { steps: items.map(([station, message, state, path]) => ({ station, message, state, path })), result, evidence, cause }
 }

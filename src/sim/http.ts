@@ -13,7 +13,7 @@ export const initialHttpInput: HttpInput = { title: 'Write tests', valid: true, 
 export const httpResults = ['201 Created', '401 Unauthorized', '403 Forbidden', '400 Bad Request', '500 Internal Server Error']
 
 export function sendHttp(state: HttpState, input: HttpInput): Run<HttpState> {
-  const steps: [number, string, HttpState?][] = [[0, 'POST /api/tasks']]
+  const steps: [number, string, HttpState?, Checkpoint<HttpState>['path']?][] = [[0, 'POST /api/tasks']]
   function finish(
     index: number, error: string, evidence: string, outcome: HttpState = state,
     row?: Task, parameter?: string,
@@ -24,7 +24,7 @@ export function sendHttp(state: HttpState, input: HttpInput): Run<HttpState> {
       title: input.title, valid: input.valid, parameter, dbDown: index === 4,
     }
     const cause = steps.length - 1
-    steps.push([0, 'HTTP ' + label, { ...outcome, receipt }], [2, 'Rows: ' + outcome.rows.length])
+    steps.push([0, 'HTTP ' + label, { ...outcome, receipt }, 'return'], [0, 'Rows: ' + outcome.rows.length, undefined, 'return'])
     return sequence(steps, label, evidence, cause)
   }
   if (!input.valid) {
@@ -66,4 +66,3 @@ export function rawSql(receipt: HttpReceipt) {
   return sql + '\n\n$1 = ' + JSON.stringify(receipt.parameter)
     + (receipt.dbDown ? '\nNot executed · database unavailable' : '')
 }
-export const httpStep = (checkpoint?: Checkpoint<HttpState>) => checkpoint?.station ?? 0

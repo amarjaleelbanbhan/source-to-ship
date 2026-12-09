@@ -9,7 +9,6 @@ import { Drawer } from './inspection'
 interface Action<T, Input> {
   label: string
   run: (domain: T, input: Input) => Run<T>
-  predictions?: string[]
 }
 
 interface Station { name: string; body: ReactNode; className?: string }
@@ -132,7 +131,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
             <path d="M2 16H98M95 12L98 16 95 20" fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
             <path d="M98 33H2M5 29L2 33 5 37" fill="none" stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
           </svg>
-          {run && <span className="paper-ticket mono" style={{ '--position': position } as CSSProperties}>{props.ticket}</span>}
+          {run && <span className={'paper-ticket mono ' + (checkpoint?.path ?? '')} style={{ '--position': position } as CSSProperties}>{checkpoint?.path === 'return' ? 'HTTP receipt' : props.ticket}</span>}
         </div>
         <div className="stations">
           {stations.map((station, index) => <section key={station.name} className={'station ' + (station.className ?? '')}
@@ -145,7 +144,7 @@ export function Machine<T, Input>(props: MachineProps<T, Input>) {
         </div>
       </div>
       <div className="status-strip">
-        <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run ? ' · ' + run.result : ''}</p>
+        <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}</p>
         <div className="controls">
           <button className="button" disabled={trace.cursor <= 0} onClick={() => dispatch({ type: 'back' })}>Previous step</button>
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>Next step</button>

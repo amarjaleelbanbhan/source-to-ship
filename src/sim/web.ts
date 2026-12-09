@@ -61,7 +61,7 @@ export function requestApi(state: ApiState, input: ApiInput): Run<ApiState> {
   }
   const write = sendHttp(state.http, { ...initialHttpInput, title: input.title })
   const steps: Checkpoint<ApiState>[] = write.steps.map(step => ({
-    message: step.message, station: step.station,
+    message: step.message, station: step.station, path: step.path,
     state: step.state ? {
       http: step.state, response: step.state.receipt && step.station === 0
         ? 'HTTP ' + step.state.receipt.label + '\n\n' + JSON.stringify(step.state.receipt.body, null, 2) : state.response,

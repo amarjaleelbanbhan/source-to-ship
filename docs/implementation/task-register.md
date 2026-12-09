@@ -8,17 +8,17 @@ Route coverage and simulation delivery are separate. Implemented modes have tran
 | STS-01.02 | Read a working program | 3 | Implemented |
 | STS-01.03 | Modify and verify | 3 | Implemented |
 | STS-01.04 | Make a tiny task list | 3 | Implemented |
-| STS-02.01 | What an LLM does | 3 | Pending |
-| STS-02.02 | Context and limitations | 3 | Pending |
-| STS-02.03 | Prompt construction | 3 | Pending |
-| STS-02.04 | Chat versus agent | 4 | Pending |
-| STS-02.05 | Check claims | 3 | Pending |
-| STS-03.01 | Types and variables | 3 | Pending |
-| STS-03.02 | Conditions | 3 | Pending |
-| STS-03.03 | Loops and collections | 4 | Pending |
-| STS-03.04 | Functions and modules | 4 | Pending |
-| STS-03.05 | Async and errors | 3 | Pending |
-| STS-03.06 | Independent modification | 5 | Pending |
+| STS-02.01 | What an LLM does | 3 | Implemented |
+| STS-02.02 | Context and limitations | 3 | Implemented |
+| STS-02.03 | Prompt construction | 3 | Implemented |
+| STS-02.04 | Chat versus agent | 4 | Implemented |
+| STS-02.05 | Check claims | 3 | Implemented |
+| STS-03.01 | Types and variables | 3 | Implemented |
+| STS-03.02 | Conditions | 3 | Implemented |
+| STS-03.03 | Loops and collections | 4 | Implemented |
+| STS-03.04 | Functions and modules | 4 | Implemented |
+| STS-03.05 | Async and errors | 3 | Implemented |
+| STS-03.06 | Independent modification | 5 | Implemented |
 | STS-04.01 | Files, runtime and dependencies | 3 | Implemented |
 | STS-04.02 | Browser and web | 4 | Implemented |
 | STS-04.03 | HTTP and API contracts | 4 | Implemented |

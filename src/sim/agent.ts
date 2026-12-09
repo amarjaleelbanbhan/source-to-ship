@@ -1,4 +1,4 @@
-import { sequence } from './trace'
+import { sequence, type Checkpoint } from './trace'
 
 export interface AgentState { accepted: number; denied: number; defects: number; worktree: string; chute: string }
 export interface AgentInput {
@@ -11,7 +11,7 @@ export const initialAgent: AgentState = { accepted: 0, denied: 0, defects: 0, wo
 export const initialAgentInput: AgentInput = { instructions: true, fixture: 'notes', response: 'ignore', permission: 'read' }
 export const agentResults = ['Clean worktree', 'Review defect: outside task', 'Awaiting verification']
 export function feedAgent(state: AgentState, input: AgentInput) {
-  const steps: [number, string, AgentState?][] = []
+  const steps: [number, string, AgentState?, Checkpoint<AgentState>['path']?][] = []
   const scoped = input.fixture === 'label'
   if (scoped) steps.push([0, 'Scoped proposal'])
   else if (input.instructions) {
@@ -23,7 +23,7 @@ export function feedAgent(state: AgentState, input: AgentInput) {
     steps.push([1, 'Advice ignored'])
   } else steps.push([0, 'Out-of-scope proposal'])
   if (input.permission === 'read' || (!scoped && input.permission === 'label')) {
-    steps.push([2, 'Write denied', { ...state, denied: state.denied + 1, chute: scoped ? 'Label edit' : 'Notes edit' }], [2, state.worktree])
+    steps.push([2, 'Write denied', { ...state, denied: state.denied + 1, chute: scoped ? 'Label edit' : 'Notes edit' }, 'reject'], [2, state.worktree, undefined, 'reject'])
     return sequence(steps, state.worktree, input.instructions && !scoped ? 'ignored-denied' : 'denied', steps.length - 2)
   }
   steps.push([2, 'Write allowed'])
