@@ -24,7 +24,10 @@ jobs:
       - run: npm run check:curriculum
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      - name: Run unit and scenario checks
+        run: npx vitest run --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/scenarios.json"
+      - name: Verify traceability for every curriculum scenario
+        run: node scripts/scenario-evidence.mjs "$RUNNER_TEMP/scenarios.json" > "$RUNNER_TEMP/scenario-verification.md"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

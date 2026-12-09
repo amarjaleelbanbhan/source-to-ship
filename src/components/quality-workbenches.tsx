@@ -9,7 +9,7 @@ import {
   type ReleaseInput, type TraceEvidenceInput, type WeakInput,
 } from '@/sim/quality'
 import {
-  checkOwner, initialBoundary, initialOwner, inspectBinding, inspectResidual,
+  checkOwner, initialBoundary, initialOwner, initialResidual, inspectBinding, inspectResidual,
   type BoundaryInput, type OwnerInput, type ResidualInput,
 } from '@/sim/defense'
 
@@ -157,7 +157,7 @@ export function BindingWorkbench() {
   />
 }
 export function ResidualWorkbench() {
-  return <Machine id="18.03" initial={initialReport}
+  return <Machine id="18.03" initial={initialResidual}
     initialInput={{ scenario: 'marker', recovery: 'none' } satisfies ResidualInput} ticket="Risk review"
     results={['Hold', 'Release hold', 'Ready for review']} actions={[{ label: 'Review controls', run: inspectResidual }]}
     controls={(input: ResidualInput, set) => <>
@@ -165,9 +165,24 @@ export function ResidualWorkbench() {
         ['dependency', 'Dependency unreviewed'], ['reviewed', 'Controls reviewed']]} setValue={scenario => set({ ...input, scenario })} />
       <Selector label="Recovery card" value={input.recovery} items={[['none', 'None'], ['rotate', 'Rotate and coordinate cleanup'],
         ['scope', 'Scope token to deploy'], ['review', 'Review lock and source']]} setValue={recovery => set({ ...input, recovery })} />
-      <label>Residual issue<input value={input.residual ?? ''} onChange={event => set({ ...input, residual: event.target.value })} /></label>
-      <label>Reviewer role<input value={input.reviewer ?? ''} onChange={event => set({ ...input, reviewer: event.target.value })} /></label>
+      <label>Synthetic residual issue<input maxLength={140} value={input.residual ?? ''} onChange={event => set({ ...input, residual: event.target.value })} /></label>
+      <label>Reviewer role<input maxLength={40} value={input.reviewer ?? ''} onChange={event => set({ ...input, reviewer: event.target.value })} /></label>
     </>}
-    stations={(state, input) => panels([['Risk fixture', input.scenario], ['Selected action', input.recovery], ['Release evidence', <><p>{state.outcome}</p><p>Residual issue: {input.residual || 'Unrecorded'}</p><p>Reviewer role: {input.reviewer || 'Unassigned'}</p></>]])}
+    stations={(state, input) => panels([['Risk fixture', input.scenario], ['Selected action', input.recovery], ['Release evidence', <><p>{state.outcome}</p><p>Residual issue: {state.residual || 'Unrecorded'}</p><p>Reviewer role: {state.reviewer || 'Unassigned'}</p></>]])}
   />
+}
+
+export const workbenches = {
+  '15.01': AuditWorkbench,
+  '15.02': AssertionWorkbench,
+  '15.03': FindingWorkbench,
+  '16.01': OracleWorkbench,
+  '16.02': LevelWorkbench,
+  '16.03': IsolationWorkbench,
+  '17.01': TraceEvidenceWorkbench,
+  '17.02': MeasureWorkbench,
+  '17.03': CandidateWorkbench,
+  '18.01': OwnerWorkbench,
+  '18.02': BindingWorkbench,
+  '18.03': ResidualWorkbench,
 }

@@ -142,7 +142,7 @@ Include the exact loop bound. Check the empty case yourself and reject any gener
 | Inputs or scenario | Ordered model events and final readout |
 | --- | --- |
 | Exported, Pure count, Mixed | Resolve countDone → Push countDone(tasks) → Return 1 → Pop frame → Caller length: 2 |
-| Exported, Pop first, Mixed | Resolve countDone → Push frame → Pop last task → Return 1 → Caller length: 1 |
+| Exported, Pop first, Mixed | Resolve countDone → Push frame → Pop last task → Return 1 → Pop frame → Caller length: 1 |
 | Missing export | Import blocked: countDone unavailable → Stack empty → Caller unchanged |
 | Exported, Pure count, Empty | Resolve countDone → Push countDone(tasks) → Return 0 → Pop frame → Caller length: 0 |
 

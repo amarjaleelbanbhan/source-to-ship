@@ -40,7 +40,9 @@ export function packContext(_: ContextState, input: ContextInput) {
   if (!steps.length) steps.push([0, 'No context supplied', initialContext])
   if (!used || omitted.length) steps.push([2, 'Used ' + used + '/8'])
   const result = omitted.length ? 'Boundary omitted' : loaded.includes('Boundary') ? 'Boundary loaded' : used ? 'Context loaded' : 'No context supplied'
-  return sequence(steps, result, omitted.length ? 'omit' : loaded.includes('Boundary') ? 'load' : used ? 'fits' : 'empty', Math.max(0, steps.findIndex(step => step[1].includes(result))))
+  const decision = omitted.length ? 'Boundary omitted' : loaded.includes('Boundary') ? 'Boundary loaded' : null
+  return sequence(steps, result, omitted.length ? 'omit' : loaded.includes('Boundary') ? 'load' : used ? 'fits' : 'empty',
+    decision ? steps.findIndex(step => step[1].startsWith(decision)) : 0)
 }
 
 export const promptFields = ['Goal', 'Context', 'Constraint', 'Verification'] as const

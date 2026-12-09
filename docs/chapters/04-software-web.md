@@ -107,7 +107,7 @@ Supply the illustrative URL and failure scenarios. Verify against the MDN sequen
 | Inputs or scenario | Ordered model events and final readout |
 | --- | --- |
 | GET /api/tasks | Route found → Read ledger → HTTP 200 → Rows: 2 |
-| POST /api/tasks, Write tests | Run 04.04 default write → HTTP 201 → Rows: 3 |
+| POST /api/tasks, Write tests | POST /api/tasks → Identity verified → Create allowed → Title accepted → Committed #3 → HTTP 201 Created → Rows: 3 |
 | GET /api/other | Route missing → HTTP 404 → Rows unchanged |
 | PUT /api/tasks | Method unsupported → HTTP 405, Allow: GET, POST → Rows unchanged |
 

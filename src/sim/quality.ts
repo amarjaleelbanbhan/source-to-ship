@@ -44,7 +44,7 @@ export function runOracle(_: Report, input: OracleInput) {
   const expected = input.fixture === '1' || input.fixture === '80'
   const actual = input.inclusive ? normalizeTitle(title) !== null : length > 0 && length < 80
   const label = (value: boolean) => value ? 'accept' : 'reject'
-  return report(actual === expected ? 'PASS' : 'FAIL', input.fixture + (input.inclusive ? '-good' : '-mutant'),
+  return report(actual === expected ? 'PASS' : 'FAIL', (input.fixture === 'spaces' ? '0' : input.fixture) + (input.inclusive ? '-good' : '-mutant'),
     'Expected ' + label(expected), 'Actual ' + label(actual))
 }
 export interface LevelInput { defect: 'rule' | 'storage' | 'keyboard'; level: 'unit' | 'integration' | 'browser' }

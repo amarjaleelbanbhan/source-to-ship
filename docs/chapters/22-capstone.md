@@ -128,12 +128,10 @@ Provide only your completed notes and records. Use no assistant during timed pre
 
 Use whole-point category scores. Score only evidence available to the reviewer. This threshold of 75 is the sprint's assessment design. The approved outline supplies the weights and critical veto. Require the independent change and no unresolved critical issue even when the threshold is met.
 
-| Category | Points | Full-credit evidence |
-| --- | ---: | --- |
-| Functionality and requirements | 25 | Independently chosen workflow works and acceptance checks match scoped requirements. Rejected inputs leave consistent state. |
-| Understanding and independent reasoning | 25 | Explains the actual critical path and predicts, makes and verifies an unseen small change without AI assistance. |
-| Testing and quality | 20 | Meaningful cases fail and pass for the intended reason, with accessible user flow and honest limits. |
-| Security and privacy | 15 | Data flows and controls are justified, verified and reviewed with residual risks visible. |
-| Reproducibility, release and maintenance | 15 | Fresh start reproduces the version, critical smoke works, prior release or restore is rehearsed, and maintenance has an owner. |
+- **Functionality and requirements (25 points).** The independently chosen workflow works, and acceptance checks match scoped requirements. Rejected inputs leave consistent state.
+- **Understanding and independent reasoning (25 points).** Explain the critical path. Predict, make and verify an unseen small change without AI assistance.
+- **Testing and quality (20 points).** Meaningful cases fail and pass for the intended reason. Show an accessible user flow and identify what remains untested.
+- **Security and privacy (15 points).** Justify and verify data flows and controls. Review the remaining risks.
+- **Reproducibility, release and maintenance (15 points).** A fresh start reproduces the version, critical smoke checks pass, and a previous release or restore is rehearsed. Name the maintenance owner.
 
 Fixtures in category order: Full (25,25,20,15,15), Incomplete (19,18,15,11,11), Passing (19,19,15,11,11), Critical issue (25,23,19,9,15). In the critical fixture a deployment exposes a still-active credential. An unresolved critical security issue or fabricated evidence blocks completion. For partial credit record the missing or contradicted evidence under its category. Persist a self-attested submission separately from any score assigned by a human reviewer. There is no server or automated certificate.

@@ -12,8 +12,8 @@ export const initialTrace = <T>(domain: T, generation = 0): Trace<T> => ({
   generation, domain, run: null, cursor: -1, frontier: -1, playing: false,
 })
 export type TraceAction<T> =
-  | { type: 'start'; run: Run<T> }
-  | { type: 'advance'; generation: number }
+  | { type: 'start'; run: Run<T>; expectedGeneration?: number }
+  | { type: 'advance'; generation: number; automatic?: true }
   | { type: 'back' }
   | { type: 'play'; value: boolean }
   | { type: 'reset'; domain: T }
@@ -26,7 +26,8 @@ export function traceReducer<T>(trace: Trace<T>, action: TraceAction<T>): Trace<
     case 'reset':
       return initialTrace(action.domain, trace.generation + 1)
     case 'start': {
-      if (active(trace) || trace.cursor !== trace.frontier) return trace
+      if ((action.expectedGeneration !== undefined && action.expectedGeneration !== trace.generation) ||
+          active(trace) || trace.cursor !== trace.frontier || !action.run.steps.length) return trace
       const first = action.run.steps[0]
       return {
         generation: trace.generation + 1, domain: first.state ?? trace.domain,
@@ -34,11 +35,12 @@ export function traceReducer<T>(trace: Trace<T>, action: TraceAction<T>): Trace<
       }
     }
     case 'back':
+      if (trace.cursor <= 0) return trace
       return { ...trace, cursor: Math.max(0, trace.cursor - 1), playing: false }
     case 'play':
       return { ...trace, playing: action.value && (active(trace) || trace.cursor < trace.frontier) }
     case 'advance': {
-      if (action.generation !== trace.generation || !trace.run) return trace
+      if (action.generation !== trace.generation || !trace.run || (action.automatic && !trace.playing)) return trace
       const cursor = trace.cursor + 1
       if (cursor >= trace.run.steps.length) return trace
       if (cursor <= trace.frontier) return { ...trace, cursor, playing: trace.playing && (active(trace) || cursor < trace.frontier) }

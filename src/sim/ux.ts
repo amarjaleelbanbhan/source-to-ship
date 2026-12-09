@@ -29,8 +29,9 @@ export function checkLayout(_: LayoutState, input: LayoutInput) {
   }
   const receipt = 'Layout fits'
   const steps: [number, string, LayoutState?][] = []
-  if (input.width === '320') steps.push([0, 'Focus: Task title', { focus: 'Task title', receipt: '—' }], [1, 'Focus: Add task'])
-  else steps.push([1, 'Same focus order'])
+  if (input.width === '320') steps.push([0, 'Focus: Task title', { focus: 'Task title', receipt: '—' }],
+    [1, 'Focus: Add task', { focus: 'Add task', receipt: '—' }])
+  else steps.push([1, 'Same focus order', { focus: 'Task title → Add task', receipt: '—' }])
   steps.push([1, 'Enter submits', { focus: 'Add task', receipt: '—' }], [2, receipt, { focus: 'Add task', receipt }])
   return sequence(steps, receipt, input.width, steps.length - 2)
 }

@@ -7,6 +7,20 @@ import { add } from '../../src/sim/counter'
 import { readCatalog } from '../../src/course/catalog'
 import { complete, decodeProgress, stageComplete } from '../../src/course/progress'
 
+it('rejects a duplicate one-checkpoint dispatch and an automatic tick queued before pausing', () => {
+  const initial = initialTrace({ count: 0 })
+  const one = add({ count: 0 }, { step: '0' })
+  const short = { ...one, steps: one.steps.slice(0, 1) }
+  const event = { type: 'start', run: short, expectedGeneration: initial.generation } as const
+  const settled = traceReducer(initial, event)
+  expect(traceReducer(settled, event)).toBe(settled)
+  const started = traceReducer(settled, { type: 'start', run: add(settled.domain, { step: '1' }) })
+  const playing = traceReducer(started, { type: 'play', value: true })
+  const paused = traceReducer(playing, { type: 'play', value: false })
+  expect(traceReducer(paused, { type: 'advance', generation: paused.generation, automatic: true })).toBe(paused)
+  expect(traceReducer(paused, { type: 'advance', generation: paused.generation }).cursor).toBe(1)
+})
+
 function finish<T>(state: T, run: Run<T>): T {
   let trace = traceReducer(initialTrace(state), { type: 'start', run })
   while (active(trace)) trace = traceReducer(trace, { type: 'advance', generation: trace.generation })

@@ -28,7 +28,9 @@ export function inspectBinding(_: BoundaryState, input: BoundaryInput) {
 }
 
 export interface ResidualInput { scenario: 'marker' | 'token' | 'dependency' | 'reviewed'; recovery: 'none' | 'rotate' | 'scope' | 'review'; residual?: string; reviewer?: string }
-export function inspectResidual(_: Report, input: ResidualInput) {
+export interface ResidualState extends Report { residual: string; reviewer: string }
+export const initialResidual: ResidualState = { outcome: '—', residual: '', reviewer: '' }
+function reviewControls(input: ResidualInput) {
   switch (input.scenario) {
     case 'marker': return input.recovery === 'rotate'
       ? report('Ready for review', 'rotate', 'Synthetic rotation recorded', 'Cleanup and scope reviewed')
@@ -40,5 +42,17 @@ export function inspectResidual(_: Report, input: ResidualInput) {
       ? report('Ready for review', 'dependency-reviewed', 'Lockfile and source reviewed')
       : report('Hold', 'dependency', 'Dependency evidence missing')
     case 'reviewed': return report('Ready for review', 'reviewed', 'Residual risks visible')
+  }
+}
+
+export function inspectResidual(_: ResidualState, input: ResidualInput) {
+  const run = reviewControls(input)
+  const residual = input.residual?.trim() ?? ''
+  const reviewer = input.reviewer?.trim() ?? ''
+  return {
+    ...run,
+    steps: run.steps.map(step => ({
+      ...step, state: step.state && { ...step.state, residual, reviewer },
+    })),
   }
 }

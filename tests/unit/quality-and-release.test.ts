@@ -3,7 +3,7 @@ import { initialReport } from '../../src/sim/preparation'
 import {
   auditWrite, initialAudit, measure, reviewCandidate, runAssertion, runLevel, runOracle, testIsolation, traceEvidence, weighFinding,
 } from '../../src/sim/quality'
-import { checkOwner, initialBoundary, initialOwner, inspectBinding, inspectResidual } from '../../src/sim/defense'
+import { checkOwner, initialBoundary, initialOwner, initialResidual, inspectBinding, inspectResidual } from '../../src/sim/defense'
 import { checkMerge, checkWorkflow, initialGates, runGates, triggerJob } from '../../src/sim/release'
 import { correlate, initialRestore, rehearseRestore, reviewOwnership } from '../../src/sim/maintenance'
 import { assessRubric, reviewBrief, verifyDossier } from '../../src/sim/capstone'
@@ -79,7 +79,7 @@ it.each([
   ['marker', 'none', 'Release hold'], ['marker', 'rotate', 'Ready for review'], ['token', 'scope', 'Ready for review'],
   ['dependency', 'none', 'Hold'], ['reviewed', 'none', 'Ready for review'],
 ] as const)('18.03 verifies recovery for %s', (scenario, recovery, result) => {
-  expect(inspectResidual(initialReport, { scenario, recovery }).result).toBe(result)
+  expect(inspectResidual(initialResidual, { scenario, recovery }).result).toBe(result)
 })
 it.each([
   ['pr', true, 'Install succeeded'], ['push', true, 'No runner assigned'], ['pr', false, 'Job failed'],
