@@ -11,6 +11,7 @@ const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'], ['.txt', 'text/plain; charset=utf-8'],
   ['.woff2', 'font/woff2'], ['.woff', 'font/woff'], ['.svg', 'image/svg+xml'],
+  ['.xml', 'application/xml; charset=utf-8'], ['.png', 'image/png'],
 ])
 createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {

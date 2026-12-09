@@ -65,6 +65,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
       <details className="chapter-mobile" ref={mobile}><summary>Chapters</summary><nav aria-label="Chapters">{list()}</nav></details>
       <div className="progress-tools">
         <Link href="/terms/">Technical terms</Link>
+        <Link href="/about/" aria-current={pathname.replace(/\/$/, '') === '/about' ? 'page' : undefined}>About</Link>
         {resume && <Link href={resume.url}>Resume {resume.id}</Link>}
         <button className="text-button" onClick={() => reset.current?.showModal()} disabled={!interactive}>Clear saved progress</button>
         {problem && <p role="status">Progress can’t be saved in this browser.</p>}
