@@ -1,0 +1,167 @@
+import { expect, test, type Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { lessonUrl, readCatalog } from '../../src/course/catalog'
+import { isLiveLesson } from '../../src/course/live'
+
+const http = '/chapters/04-software-web/04.04/'
+const counter = '/chapters/01-first-working-program/01.01/'
+async function stepThrough(page: Page) {
+  const step = page.getByRole('button', { name: 'Next step', exact: true })
+  for (let index = 0; index < 12; index += 1) {
+    if (await step.isDisabled()) return
+    await step.click()
+  }
+  throw new Error('Trace did not settle within twelve checkpoints')
+}
+
+test('all authored routes resolve and differentiate reading from workbenches', async ({ page }) => {
+  test.setTimeout(150_000)
+  for (const chapter of readCatalog()) {
+    const response = await page.goto('/chapters/' + chapter.slug + '/')
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(chapter.title)
+    for (const lesson of chapter.lessons) {
+      const entry = await page.goto(lessonUrl(chapter.slug, lesson.id))
+      expect(entry?.status()).toBe(200)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(lesson.title)
+      if (isLiveLesson(lesson.id)) {
+        await expect(page.getByRole('region', { name: 'Simulation workbench' })).toBeVisible()
+      } else {
+        await expect(page.getByText('Interactive workbench pending')).toBeVisible()
+      }
+    }
+  }
+  const missing = await page.goto('/chapters/not-a-chapter/00.00/')
+  expect(missing?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('not found')
+})
+
+test('HTTP denial protects the ledger and a corrected input commits once', async ({ page }) => {
+  await page.goto(http)
+  await page.getByRole('switch', { name: 'Token valid' }).click()
+  await page.getByRole('switch', { name: 'Create permission' }).click()
+  await page.getByRole('textbox', { name: 'Task title' }).fill('')
+  await page.getByRole('button', { name: 'Send POST' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Send POST' })).toBeDisabled()
+  await stepThrough(page)
+  const rows = page.getByRole('table', { name: 'Simulated SQL ledger' }).getByRole('row')
+  await expect(rows).toHaveCount(3)
+  await page.getByText('Raw HTTP and SQL', { exact: true }).click()
+  await expect(page.getByText('No SQL attempted', { exact: true })).toBeVisible()
+  await expect(page.locator('pre').filter({ hasText: 'WWW-Authenticate: Bearer' })).toBeVisible()
+  await page.getByRole('switch', { name: 'Token valid' }).click()
+  await page.getByRole('switch', { name: 'Create permission' }).click()
+  await page.getByRole('textbox', { name: 'Task title' }).fill(" Read Sam's notes ")
+  await page.getByRole('button', { name: 'Send POST' }).click()
+  await stepThrough(page)
+  await expect(rows).toHaveCount(4)
+  await expect(rows.last()).toContainText("Read Sam's notes")
+  await expect(page.locator('pre').filter({ hasText: 'VALUES ($1)' })).toContainText('$1 = "Read Sam\'s notes"')
+  await page.getByRole('button', { name: 'Previous step' }).click()
+  await page.getByRole('button', { name: 'Next step' }).click()
+  await expect(rows).toHaveCount(4)
+})
+
+test('keyboard search and earned progress survive reload', async ({ page }) => {
+  await page.goto('/')
+  await page.keyboard.press('Control+k')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('searchbox').fill('01.01')
+  await page.getByRole('dialog').getByRole('link', { name: /01.01/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(url => url.pathname.replace(/\/$/, '') === counter.slice(0, -1))
+  await page.getByLabel('What do you expect to happen?').selectOption('Count increases')
+  await page.getByLabel('Step', { exact: true }).fill('4')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await stepThrough(page)
+  await page.getByText('Evidence log', { exact: true }).click()
+  await page.getByLabel('Which event explains the outcome?').selectOption({ label: '3. Within limit' })
+  await page.getByRole('button', { name: 'Check explanation' }).click()
+  await expect(page.getByText('That event explains the result.')).toBeVisible()
+  await page.getByLabel('What do you expect to happen?').selectOption('Count unchanged')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await stepThrough(page)
+  await page.getByLabel('Which event explains the outcome?').selectOption({ label: '3. Limit reached' })
+  await page.getByRole('button', { name: 'Check explanation' }).click()
+  await page.getByText('Completion evidence', { exact: true }).click()
+  await expect(page.getByText('Simulation evidence verified', { exact: true })).toBeVisible()
+  await page.getByRole('checkbox', { name: /External practice/ }).check()
+  await page.reload()
+  await expect(page.getByText('Count: 0', { exact: true })).toBeVisible()
+  await page.getByText('Completion evidence', { exact: true }).click()
+  await expect(page.getByText('Simulation evidence verified', { exact: true })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /External practice/ })).toBeChecked()
+})
+
+test('mobile, tablet and desktop remain operable with reduced motion', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [320, 360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto(http)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await page.getByRole('button', { name: 'Send POST' }).click()
+    await stepThrough(page)
+    await expect(page.getByRole('table').getByRole('row').last()).toContainText('Write tests')
+    expect(await page.locator('.paper-ticket').evaluate(node => getComputedStyle(node).transitionDuration)).toBe('0s')
+    if (width === 360 || width === 1440) await page.screenshot({ path: info.outputPath('http-ledger-' + width + '.png'), fullPage: true })
+  }
+  const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+  expect(report.violations.map(item => item.id)).toEqual([])
+})
+
+test('an ignored instruction can pass permissions and fail review', async ({ page }, info) => {
+  await page.goto('/chapters/11-ai-agents/11.02/')
+  await page.getByRole('button', { name: 'Feed card' }).click()
+  await stepThrough(page)
+  await expect(page.getByText('1 denied', { exact: true })).toBeVisible()
+  await page.getByLabel('Permissions').selectOption('all')
+  await page.getByRole('button', { name: 'Feed card' }).click()
+  await stepThrough(page)
+  await expect(page.getByText('1 accepted · 1 defects', { exact: true })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('agent-gate.png'), fullPage: true })
+})
+
+test('failed preview protects production and verified preview may promote', async ({ page }, info) => {
+  await page.goto('/chapters/20-deployment/20.02/')
+  await page.getByLabel('First failure').selectOption('preview')
+  await page.getByRole('button', { name: 'Start candidate' }).click()
+  await stepThrough(page)
+  await page.getByRole('button', { name: 'Promote' }).click()
+  await stepThrough(page)
+  await expect(page.getByText('Serving C1', { exact: true })).toBeVisible()
+  await page.getByLabel('First failure').selectOption('none')
+  await page.getByRole('button', { name: 'Start candidate' }).click()
+  await stepThrough(page)
+  await page.getByRole('button', { name: 'Promote' }).click()
+  await expect(page.getByText('Serving C2', { exact: true })).toBeVisible()
+  await page.screenshot({ path: info.outputPath('deployment.png'), fullPage: true })
+})
+
+test('task list refuses blank and records completion once', async ({ page }) => {
+  await page.goto('/chapters/01-first-working-program/01.04/')
+  await page.getByLabel('Task title').fill('   ')
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await stepThrough(page)
+  await expect(page.getByText('Done: 0/0', { exact: true }).first()).toBeVisible()
+  await page.getByLabel('Task title').fill('Read notes')
+  await page.getByRole('button', { name: 'Add task' }).click()
+  await stepThrough(page)
+  for (let index = 0; index < 2; index += 1) {
+    await page.getByRole('button', { name: 'Mark done' }).click()
+    await stepThrough(page)
+    await expect(page.getByText('Done: 1/1', { exact: true }).first()).toBeVisible()
+  }
+})
+
+test('browser storage is origin-scoped in its model', async ({ page }) => {
+  await page.goto('/chapters/04-software-web/04.05/')
+  await page.getByLabel('Storage target').selectOption('browser')
+  await page.getByRole('button', { name: 'Save synthetic title' }).click()
+  await stepThrough(page)
+  await expect(page.getByRole('region', { name: 'Simulation workbench' }).getByText('Read notes', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Switch origin' }).click()
+  await stepThrough(page)
+  await expect(page.getByText('Origin B', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Simulation workbench' }).getByText('Read notes', { exact: true })).toHaveCount(0)
+})
