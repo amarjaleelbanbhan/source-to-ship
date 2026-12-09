@@ -26,6 +26,7 @@ export interface BranchState {
   resolved: Resolution | null
   remoteFeature: 'none' | 'F' | 'resolved'
   fetched: boolean
+  fetchedMain?: string
   pr: 'none' | 'open' | 'merged'
   conflict: boolean
   approved: boolean
@@ -44,7 +45,8 @@ export function pushFeature(state: BranchState) {
   })
 }
 export function fetchMain(state: BranchState) {
-  return transition('origin/main ' + (state.pr === 'merged' ? state.remoteMain : 'M'), 'fetch', 0, { ...state, fetched: true })
+  return transition('origin/main ' + (state.pr === 'merged' ? state.remoteMain : 'M'), 'fetch', 0,
+    { ...state, fetched: true, fetchedMain: state.pr === 'merged' ? state.remoteMain : 'M · Today' })
 }
 export function openPr(state: BranchState) {
   if (state.pr !== 'none') return transition(state.pr === 'open' ? 'PR open' : 'Already merged', 'exists', 2)

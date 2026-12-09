@@ -79,7 +79,19 @@ export function SnippetWorkbench() {
       <Selector label="Snippet" value={input.sample} items={[...sampleItems]} setValue={sample => set({ ...input, sample })} />
       <Switch label="MDN property card attached" value={input.source} setValue={source => set({ ...input, source })} />
     </>}
-    stations={(state, input) => stations(<code>{snippets[input.sample]}</code>, state.verdict, 'Visible: ' + state.visible)}
+    stations={(state, input) => [
+      { name: 'Snippet and source', body: <>
+        <p><code>{snippets[input.sample]}</code></p>
+        {input.source ? <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent">MDN · Node.textContent</a>.
+          {' '}Setting <code>textContent</code> replaces a node’s children with text. The assignment uses <code>{"node.textContent = 'text'"}</code>.</p>
+          : <p>No source attached. Attach the MDN card to compare the documented name with the snippet.</p>}
+      </> },
+      { name: 'Documentation verdict', body: <p>{!input.source ? 'Unverified without a source.' :
+        state.inspected?.sample !== input.sample || !state.inspected.source ? 'Source attached. Inspect the selected snippet to record a verdict.' :
+        state.verdict === 'Unverified' ? 'Unverified. The reference card does not document the proposed method.' : state.verdict}</p> },
+      { name: 'Observed page text', body: <><p>Visible: {state.visible}</p>
+        <p>{state.ran ? 'Last modeled run, snippet ' + state.ran + '. ' + state.runResult : 'No modeled run yet.'}</p></> },
+    ]}
   />
 }
 

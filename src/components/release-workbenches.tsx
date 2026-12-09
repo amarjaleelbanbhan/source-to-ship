@@ -1,5 +1,5 @@
 'use client'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import { initialReport } from '@/sim/preparation'
 import {
@@ -84,8 +84,18 @@ export function RestoreWorkbench() {
       <Selector label="Backup fixture" value={input.backup} items={[['healthy', 'Healthy backup'], ['incomplete', 'Incomplete backup'], ['schema', 'Schema mismatch']]}
         setValue={backup => set({ ...input, backup })} />
     </>}
-    stations={state => stations([['Running source', 'IDs ' + JSON.stringify(state.source)],
-      ['Isolated tray', 'IDs ' + JSON.stringify(state.isolated)], ['Restore verification', state.outcome]])}
+    stations={(state, _input, reviewed) => {
+      const restored = state.outcome === 'Verified 2/2' || state.outcome === 'Recovery failed'
+      return stations([
+        ['Running source', 'IDs ' + JSON.stringify(state.source)],
+        ['Current recovery attempt', reviewed ? <>
+          <p>{reviewed.action === 'rollback' ? 'Code rollback' : 'Restore isolated'} · {reviewed.backup === 'schema' ? 'Schema mismatch' : reviewed.backup === 'healthy' ? 'Healthy backup' : 'Incomplete backup'}</p>
+          <p>{restored ? 'IDs restored in this attempt: ' + JSON.stringify(state.isolated) : 'No data restored in this attempt.'}</p>
+          <p>{state.outcome}</p>
+        </> : 'Finish the rehearsal to see its result.'],
+        ['Last verified isolated restore', state.lastVerified ? 'Verified IDs ' + JSON.stringify(state.lastVerified) : 'No verified restore yet.'],
+      ])
+    }}
   />
 }
 export function OwnershipWorkbench() {
@@ -105,6 +115,7 @@ export function OwnershipWorkbench() {
 }
 
 export function CapstoneBriefWorkbench() {
+  const [rule, setRule] = useState<'vague' | 'checkable'>('vague')
   return <TechnicalExercise id="22.01" initial={initialReport}
     initialInput={{ project: 'clone', problem: false, acceptance: false, architecture: false, risk: false } satisfies BriefInput}
     ticket="Project dossier" results={['Choose independent problem', 'Problem evidence missing', 'Acceptance rule missing', 'Architecture missing', 'Risk missing', 'Ready for brief review']}
@@ -113,12 +124,34 @@ export function CapstoneBriefWorkbench() {
       <Selector label="Project proposal" value={input.project} items={[['clone', 'Planner clone'], ['quiz', 'Vocabulary quiz']]} setValue={project => set({ ...input, project })} />
       <Switch label="Problem evidence" value={input.problem} setValue={problem => set({ ...input, problem })} />
       <Switch label="Acceptance rule" value={input.acceptance} setValue={acceptance => set({ ...input, acceptance })} />
+      {input.project === 'quiz' && input.acceptance && <Selector label="Rule to inspect" value={rule}
+        items={[['vague', 'The quiz feels useful'], ['checkable', 'One correct answer adds one point']]} setValue={setRule} />}
       <Switch label="Architecture choice" value={input.architecture} setValue={architecture => set({ ...input, architecture })} />
       <Switch label="Risk card" value={input.risk} setValue={risk => set({ ...input, risk })} />
     </>}
-    stations={(state, input) => stations([['Project evidence', input.project === 'clone' ? 'Planner clone' : 'Vocabulary quiz'],
-      ['Brief checklist', [input.problem && 'Problem', input.acceptance && 'Acceptance', input.architecture && 'Architecture', input.risk && 'Risk'].filter(Boolean).join(', ') || 'No cards'],
-      ['Review docket', state.outcome]])}
+    stations={(state, input, reviewed) => [
+      { name: 'Project evidence', body: input.project === 'clone' ? <p>The planner repeats the guided project. Choose an independent problem.</p> : <>
+        <h3>Vocabulary quiz · synthetic dossier</h3>
+        <dl>
+          <dt>Problem observation</dt><dd>{input.problem ? 'In this fictional study session, a learner recognized a word while reading but could not recall its meaning when the translation was covered.' : 'No observation attached.'}</dd>
+          <dt>Acceptance rule</dt><dd>{!input.acceptance ? 'No rule attached.' : rule === 'vague' ? 'The quiz feels useful.' :
+            'Given a three-card quiz at zero points, selecting the correct answer adds exactly one point. Selecting it again leaves the score unchanged.'}</dd>
+          <dt>Architecture choice</dt><dd>{input.architecture ? 'Use a browser-only quiz with three built-in cards and an in-memory score.' : 'No architecture attached.'}</dd>
+          <dt>Risk and response</dt><dd>{input.risk ? 'A double click could inflate the score. Verify that submitting twice for the same card still scores once.' : 'No risk attached.'}</dd>
+        </dl>
+      </> },
+      { name: 'Evidence quality', body: <div aria-live="polite">
+        <p>Completeness counts attached cards. Quality depends on what those cards let someone verify.</p>
+        {input.project === 'quiz' && input.acceptance && <p>{rule === 'vague'
+          ? 'The rule is present but weak. It names no action or measurable outcome.'
+          : 'A reviewer can start at zero, answer once, answer again, and compare both readings with the expected score of one.'}</p>}
+      </div> },
+      { name: 'Review docket', body: <>
+        <p>{reviewed && Object.keys(input).every(key => input[key as keyof BriefInput] === reviewed[key as keyof BriefInput])
+          ? state.outcome : 'Inspect the selected cards to check completeness.'}</p>
+        <p>A person reviews your real project brief and evidence before acceptance.</p>
+      </> },
+    ]}
   />
 }
 export function DossierWorkbench() {

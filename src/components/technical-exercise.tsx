@@ -21,7 +21,7 @@ interface ExerciseProps<T, Input> {
   results: string[]
   actions: Action<T, Input>[]
   controls: (input: Input, setInput: (input: Input) => void, state: T) => ReactNode
-  stations: (state: T, input: Input) => Station[]
+  stations: (state: T, input: Input, reviewedInput?: Input) => Station[]
   raw?: (state: T) => ReactNode
   ticket: string
   mechanism?: 'http-ledger' | 'inspection-gate' | 'network-boundary'
@@ -137,7 +137,7 @@ function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
   }
   return { interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
     feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
-    checkpoint, shownState, start, reset, checkExplanation }
+    checkpoint, shownState, runInput, start, reset, checkExplanation }
 }
 
 export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
@@ -145,9 +145,9 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
   const {
     interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
     feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
-    checkpoint, shownState, start, reset, checkExplanation,
+    checkpoint, shownState, runInput, start, reset, checkExplanation,
   } = useTraceExercise(props)
-  const stations = props.stations(shownState, input)
+  const stations = props.stations(shownState, input, finished ? runInput : undefined)
   const presentation = props.mechanism || pipeline.has(id) ? 'mechanical' : timelines.has(id) ? 'sequence' : 'comparison'
   const readings = stations.map((station, index) => ({ ...station, active: checkpoint?.station === index, message: checkpoint?.station === index ? checkpoint.message : undefined }))
   return <>

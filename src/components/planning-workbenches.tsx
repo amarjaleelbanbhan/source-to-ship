@@ -42,8 +42,15 @@ export function EvidenceWorkbench() {
       <Selector label="Source card" value={input.source} items={[['notes', 'Sample notes'], ['manual', 'Product manual'], ['opinion', 'Generated opinion']]}
         setValue={source => set({ ...input, source })} />
     </>}
-    stations={(state, input) => desk(claims[input.claim], attachments[input.source], state.verdict,
-      ['Claim', 'Attached source', 'Scope of support'])}
+    stations={(state, input, reviewed) => desk(claims[input.claim], attachments[input.source], <>
+      {(!reviewed || input.claim !== reviewed.claim || input.source !== reviewed.source) &&
+        <p>Current selection has not been checked.</p>}
+      {reviewed && <div aria-label="Reviewed claim and source">
+        <p><strong>{claims[reviewed.claim]}</strong></p>
+        <p>{attachments[reviewed.source]}</p>
+        <p>{state.verdict}</p>
+      </div>}
+    </>, ['Selected claim', 'Selected source', 'Review result'])}
   />
 }
 export function FeasibilityWorkbench() {

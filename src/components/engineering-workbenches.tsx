@@ -1,5 +1,5 @@
 'use client'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import {
   checkEnvironment, initialInstall, initialPort, initialReport, installTree, probePort, startPort, stopPort,
@@ -11,7 +11,7 @@ import {
 } from '@/sim/git'
 import {
   createRecord, displayedRows, editRecord, initialCreate, initialEdit, initialEditInput, initialHandoff,
-  initialPersistence, inspectPatch, loadStored, rawEnvelope, runBaseline, saveStored, stageHandoff,
+  initialPersistence, inspectPatch, loadStored, patchObservations, rawEnvelope, runBaseline, saveStored, stageHandoff,
   type BaselineInput, type CreateInput, type CreateState, type HandoffInput, type PatchInput, type PersistenceInput,
 } from '@/sim/implementation'
 import {
@@ -36,14 +36,26 @@ export function EnvironmentWorkbench() {
 }
 export function InstallWorkbench() {
   return <TechnicalExercise id="09.02" initial={initialInstall} initialInput={{ lock: 'match', approved: true } satisfies InstallInput}
-    ticket="Dependency request" actions={[{ label: 'Run npm ci', run: installTree }]} results={['Install succeeded (fixture)', 'Install blocked', 'No install modeled']}
+    ticket="Dependency request" actions={[{ label: 'Check preflight and simulate npm ci', run: installTree }]} results={['Install succeeded (fixture)', 'Install blocked', 'No install modeled']}
     controls={(input: InstallInput, set) => <>
       <Selector label="Lockfile" value={input.lock} items={[['match', 'Match'], ['drift', 'Drift'], ['missing', 'Missing']]}
         setValue={lock => set({ ...input, lock })} />
-      <Switch label="Manifest approved" value={input.approved} setValue={approved => set({ ...input, approved })} />
+      <Switch label="Team preflight approved" value={input.approved} setValue={approved => set({ ...input, approved })} />
     </>}
-    stations={(state, input) => panels([['Manifest', input.approved ? 'Reviewed' : 'Unreviewed'], ['Lockfile', input.lock],
-      ['Dependency tree', <><p>{state.installed ? 'Tree installed' : 'No dependency tree'}</p><p>{state.outcome}</p></>]])}
+    stations={(state, input, reviewed) => [
+      { name: 'package.json · excerpt', body: <pre><code>{'"dependencies": {\n  "task-format": "1.2.0"\n}'}</code></pre> },
+      { name: 'package-lock.json · excerpt', body: input.lock === 'missing' ? <p>No lockfile exists.</p> :
+        <pre><code>{'"node_modules/task-format": {\n  "version": "' + (input.lock === 'match' ? '1.2.0' : '1.1.0') + '"\n}'}</code></pre> },
+      { name: 'Preflight and command result', body: <>
+        <p>Team review happens before the command. npm checks whether the recorded dependency versions match.</p>
+        {reviewed?.lock === input.lock && reviewed.approved === input.approved ? <p>{!reviewed.approved
+          ? 'Command not run. The team has not approved the preflight.'
+          : reviewed.lock === 'missing' ? 'Command ran in the model and rejected the missing lockfile.'
+          : reviewed.lock === 'drift' ? 'Command ran in the model and rejected the version mismatch.'
+          : 'Command ran in the model and installed task-format 1.2.0.'}</p> : <p>Current selection has no install result.</p>}
+        <p>{state.installed ? 'Installed tree is present in the model.' : 'No dependency tree in the model.'}</p>
+      </> },
+    ]}
   />
 }
 export function PortWorkbench() {
@@ -70,16 +82,24 @@ export function GitIndexWorkbench() {
 }
 export function GitBranchWorkbench() {
   return <TechnicalExercise id="10.02" initial={initialBranch} initialInput={{ title: 'Study' } satisfies BranchInput} ticket="Branch change"
-    actions={[{ label: 'Push feature', run: pushFeature }, { label: 'Fetch main', run: fetchMain }, { label: 'Open PR', run: openPr },
-      { label: 'Merge', run: mergePr }, { label: 'Resolve conflict', run: resolveTitle }, { label: 'Approve', run: approvePr }]}
+    actions={[{ label: 'Push feature', run: pushFeature }, { label: 'Fetch main locally', run: fetchMain }, { label: 'Open PR', run: openPr },
+      { label: 'Rehearse merge', run: mergePr }, { label: 'Resolve conflict', run: resolveTitle }, { label: 'Approve', run: approvePr }]}
     results={['Remote feature F', 'origin/main M', 'PR open', 'Conflict: title', 'Resolution: Study', 'Resolution: Today',
       'Resolved feature pushed', 'Approved', 'Remote main updated: Study', 'Remote main updated: Today', 'Already merged',
       'Push feature first', 'Fetch main first', 'Open a pull request first', 'Current approval required', 'Push the resolution first', 'No conflict to resolve', 'Push the resolution before approval']}
     controls={(input: BranchInput, set) => <Selector label="Resolution title" value={input.title} items={[['Study', 'Study'], ['Today', 'Today']]}
       setValue={title => set({ title })} />}
-    stations={state => panels([['Local branches', <><p>Main: C0</p><p>Feature: {state.resolved ?? 'F · Study'}</p></>],
-      ['Remote refs', <><p>Main: {state.remoteMain}</p><p>Feature: {state.remoteFeature}</p><p>Fetched: {state.fetched ? 'Yes' : 'No'}</p></>],
-      ['Pull request', <><p>Status: {state.pr}</p><p>{state.conflict ? 'Conflict: title' : state.approved ? 'Approved' : 'Review pending'}</p></>]])}
+    stations={state => [
+      { name: 'Your local copy', body: <><p>Local main: C0</p><p>Local feature: {state.resolved ?? 'F · Study'}</p>
+        <p>Local remote-tracking ref <code>origin/main</code>: {state.fetchedMain ?? 'C0 · before fetch'}</p></> },
+      { name: 'GitHub’s hosted copy', body: <><p>Hosted base <code>main</code>: {state.remoteMain}</p>
+        <p>Hosted feature: {state.remoteFeature}</p><p>PR status: {state.pr}</p>
+        <p>PR approval: {state.approved ? 'Approved' : 'Review pending'}</p></> },
+      { name: 'Where the merge happens', body: <>
+        <p>Fetching updates your local record of the hosted branch. It leaves hosted main and PR approval as they were. This rehearsal uses that local copy to prepare a conflict resolution.</p>
+        <p>GitHub can merge eligible pull requests on its own server. Local fetch is optional for a hosted merge.</p>
+      </> },
+    ]}
   />
 }
 export function HygieneWorkbench() {
@@ -103,12 +123,40 @@ export function BaselineWorkbench() {
   />
 }
 export function PatchWorkbench() {
+  const [decision, setDecision] = useState<{ patch: PatchInput['patch']; value: string }>()
   return <TechnicalExercise id="12.02" initial={initialReport} initialInput={{ patch: 'count' } satisfies PatchInput} ticket="Patch review"
     results={['Ready to stage', 'Repair', 'Nothing staged']} actions={[{ label: 'Inspect and verify', run: inspectPatch }]}
     controls={(input: PatchInput, set) => <Selector label="Patch" value={input.patch}
-      items={[['count', 'Scoped wrong count'], ['valid', 'Scoped valid'], ['extra', 'Extra data deletion']]} setValue={patch => set({ patch })} />}
-    stations={(state, input) => panels([['Proposed diff', input.patch === 'extra' ? 'Delete existing task records' : 'Task counter update'],
-      ['Checks', 'Normal case and title boundary'], ['Staging review', state.outcome]])}
+      items={[['count', 'Patch A'], ['valid', 'Patch B'], ['extra', 'Patch C']]} setValue={patch => { setDecision(undefined); set({ patch }) }} />}
+    onFinish={() => setDecision(undefined)}
+    stations={(state, input, reviewed) => {
+      const current = reviewed?.patch === input.patch
+      const checks = current ? patchObservations(input.patch) : []
+      return [
+        { name: 'Requirement and diff', body: <>
+          <p>Start with two saved tasks. Accept titles from 1 to 80 characters, add one task for each accepted title, and keep every existing task. The examples use ASCII titles.</p>
+          <pre><code>{'  const length = [...title.trim()].length;\n- if (length < 1 || length > 60) return;\n'}<mark>{'+ if (length < 1 || length > ' + (input.patch === 'count' ? '79' : '80') + ') return;'}</mark>{input.patch === 'extra' && <>{"\n"}<mark>{'+ tasks.length = 0;'}</mark></>}{'\n  tasks.push(title.trim());'}</code></pre>
+        </> },
+        { name: 'Check the evidence', body: !current ? <p>Inspect this patch to check its scope and behavior.</p> : checks.length === 0 ?
+          <p>Checks skipped. The added <code>tasks.length = 0</code> clears saved tasks before adding the new one. Nothing staged.</p> :
+          <table className="ledger"><caption>Task count after one submission</caption>
+            <thead><tr><th scope="col">Title length</th><th scope="col">Expected</th><th scope="col">Observed</th></tr></thead>
+            <tbody>{checks.map(check => <tr key={check.name}><th scope="row">{check.name} ({check.length})</th>
+              <td>{check.expected}</td><td>{check.observed} · {check.expected === check.observed ? 'Pass' : 'Fail'}</td></tr>)}</tbody>
+          </table> },
+        { name: 'Make a review decision', body: current ? <>
+          <div className="controls">{['Accept', 'Repair', 'Stop'].map(value => <button key={value} type="button" className="button"
+            aria-pressed={decision?.patch === input.patch && decision.value === value}
+            onClick={() => setDecision({ patch: input.patch, value })}>{value}</button>)}</div>
+          {decision?.patch === input.patch && <p role="status">{
+            decision.value === (state.outcome === 'Ready to stage' ? 'Accept' : state.outcome === 'Repair' ? 'Repair' : 'Stop')
+              ? state.outcome === 'Ready to stage' ? 'Accept. The checks agree with the requirement.' : state.outcome === 'Repair'
+                ? 'Repair. The 80-character title should add a task.' : 'Stop. The patch would delete saved work.'
+              : 'Review the changed lines and compare the expected and observed counts. Try again.'
+          }</p>}
+        </> : <p>Make a decision after inspecting the evidence.</p> },
+      ]
+    }}
   />
 }
 export function HandoffWorkbench() {
