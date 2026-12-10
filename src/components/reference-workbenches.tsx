@@ -25,8 +25,9 @@ export function HttpLedger() {
       return <>
       <div>
         <label>Task title<input value={input.title} aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? 'http-title-error' : undefined}
+          aria-describedby={invalid ? 'http-title-length http-title-error' : 'http-title-length'}
           onChange={event => set({ ...input, title: event.target.value })} /></label>
+        <span id="http-title-length" className="mono">{Array.from(input.title.trim()).length} / 80 characters after trimming</span>
         {invalid && <span id="http-title-error" className="mono">Enter a title with 1–80 characters.</span>}
       </div>
       <Switch label="Token valid" value={input.valid} setValue={valid => set({ ...input, valid })} />

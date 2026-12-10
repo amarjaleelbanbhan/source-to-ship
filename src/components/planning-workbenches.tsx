@@ -86,7 +86,7 @@ export function DecisionWorkbench() {
 export function ClassificationWorkbench() {
   return <TechnicalExercise id="06.01" initial={unreviewed}
     initialInput={{ card: 'function', prediction: 'function' } satisfies ClassificationInput}
-    ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} actions={[{ label: 'Compare', run: classify }]}
+    ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} recordsPrediction={false} actions={[{ label: 'Compare', run: classify }]}
     controls={(input: ClassificationInput, set) => <>
       <Selector label="Requirement card" value={input.card}
         items={[['function', requirementCards.function], ['quality', requirementCards.quality], ['revise', requirementCards.revise]]}

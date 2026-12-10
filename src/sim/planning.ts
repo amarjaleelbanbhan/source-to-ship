@@ -82,7 +82,7 @@ export interface ClassificationInput { card: Requirement; prediction: Requiremen
 export function classify(_: Decision, input: ClassificationInput) {
   const labels = { function: 'Function', quality: 'Quality', revise: 'Needs revision' }
   const checks = { function: 'Observable action and outcome', quality: 'Interaction constraint identified', revise: 'No observable criterion' }
-  return issue(labels[input.card], input.card, [
+  return issue(labels[input.card], input.card === input.prediction ? input.card : 'retry-classification', [
     ...(input.card === input.prediction ? [] : ['Classification differs: ' + labels[input.prediction]]), checks[input.card],
   ])
 }
@@ -99,7 +99,7 @@ export function inspectScope(_: Decision, input: ScopeInput) {
   const cost = scopeCost(input)
   messages.push('Required flow complete', 'Cost ' + cost + '/7')
   if (cost > 7) return issue('Over budget', 'budget', messages)
-  return issue('Sequence ' + scopeItems.filter(item => input[item]).join(', '), 'ordered', messages)
+  return issue('Sequence ' + scopeItems.filter(item => input[item]).join(', '), cost === 7 ? 'ordered' : 'within-budget', messages)
 }
 
 export interface AcceptanceInput { title: 'blank' | '80' | '81'; proposesAdd: boolean }

@@ -126,6 +126,10 @@ test('a complete dossier can still contain a weak acceptance rule', async ({ pag
   await expect(stage.getByText(/Selecting it again leaves the score unchanged/)).toBeVisible()
   await expect(stage.getByText(/expected score of one/)).toBeVisible()
   await expect(stage.getByText(/A person reviews your real project brief/)).toBeVisible()
+  await stage.getByRole('button', { name: 'Reset workbench' }).click()
+  await stage.getByLabel('Project proposal').selectOption('quiz')
+  await stage.getByRole('switch', { name: 'Acceptance rule' }).click()
+  await expect(stage.getByLabel('Rule to inspect')).toHaveValue('vague')
 })
 
 test('MDN evidence is visible beside the snippet before inspection and runtime results remain separate', async ({ page }) => {

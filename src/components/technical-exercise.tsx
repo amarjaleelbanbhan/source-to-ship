@@ -19,6 +19,7 @@ interface ExerciseProps<T, Input> {
   initial: T
   initialInput: Input
   results: string[]
+  recordsPrediction?: boolean
   actions: Action<T, Input>[]
   controls: (input: Input, setInput: (input: Input) => void, state: T) => ReactNode
   stations: (state: T, input: Input, reviewedInput?: Input) => Station[]
@@ -167,7 +168,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
           disabled={locked || !interactive} onClick={() => start(action)}>{action.label}</button>)}
         </div>
-        <details className="optional-exercise-control">
+        {props.recordsPrediction !== false && <details className="optional-exercise-control">
           <summary>Record a prediction</summary>
           <p className="caption">Predict the outcome before running, then compare it with what happened. Completion records the cases you ran and the results you explained.</p>
           <label>What do you expect to happen?
@@ -175,7 +176,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
               <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
             </select>
           </label>
-        </details>
+        </details>}
       </div>
       {presentation === 'mechanical'
         ? <MechanicalRun stations={readings} mechanism={props.mechanism}

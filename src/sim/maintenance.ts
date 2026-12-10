@@ -9,15 +9,17 @@ export function correlate(_: Report, input: IncidentInput) {
   if (input.reported) steps.push(all ? 'Report 10:03' : 'Report received')
   if (input.smoked) steps.push(all || !input.reported ? 'Smoke failure 10:05' : 'C2 add failure confirmed')
   if (all) return report('Release correlated; cause unknown', 'correlated', ...steps)
-  if (input.reported && input.smoked) return report('Mitigation needed', 'impact', ...steps)
+  if (input.smoked) return report('Mitigation needed', 'impact', ...steps)
   return report('Impact not yet confirmed', 'unconfirmed', ...steps)
 }
 export interface RestoreInput { backup: 'healthy' | 'incomplete' | 'schema'; action: 'restore' | 'rollback' }
 export interface RestoreState { source: number[]; isolated: number[]; outcome: string; lastVerified?: number[] }
 export const initialRestore: RestoreState = { source: [1, 2], isolated: [], outcome: '—' }
 export function rehearseRestore(state: RestoreState, input: RestoreInput) {
-  if (input.backup === 'schema') return sequence<RestoreState>([[1, 'Compatibility unknown'], [2, 'Hold', { ...state, outcome: 'Hold' }]],
-    'Hold', 'schema', 0)
+  if (input.backup === 'schema') return sequence<RestoreState>([
+    [1, input.action === 'restore' ? 'Backup cannot be restored to this schema' : 'Compatibility unknown'],
+    [2, 'Hold', { ...state, outcome: 'Hold' }],
+  ], 'Hold', 'schema', 0)
   if (input.action === 'rollback') return sequence<RestoreState>([[1, 'Select prior code artifact'],
     [2, 'Data restore remains untested', { ...state, outcome: 'Data restore remains untested' }]], 'Data restore remains untested', 'rollback', 0)
   const verified = input.backup === 'healthy'
@@ -37,6 +39,6 @@ export function reviewOwnership(_: Report, input: OwnershipInput) {
     return input.regression ? report('Update ready', 'update', 'Owner assigned', 'Checks recorded')
       : report('Hold dependency update', 'regression', 'Regression failed')
   }
-  if (!input.exported) return report('Verify export before retirement', 'export')
+  if (!input.exported) return report('Verify export before retirement', 'export', 'No verified export available')
   return report('Communicate retirement', 'retire', 'Export confirmed', 'Owner assigned')
 }

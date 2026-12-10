@@ -79,12 +79,13 @@ export function ApiWorkbench() {
 export function PersistenceWorkbench() {
   return <TechnicalExercise id="04.05" initial={initialStorage} initialInput={initialStorageInput} ticket="Storage operation"
     results={['Memory saved', 'Origin A saved', 'Origin B saved', 'Server saved', 'Memory empty', 'No record',
-      'Record restored', 'Server record survives', 'Browser record removed', 'Local record available', 'No local record']}
+      'Record restored', 'Server record survives', 'Browser record removed', 'Local record available', 'No local record', 'Enter a task title']}
     actions={[{ label: 'Save synthetic title', run: saveTitle }, { label: 'Reload', run: reloadPage },
       { label: 'Clear browser storage', run: clearBrowser }, { label: 'Switch origin', run: switchOrigin }]}
     controls={(input, set) => <>
       <Selector label="Storage target" value={input.store} items={[['memory', 'Memory'], ['browser', 'Browser storage'], ['server', 'Server ledger']]}
         setValue={store => set({ ...input, store })} />
+      <p className="caption">Save writes to the selected store. Reload clears memory and reports the selected store. Compare all three readouts to see what survived.</p>
       <label>Task title<input value={input.title} onChange={event => set({ ...input, title: event.target.value })} /></label>
     </>}
     stations={state => [
