@@ -65,3 +65,102 @@ The inventory contains 40 rows, including two parent groups. A row without a cor
 - Production 04.01 displayed “Files need a program that can run them”. The local candidate displayed “Separate structure, styling and behavior”. Chromium at 390 CSS px with reduced motion accepted a keyboard toggle of JavaScript, removed app.js from the pending file list, and left the count unchanged when pressing the modeled Add action without the script. Desktop before and after plus the mobile workbench were captured as local screenshots.
 - Chromium passed the four focused audit browser regressions for 04.01 files, 01.01 prediction mismatch and stale input, 08.02 invalid records after insertion, and Terms navigation at 320 CSS px. The full browser run and hosted deployment evidence are separate gates.
 - Local Firefox returned `browserType.launch: spawn UNKNOWN` when starting the installed Firefox executable before opening any page. This attempt gives no Firefox application result.
+
+## Lesson claims from section 6
+
+This index preserves the audit's claims for follow-up. IDs of the form BUG-xx are scoped to the lesson because the report reuses them for unrelated observations. The finding inventory and checkpoint entries above contain the independently verified evidence. Claims here without matching evidence are still under review. Visual and comprehension judgments that require a learner remain open.
+
+| Lesson | Reported deficiencies |
+| --- | --- |
+| 01.01 | BUG-02, BUG-20, BUG-21, BUG-23; `'invalid'` case omitted from `progress.ts:46`. |
+| 01.02 | BUG-02, BUG-19 (orientation references non-existent code lines in workbench); no visual code-to-execution bridge. |
+| 01.03 | BUG-02, BUG-14, BUG-15, BUG-20, BUG-21; `'changed'` not required in `progress.ts:48`; no visual boundary representation. |
+| 01.04 | BUG-02, BUG-20, BUG-21, BUG-22, BUG-24. |
+| 02.01 | BUG-02, BUG-11, BUG-13, BUG-21, BUG-22; hidden evidence panel in `AIConversation`. |
+| 02.02 | BUG-02, BUG-21, BUG-22; redundant inferior workbench below `ContextWindow`; minor orientation wording mismatch ("reply"). |
+| 02.03 | BUG-02, BUG-13, BUG-14, BUG-21, BUG-25; no visual demo; second half of objective ("identify one remaining unknown") completely absent from UI. |
+| 02.04 | BUG-02, BUG-16; `'chat'` omitted from `requirements['02.04']`; no visual chat-vs-tool-gate contrast. |
+| 02.05 | BUG-04 (P1 contradiction), BUG-02, BUG-21; `visible` stays `'Done'` if A is run before B. |
+| 03.01 | BUG-02, BUG-13, BUG-14, BUG-19, BUG-21, BUG-22. |
+| 03.02 | BUG-02, BUG-06 (P1), BUG-11 (P1), BUG-13, BUG-21; imprecise "comparison" phrasing; no visual branch diagram. |
+| 03.03 | BUG-03 (P1), BUG-02, BUG-13, BUG-22. |
+| 03.04 | BUG-07 (P1), BUG-11 (P1), BUG-02; no code/stack visualization; arguments vs. local variables unshown. |
+| 03.05 | BUG-02, BUG-11, BUG-14; second half of objective ("screen can render while waiting") not demonstrated. |
+| 03.06 | BUG-02, BUG-13, BUG-14, BUG-21; anti-AI-slop repetition of `03.03`. |
+| 04.01 | BUG-01 (P0), BUG-05 (P1), BUG-17 (P2), BUG-02. |
+| 04.02 | BUG-02, BUG-13, BUG-21, BUG-22. |
+| 04.03 | BUG-02, BUG-18, BUG-20, BUG-21. |
+| 04.04 | BUG-10 (P1), BUG-02, BUG-21; minor drawer heading skip. |
+| 04.05 | BUG-12 (P1), BUG-19 (P2), BUG-02, BUG-21. |
+| 05.01 | BUG-02, BUG-13, BUG-14, BUG-21; superficial dropdown-to-verdict simulation; second half of objective unexercised. |
+| 05.02 | BUG-02, BUG-19, BUG-21; `aria-label` on role-less `<div>` (`planning-workbenches.tsx:48`); circular `cause` on `Source out of scope`. |
+| 05.03 | BUG-08 (P1), BUG-02, BUG-13, BUG-20, BUG-21; unannotated irrelevant `Permission reviewed` switch; no visual balance meter. |
+| 05.04 | BUG-09 (P1), BUG-02, BUG-13, BUG-19, BUG-21; superficial checkbox-counting simulation. |
+| 06.01 | Stale verdict on input change; wrong answers earn completion credit; duplicate prediction UI; unexplained `320 CSS px` and missing visible functional/quality definitions; generic text-in-boxes slop. |
+| 06.02 | Hidden prerequisite rules dropped by `catalog.ts`; orientation mentions nonexistent `Edit` feature; stale verdict on toggle; `4/7` satisfies `7/7` completion case; zero visual dependency/budget representation. |
+| 06.03 | Undefined `PLAN-01` ID in AI drawer; visually indistinguishable 80-char vs 81-char `A` strings; confusing double-prediction UX (`Expect one row added` + `Record a prediction`). |
+| 07.01 | Stale output and `"1 tasks"` typo in `JourneyWorkbench`; dead `lesson-orientation.ts:33`; hidden/mismatched AI prompt vs markdown; conditionally mounted `role="status"`; unexplained disabled repair button when returning-user checkbox is checked. |
+| 07.02 | Stale output in `LayoutWorkbench`; broken focus-rail highlight at 768px; missing slider pixel readout & `aria-valuetext` and non-clearing input in `FocusPreview`; dead `lesson-orientation.ts:34`; no interactive contrast-ratio demonstration. |
+| 07.03 | `SaveWorkbench` stale error status while editing after failure; `Focus: Task title` step timing mismatch with `onFinish`; dead `lesson-orientation.ts:35`. |
+| 08.01 | Stale output in `BoundaryDesignWorkbench`; redundant text-in-boxes workbench; missing `<figcaption>`/`aria-label` on `<figure>` in `ArchitecturePaths`. |
+| 08.02 | P1 completion soft-lock (`string` and `blank` reuse `id: 3`); P1 stale verdict; P2 mismatched PostgreSQL `PREPARE` reference; zero schema/field-highlight visual. |
+| 08.03 | P1 broken `inspectArchitecture` logic and `cause` index; P1 stale verdict; P2 orientation/workbench conceptual mismatch; unrendered rules; text-in-boxes slop. |
+| 09.01 | P1 stale output; P2 wrong `cause` index (`package.json found` blamed for missing `node`); P2 zero terminal/directory visual; conflates `package.json` check with `node --version`. |
+| 09.02 | Undefined `"preflight"` terminology; `"can fail"` softens deterministic `npm ci` error; persistent `state.installed = true` confuses failed follow-up runs. |
+| 09.03 | P1 wrong RFC 1918 citation for loopback; P2 conflicting live config readout while listening; P2 no visual network/port/browser diagram. |
+| 10.01 | `GitIndexWorkbench` stacks the 3 Git areas vertically instead of side-by-side and lacks a live `git diff` / `git diff --cached` preview. |
+| 10.02 | P1 wrong `Approve` error on reset, dead-end resolution lock, overwhelming 18-option prediction list & 6-button bar; P2 fabricated fetch-before-conflict GitHub workflow; naming disconnect between `BranchGraph` and workbench; missing conflict-diff visual. |
+| 10.03 | `HygieneWorkbench` omits `ignoreFile` result from stations; stale `state.ignored` when switching tracked/untracked fixture; no visual commit graph or `git status` view. |
+| 11.01 | P1 false/outdated claim about Claude Code + `AGENTS.md`; P1 stale output; P2 circular `cause` index; zero actual instruction-file or repo-map content shown. |
+| 11.02 | P1 stale `state.worktree` returned as run `result` breaking predictions and semantics; P2 static `Advisory reader` when instructions OFF; P2 ignored `Agent response` control on scoped card; P2 circular `cause` index on `ignored-defect`. |
+| 11.03 | P1 stale output; P1 sticky `state.evidence` contradiction; P2 overly redacted teaching card that fails to teach prompt-injection recognition; missing explanation of scope enforcement on mistaken approval. |
+| 12.01 | Text-in-boxes template; wrong `cause` index on baseline fail; stale `Edit gate`; unexplained `C0`/`PLAN-01` jargon; no visual vertical-slice layer diagram. |
+| 12.02 | Disconnected review decision buttons; wrong `cause` index on `extra`; uncontextualized `60` and spread-length syntax; markdown spec drift. |
+| 12.03 | Frozen Station 2 after first run; active no-op switches post-commit; arbitrary single-cause selection among 3 co-equal gates; text-in-boxes template; button label `"Stage commit"` blurs staging vs committing. |
+| 13.01 | Order-dependent unreachable `'live'` evidence trap; empty `<tbody>` in `RecordAndDisplay`; missing `aria-labelledby`/`useInteractive()` on `RecordAndDisplay`; redundant workbench layout. |
+| 13.02 | Orientation contradicts workbench (duplicate titles vs reversed order); no broken index-based contrast; raw enum rendered in Station 1; destructive dead-end state; no view-index vs ID visual. |
+| 13.03 | Promised schema migration absent; `next` ID missing from envelope (contradicts Independent Practice); 1-step tautological `cause = 0` on `corrupt-save` and `already`; stale `Storage status`; no concept visualization. |
+| 14.01 | Overly trivial 1-switch model fails to teach step-minimization/isolation; stale `Observed change` creates direct on-screen contradiction; no clickable task-list UI visual; text-in-boxes template. |
+| 14.02 | Confirmed P1 stale state leak on `Breakpoint: Click`; breakpoint pause UX obscured by collapsed `Play trace`; inconsistent `#` formatting in `DebugTrace`; missing `aria-labelledby`/`useInteractive()` on `DebugTrace`. |
+| 14.03 | `RefactorWorkbench` collapses `helper` and `blank` to identical label `'Extract helper'`; stale `Oracle receipt`; premature undefined `"oracle"` jargon; redundant barren workbench beneath a much better concept demo. |
+| 15.01 | Confirmed P1 circular `cause = 2` bug; zero code shown despite `"code card"` spec; static meta-prose `AntiSlopExample`; stale outputs on input change; text-in-boxes template. |
+| 15.02 | Confirmed P1 false-positive completion on `Live` + `Header exists`; stale `Test report`; no real test assertion syntax shown; missing `aria-labelledby`/`useInteractive()` on `WeakAssertion`. |
+| 15.03 | Raw internal enums rendered in UI; tautological 1-step `mismatch` trace; zero provenance or priority ranking modeled; stale verdict; zero concrete defect/evidence artifacts shown. |
+| 16.01 | Stale `Test report`; raw enum in `Input specimen`; `PLAN-01` rule hidden inside drawer; unexplained `"mutant"` and `Array.from`/Unicode emoji rationale in worked example. |
+| 16.02 | Oversized levels falsely pass completion; wrong `cause` index rejects `Rule only`/`Adapter exercised`; raw enum rendered in UI; stale output; no visual layer-reach diagram. |
+| 16.03 | Direct objective/simulation contradiction (`accidental pass` vs `FAIL: leaked setup`); missing Red-Green TDD flow promised by title and orientation; wrong `cause` index rejecting `Store retained`; un-explained bug masking on `reset: false, seed: true`; stale outcome; text-in-boxes template. |
+| 17.01 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-03, BUG-SYS-04, BUG-17.01-01; no trace-matrix visual; unexplained jargon in visible layer. |
+| 17.02 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-17.02-01. |
+| 17.03 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-17.03-01; switch-flipping disguised as release governance. |
+| 18.01 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-18.01-01; unexplained `401 Unauthorized` naming; superficial 1-dropdown simulation. |
+| 18.02 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-18.02-01, BUG-18.02-02; unexplained `$1` SQL placeholder. |
+| 18.03 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-18.03-01; inconsistent `'Hold'`/`'Release hold'` labels; trivial 1-to-1 dropdown matching. |
+| 19.01 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-03, BUG-SYS-04, BUG-19.01-01; orientation/workbench mismatch. |
+| 19.02 | BUG-SYS-01, BUG-SYS-04, BUG-19.02-01; static gate cards that don't visualize fail-closed propagation. |
+| 19.03 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-19.03-01; mechanical track mismatch. |
+| 20.01 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-20.01-01. |
+| 20.02 | BUG-SYS-01, BUG-SYS-04, BUG-20.02-01. |
+| 20.03 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-04, BUG-20.03-01. |
+| 21.01 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-03, BUG-SYS-04, BUG-21.01-01; orientation/simulation mismatch. |
+| 21.02 | BUG-SYS-01, BUG-SYS-04, BUG-21.02-01. |
+| 21.03 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-03, BUG-SYS-04, BUG-21.03-01; superficial 3-switch boolean gate. |
+| 22.01 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-04, BUG-22.01-01, BUG-22.01-02. |
+| 22.02 | BUG-SYS-01, BUG-SYS-02, BUG-SYS-03, BUG-SYS-04, BUG-22.02-01; superficial 4-toggle checklist with no actual evidence artifacts. |
+| 22.03 | BUG-SYS-01, BUG-SYS-03, BUG-SYS-04, BUG-22.03-01. |
+
+
+## Previously reported issues
+
+The first full Chromium run reopened all 75 authored routes and checked the existing targeted regressions. In particular it passed the visible DOM claim with its reference (#11), the blocked and repaired 07.01 wireframes (#13), the behavior comparison for three refactors (#14), the meaningful failing title assertion (#15), the maximum budget with measurement conditions (#16), the three neutral patch diffs (#17), and attached MDN evidence with separately executed snippets (#22). These fix the original failures. Separately listed regressions stay open.
+
+The wording of the repeat reports on #19, #20 and #21 overstates three current behaviors. In 09.02 the unreviewed branch is a workbench release decision and the real lockfile command has no approval prompt. In 10.02 local fetch is a prerequisite for the labeled local rehearsal, and the existing browser regression checks that hosted main and PR approval stay unchanged. In 22.01 the four attached cards satisfy a preliminary completeness check and the existing browser check deliberately expects a weak attached rule to remain weak. The rule-selector reset and other distinct defects remain separate.
+
+The 04.05 model reports the currently selected store after reload. The individual memory, browser and server stations remain visible and show their own preserved slots. The audit's claim that the selector hides surviving stores is unsupported by that renderer. Empty-title acceptance and clear action labeling remain separate findings.
+
+### Hosted first batch and second correction batch
+
+- GitHub Actions passed for `61dc1d1503355d6c0a225bed3134cd12d385ae3a`, including Chromium and representative Firefox and WebKit. Local Chromium passed 74 browser tests, including the normal navigation path, static export, reduced motion, progress persistence and a default trace on every lesson. [Actions run](https://github.com/amarjaleelbanbhan/source-to-ship/actions/runs/48503576983)
+- Vercel reported the same Git SHA and ready state. Authenticated HTTP requests returned 200 for the home page and 04.01 with the corrected introduction. [Git-backed preview](https://source-to-ship-h75wad1c2-amarjaleelbanbhans-projects.vercel.app)
+- `b85b4132971d08a2e4b305e7e035ea8c05b4d9fa` corrects the 03.03 JavaScript record-read trace and the 03.04 empty pop evidence, exposes the 18.02 text-vs-markup example, clarifies 11.01 and 11.03, expands search to technical terms, and explains unreadable progress. [#31](https://github.com/amarjaleelbanbhan/source-to-ship/issues/31) · [#32](https://github.com/amarjaleelbanbhan/source-to-ship/issues/32) · [#33](https://github.com/amarjaleelbanbhan/source-to-ship/issues/33) · [Claude Code instructions documentation](https://code.claude.com/docs/en/memory#agents-md)
+- The same commit distinguishes repeated promotion in 20.02 and gives native checkboxes a 24 CSS px target. On 20.02 at 390 CSS px, keyboard toggling and repeated promotion worked and the axe target-size rule reported no violations. Focused browser checks passed in Chromium (10) and WebKit (8). CI now includes the focused audit tests in Firefox and WebKit.
+- The official Windows Node v22.18.0 binary successfully ran the curriculum validator at the newly declared minimum. All 500 unit tests and all 285 scenario rows passed on v26.12.1 for the second batch. The corrected 03.03 scenario asserts that the array index yields undefined and the property read causes the error.
