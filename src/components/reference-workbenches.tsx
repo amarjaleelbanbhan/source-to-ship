@@ -86,9 +86,10 @@ export function Network() {
         setValue={destination => set({ ...input, destination })} />
     </>}
     stations={(state, input) => [
-      { name: 'Laptop boundary', body: <div className="gate mono">127.0.0.1</div> },
+      { name: 'Browser and laptop boundary', body: <><div className="gate mono">127.0.0.1</div>
+        <dl className="receipt"><dt>Last response seen by the requesting browser</dt><dd>{state.receipt}</dd></dl></> },
       { name: 'Private network', body: <p>{input.service === 'lan' ? 'LAN listener available' : 'LAN listener unavailable'}</p> },
-      { name: 'Public host', body: <><p className="mono">planner.example</p><dl className="receipt"><dt>Response</dt><dd>{state.receipt}</dd></dl></> },
+      { name: 'Public host', body: <p className="mono">planner.example</p> },
     ]}
   />
 }

@@ -166,7 +166,7 @@ Provide a file excerpt. Expect a reading report. Compare named identifiers direc
 
 **Objective.** Reject an invented browser API and confirm a documented way to update plain text.
 
-**Inspection drawer.** Two names can look similar. The documentation calls this property textContent. Assigning an invented property can leave visible content unchanged even if execution reports no exception.
+**Inspection drawer.** The documented textContent property changes the element’s visible text. Snippet B tries to call setVisibleText as a method. Since that method does not exist on the element, the call throws a TypeError and the text stays unchanged.
 
 **Controls and state.** Select snippet A result.textContent = 'Done' or B result.setVisibleText('Done'). Attach MDN property card or None. Inspect records the evidence decision. Run sample models output for the selected snippet independently of the citation selection.
 

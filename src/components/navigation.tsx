@@ -65,7 +65,7 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
       <nav aria-label="Chapters" className="chapter-desktop">{list()}</nav>
       <details className="chapter-mobile" ref={mobile}><summary>Chapters</summary><nav aria-label="Chapters">{list()}</nav></details>
       <div className="progress-tools">
-        <Link href="/terms/">Technical terms</Link>
+        <Link href="/terms/" aria-current={pathname.replace(/\/$/, '') === '/terms' ? 'page' : undefined}>Technical terms</Link>
         <Link href="/about/" aria-current={pathname.replace(/\/$/, '') === '/about' ? 'page' : undefined}>About</Link>
         {resume && <Link href={resume.url}>Resume {resume.id}</Link>}
         <button className="text-button" onClick={() => reset.current?.showModal()} disabled={!interactive}>Clear saved progress</button>

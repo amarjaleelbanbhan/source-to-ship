@@ -175,10 +175,10 @@ export function RubricWorkbench() {
       items={[['incomplete', 'Workshop signup'], ['passing', 'Tool lending'], ['critical', 'Rehearsal calendar'], ['full', 'Book swap']]}
       setValue={fixture => set({ fixture })} />}
     stations={(state, input) => stations([['Category scores', <dl key="scores">{rubricCategories.map((label, i) => <div key={label}>
-      <dt>{label}</dt><dd className="mono">{rubric[input.fixture].scores[i]}</dd></div>)}</dl>],
+      <dt>{label}</dt><dd className="mono">{rubric[input.fixture].scores[i]} / {rubric.full.scores[i]}</dd></div>)}</dl>],
       ['Submission evidence', rubric[input.fixture].veto
-        ? 'The submission claims a recorded keyboard check on this app. The recording shows a different app, and the submitter confirmed the candidate check was never run.'
-        : 'The synthetic submission has no recorded integrity issue. A reviewer still needs to observe the independent change.'],
+        ? 'The synthetic release evidence shows a credential still in use was included in the public build. Hold completion until the credential is revoked and the corrected build is verified.'
+        : 'The synthetic submission has no recorded critical blocker. A reviewer still needs to observe the independent change.'],
       ['Independent assessment', state.outcome]])}
   />
 }

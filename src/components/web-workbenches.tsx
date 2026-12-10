@@ -14,10 +14,14 @@ export function FilesWorkbench() {
       <Switch label="CSS present" value={input.css} setValue={css => set({ ...input, css })} />
       <Switch label="JavaScript present" value={input.script} setValue={script => set({ ...input, script })} />
     </>}
-    stations={state => [
-      { name: 'Source files', body: <p className="paper-card mono">index.html<br />style.css<br />app.js</p> },
+    stations={(state, input) => [
+      { name: 'Files for the next load', body: <ul className="paper-card mono">
+        <li>index.html</li>
+        {input.css && <li>style.css</li>}
+        {input.script && <li>app.js</li>}
+      </ul> },
       { name: 'Runtime', body: <p className="gate">{state.loaded ? state.loaded.script ? 'Handler registered' : 'No handler' : 'Waiting for Load'}</p> },
-      { name: 'Document output', body: state.loaded ? <><span className="sample-page-add" data-styled={state.loaded.css}>Add</span>
+      { name: 'Document output', body: state.loaded ? <><p>Button in the loaded page</p><span className="sample-page-add" data-styled={state.loaded.css}>Add</span>
         <p className="mono">Count: {state.count}</p></> : <p>Document not loaded</p> },
     ]}
   />
