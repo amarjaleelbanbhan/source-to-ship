@@ -20,6 +20,7 @@ interface ExerciseProps<T, Input> {
   initialInput: Input
   results: string[]
   recordsPrediction?: boolean
+  reviewDecisionRequired?: boolean
   actions: Action<T, Input>[]
   controls: (input: Input, setInput: (input: Input) => void, state: T) => ReactNode
   stations: (state: T, input: Input, reviewedInput?: Input) => Station[]
@@ -103,15 +104,16 @@ function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
   }, [trace.playing, trace.generation])
 
   const onFinish = props.onFinish
+  const reviewDecisionRequired = props.reviewDecisionRequired === true
   useEffect(() => {
     if (!finished || !run || lastFinished.current === run) return
     lastFinished.current = run
-    if (requiredCases.includes(run.evidence)) {
+    if (!reviewDecisionRequired && requiredCases.includes(run.evidence)) {
       writeEvidence(id, previous => previous.cases.includes(run.evidence)
         ? previous : { ...previous, cases: [...previous.cases, run.evidence] })
     }
     onFinish?.(run)
-  }, [finished, id, onFinish, requiredCases, run])
+  }, [finished, id, onFinish, reviewDecisionRequired, requiredCases, run])
 
   function start(action: Action<T, Input>) {
     if (locked) return
@@ -155,7 +157,13 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
   } = useTraceExercise(props)
   const stations = props.stations(shownState, input, finished ? runInput : undefined)
   const presentation = props.mechanism || pipeline.has(id) ? 'mechanical' : timelines.has(id) ? 'sequence' : 'comparison'
-  const readings = stations.map((station, index) => ({ ...station, active: checkpoint?.station === index, message: checkpoint?.station === index ? checkpoint.message : undefined }))
+  const hideModelVerdict = props.reviewDecisionRequired && finished
+  const visibleSteps = hideModelVerdict ? run?.steps.slice(0, -1) : run?.steps
+  const readings = stations.map((station, index) => ({
+    ...station,
+    active: checkpoint?.station === index,
+    message: !hideModelVerdict && checkpoint?.station === index ? checkpoint.message : undefined,
+  }))
   return <>
     <section className="machine-frame" data-presentation={presentation} aria-label="Simulation workbench">
       <h2 className="sr-only">Simulation workbench</h2>
@@ -169,7 +177,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
           disabled={locked || !interactive} onClick={() => start(action)}>{action.label}</button>)}
         </div>
-        {props.recordsPrediction !== false && <details className="optional-exercise-control">
+        {props.recordsPrediction !== false && !props.reviewDecisionRequired && <details className="optional-exercise-control">
           <summary>Record a prediction</summary>
           <p className="caption">Predict the outcome before running, then compare it with what happened. Completion records the cases you ran and the results you explained.</p>
           <label>What do you expect to happen?
@@ -187,7 +195,9 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
           ? <TraceSequence readings={readings} />
           : <EvidenceComparison readings={readings} />}
       <div className="status-strip">
-        <p className="mono" role="status">{checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}</p>
+        <p className="mono" role="status">{hideModelVerdict ? 'Choose a review decision' : <>
+          {checkpoint?.message ?? 'Ready'}{finished && run && run.result !== checkpoint?.message ? ' · ' + run.result : ''}
+        </>}</p>
         <div className="controls">
           <button className="button" disabled={!locked} onClick={() => dispatch({ type: 'advance', generation: trace.generation })}>{checkpoint?.pause && !inHistory ? 'Continue' : 'Next step'}</button>
           <button className="button" disabled={!interactive} onClick={reset}>Reset workbench</button>
@@ -208,15 +218,15 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
     </section>
     {props.raw && <Drawer title="Raw HTTP and SQL">{props.raw(shownState)}</Drawer>}
     <Drawer title="Evidence log">
-      {run ? <ol aria-label="Checkpoint log" className="trace-list mono">
-        {run.steps.slice(0, trace.cursor + 1).map((step, index) => <li key={index}>{step.message}</li>)}
+      {visibleSteps ? <ol aria-label="Checkpoint log" className="trace-list mono">
+        {visibleSteps.slice(0, trace.cursor + 1).map((step, index) => <li key={index}>{step.message}</li>)}
       </ol> : <p>No checkpoints yet.</p>}
       {finished && run && <>
-        <p>{capturedPrediction ? 'Prediction: ' + capturedPrediction + ' · Observed: ' + run.result : 'Observed: ' + run.result}</p>
+        {!hideModelVerdict && <p>{capturedPrediction ? 'Prediction: ' + capturedPrediction + ' · Observed: ' + run.result : 'Observed: ' + run.result}</p>}
         <label>Which event explains the outcome?
           <select value={explanation} onChange={event => setExplanation(event.target.value)}>
             <option value="">Choose a checkpoint</option>
-            {run.steps.map((step, index) => <option key={index} value={index}>{index + 1}. {step.message}</option>)}
+            {visibleSteps?.map((step, index) => <option key={index} value={index}>{index + 1}. {step.message}</option>)}
           </select>
         </label>
         <button className="button" disabled={!explanation} onClick={checkExplanation}>Check explanation</button>

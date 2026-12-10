@@ -83,7 +83,7 @@ Provide acceptance criteria and full change diff. Rerun one case yourself and in
 
 **Independent practice.** Build and test the create slice. Compare prior data and current data. Keep the evidence if a test fails and fix the patch before committing.
 
-**Completion evidence.** Exercise all three decisions and submit a reviewed diff with normal and boundary behavior. Record the local submission as **External practice · self-attested**.
+**Completion evidence.** Inspect all three patches and choose the matching review decision for each. Then explain at least two results in the evidence log. Submit a reviewed diff with normal and boundary behavior as **External practice · self-attested**.
 
 **References.** [IEEE SWEBOK](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf) · [NIST SSDF 1.1](https://csrc.nist.gov/pubs/sp/800/218/final)
 

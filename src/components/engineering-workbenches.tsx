@@ -1,5 +1,6 @@
 'use client'
 import { useState, type ReactNode } from 'react'
+import { writeEvidence } from '@/course/progress-store'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import {
   checkEnvironment, initialInstall, initialPort, initialReport, installTree, probePort, startPort, stopPort,
@@ -135,7 +136,13 @@ export function BaselineWorkbench() {
 }
 export function PatchWorkbench() {
   const [decision, setDecision] = useState<{ patch: PatchInput['patch']; value: string }>()
+  const reviewCases = {
+    count: { decision: 'Repair', evidence: 'repair' },
+    valid: { decision: 'Accept', evidence: 'valid' },
+    extra: { decision: 'Stop', evidence: 'scope' },
+  }
   return <TechnicalExercise id="12.02" initial={initialReport} initialInput={{ patch: 'count' } satisfies PatchInput} ticket="Patch review"
+    reviewDecisionRequired
     results={['Ready to stage', 'Repair', 'Nothing staged']} actions={[{ label: 'Inspect and verify', run: inspectPatch }]}
     controls={(input: PatchInput, set) => <Selector label="Patch" value={input.patch}
       items={[['count', 'Patch A'], ['valid', 'Patch B'], ['extra', 'Patch C']]} setValue={patch => { setDecision(undefined); set({ patch }) }} />}
@@ -143,6 +150,7 @@ export function PatchWorkbench() {
     stations={(state, input, reviewed) => {
       const current = reviewed?.patch === input.patch
       const checks = current ? patchObservations(input.patch) : []
+      const review = reviewCases[input.patch]
       return [
         { name: 'Requirement and diff', body: <>
           <p>Start with two saved tasks. Accept titles from 1 to 80 characters, add one task for each accepted title, and keep every existing task. The examples use ASCII titles.</p>
@@ -156,15 +164,22 @@ export function PatchWorkbench() {
               <td>{check.expected}</td><td>{check.observed} · {check.expected === check.observed ? 'Pass' : 'Fail'}</td></tr>)}</tbody>
           </table> },
         { name: 'Make a review decision', body: current ? <>
+          <p>Use the scope and observed checks to choose a decision. A matching decision records this case.</p>
           <div className="controls">{['Accept', 'Repair', 'Stop'].map(value => <button key={value} type="button" className="button"
             aria-pressed={decision?.patch === input.patch && decision.value === value}
-            onClick={() => setDecision({ patch: input.patch, value })}>{value}</button>)}</div>
-          {decision?.patch === input.patch && <p role="status">{
-            decision.value === (state.outcome === 'Ready to stage' ? 'Accept' : state.outcome === 'Repair' ? 'Repair' : 'Stop')
+            onClick={() => {
+              setDecision({ patch: input.patch, value })
+              if (value === review.decision) {
+                writeEvidence('12.02', previous => previous.cases.includes(review.evidence)
+                  ? previous : { ...previous, cases: [...previous.cases, review.evidence] })
+              }
+            }}>{value}</button>)}</div>
+          <p role="status">{decision?.patch === input.patch ? (
+            decision.value === review.decision
               ? state.outcome === 'Ready to stage' ? 'Accept. The checks agree with the requirement.' : state.outcome === 'Repair'
                 ? 'Repair. The 80-character title should add a task.' : 'Stop. The patch would delete saved work.'
               : 'Review the changed lines and compare the expected and observed counts. Try again.'
-          }</p>}
+          ) : ''}</p>
         </> : <p>Make a decision after inspecting the evidence.</p> },
       ]
     }}
