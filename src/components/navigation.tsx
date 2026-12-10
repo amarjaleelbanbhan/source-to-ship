@@ -11,7 +11,7 @@ export interface NavigationChapter {
   id: string
   title: string
   url: string
-  lessons: { id: string; title: string; url: string }[]
+  lessons: { id: string; title: string; url: string; searchText: string }[]
 }
 
 export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
@@ -24,11 +24,12 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
   const [query, setQuery] = useState('')
   const interactive = useInteractive()
   const entries = chapters.flatMap(chapter => [
-    { id: chapter.id, title: chapter.title, url: chapter.url },
+    { id: chapter.id, title: chapter.title, url: chapter.url, searchText: '' },
     ...chapter.lessons,
   ])
+  const term = query.trim().toLowerCase()
   const results = entries.filter(entry =>
-    (entry.id + ' ' + entry.title).toLowerCase().includes(query.trim().toLowerCase())).slice(0, 20)
+    (entry.id + ' ' + entry.title + ' ' + entry.searchText).toLowerCase().includes(term))
   const current = entries.find(entry => entry.id.includes('.') && entry.url.replace(/\/$/, '') === pathname.replace(/\/$/, ''))
   const resume = entries.find(entry => entry.id === progress.resume) ?? current
 
@@ -65,22 +66,26 @@ export function Navigation({ chapters }: { chapters: NavigationChapter[] }) {
       <nav aria-label="Chapters" className="chapter-desktop">{list()}</nav>
       <details className="chapter-mobile" ref={mobile}><summary>Chapters</summary><nav aria-label="Chapters">{list()}</nav></details>
       <div className="progress-tools">
-        <Link href="/terms/">Technical terms</Link>
+        <Link href="/terms/" aria-current={pathname.replace(/\/$/, '') === '/terms' ? 'page' : undefined}>Technical terms</Link>
         <Link href="/about/" aria-current={pathname.replace(/\/$/, '') === '/about' ? 'page' : undefined}>About</Link>
         {resume && <Link href={resume.url}>Resume {resume.id}</Link>}
         <button className="text-button" onClick={() => reset.current?.showModal()} disabled={!interactive}>Clear saved progress</button>
-        {problem && <p role="status">Progress can’t be saved in this browser.</p>}
+        {problem && <p role="status">{problem === 'unreadable'
+          ? 'This browser’s saved progress cannot be read. The original data is preserved. To start fresh, select Clear saved progress.'
+          : 'Progress can’t be saved in this browser.'}</p>}
       </div>
     </aside>
     <dialog ref={search} aria-labelledby="search-title" onClose={() => setQuery('')}>
       <div className="dialog-header"><h2 id="search-title">Search the field manual</h2>
         <button className="button" onClick={() => search.current?.close()}>Close</button></div>
-      <label htmlFor="course-search">Chapter or lesson title</label>
+      <label htmlFor="course-search">Chapter, lesson or technical term</label>
       <input id="course-search" type="search" ref={searchInput} value={query} onChange={event => setQuery(event.target.value)} />
-      {results.length ? <ul className="search-results">{results.map(result =>
+      <p role="status">{results.length === 0 ? 'No matching chapters or lessons.'
+        : results.length + (results.length === 1 ? ' result' : ' results')}</p>
+      {results.length > 0 && <ul className="search-results">{results.map(result =>
         <li key={result.id}><Link href={result.url} onClick={() => search.current?.close()}>
           <span className="mono">{result.id}</span> {result.title}
-        </Link></li>)}</ul> : <p role="status">No matching chapters or lessons.</p>}
+        </Link></li>)}</ul>}
     </dialog>
     <dialog ref={reset} aria-labelledby="clear-title">
       <h2 id="clear-title">Clear saved progress?</h2>

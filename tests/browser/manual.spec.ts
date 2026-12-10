@@ -90,8 +90,8 @@ test('keyboard search and earned progress survive reload', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(url => url.pathname.replace(/\/$/, '') === counter.slice(0, -1))
   await page.getByText('Record a prediction', { exact: true }).click()
-  await page.getByLabel('What do you expect to happen?').selectOption('Count increases')
   await page.getByLabel('Step', { exact: true }).fill('4')
+  await page.getByLabel('What do you expect to happen?').selectOption('Count increases')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await stepThrough(page)
   await page.getByText('Evidence log', { exact: true }).click()
@@ -271,7 +271,7 @@ test('an unknown progress schema is preserved until an explicit reset', async ({
     }
   }, value)
   await page.goto(counter)
-  await expect(page.getByText('Progress can’t be saved in this browser.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/The original data is preserved.*Clear saved progress/)).toBeVisible()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await stepThrough(page)
   await expect(page.locator('section.station').getByText('Count: 1', { exact: true }).first()).toBeVisible()

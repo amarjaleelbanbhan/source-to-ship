@@ -21,7 +21,8 @@ export function debugClick(_: DebugState, input: BreakpointInput): Run<DebugStat
   const steps: Checkpoint<DebugState>[] = []
   const add = (phase: BreakpointInput['breakAt'], station: number, message: string, state: DebugState) => {
     if (phase === input.breakAt) {
-      steps.push({ station, message: 'Paused before ' + phase + (phase === 'Write' ? ', rows unchanged' : ''), pause: true })
+      steps.push({ station, message: 'Paused before ' + phase + (phase === 'Write' ? ', rows unchanged' : ''), pause: true,
+        state: steps.length === 0 ? initialDebug : undefined })
     }
     steps.push({ message, station, state })
   }

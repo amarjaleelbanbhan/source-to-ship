@@ -95,9 +95,9 @@ Share behaviors and suite outline. Verify real browser commands separately and d
 
 ### 16.03 — Red, green and isolation
 
-**Stage caption.** “A useful test fails on a defect and passes after the correction.”
+**Stage caption.** “An unexpected row can come from the previous test or from the code under test.”
 
-**Objective.** Identify an accidental pass caused by leaked state and make replay deterministic.
+**Objective.** Compare two failing runs and tell whether the unexpected row came from an earlier test or a defect in the current one.
 
 **Inspection drawer.** Tests should start with known state. A test relying on a preceding test can pass in a suite and fail alone. Fixtures and mocks define inputs or hide dependencies. Use fresh stores and stable time when state or timestamps are relevant.
 

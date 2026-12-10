@@ -14,10 +14,14 @@ export function FilesWorkbench() {
       <Switch label="CSS present" value={input.css} setValue={css => set({ ...input, css })} />
       <Switch label="JavaScript present" value={input.script} setValue={script => set({ ...input, script })} />
     </>}
-    stations={state => [
-      { name: 'Source files', body: <p className="paper-card mono">index.html<br />style.css<br />app.js</p> },
+    stations={(state, input) => [
+      { name: 'Files for the next load', body: <ul className="paper-card mono">
+        <li>index.html</li>
+        {input.css && <li>style.css</li>}
+        {input.script && <li>app.js</li>}
+      </ul> },
       { name: 'Runtime', body: <p className="gate">{state.loaded ? state.loaded.script ? 'Handler registered' : 'No handler' : 'Waiting for Load'}</p> },
-      { name: 'Document output', body: state.loaded ? <><span className="sample-page-add" data-styled={state.loaded.css}>Add</span>
+      { name: 'Document output', body: state.loaded ? <><p>Button in the loaded page</p><span className="sample-page-add" data-styled={state.loaded.css}>Add</span>
         <p className="mono">Count: {state.count}</p></> : <p>Document not loaded</p> },
     ]}
   />
@@ -75,12 +79,13 @@ export function ApiWorkbench() {
 export function PersistenceWorkbench() {
   return <TechnicalExercise id="04.05" initial={initialStorage} initialInput={initialStorageInput} ticket="Storage operation"
     results={['Memory saved', 'Origin A saved', 'Origin B saved', 'Server saved', 'Memory empty', 'No record',
-      'Record restored', 'Server record survives', 'Browser record removed', 'Local record available', 'No local record']}
+      'Record restored', 'Server record survives', 'Browser record removed', 'Local record available', 'No local record', 'Enter a task title']}
     actions={[{ label: 'Save synthetic title', run: saveTitle }, { label: 'Reload', run: reloadPage },
       { label: 'Clear browser storage', run: clearBrowser }, { label: 'Switch origin', run: switchOrigin }]}
     controls={(input, set) => <>
       <Selector label="Storage target" value={input.store} items={[['memory', 'Memory'], ['browser', 'Browser storage'], ['server', 'Server ledger']]}
         setValue={store => set({ ...input, store })} />
+      <p className="caption">Save writes to the selected store. Reload clears memory and reports the selected store. Compare all three readouts to see what survived.</p>
       <label>Task title<input value={input.title} onChange={event => set({ ...input, title: event.target.value })} /></label>
     </>}
     stations={state => [

@@ -65,6 +65,12 @@ test('the layout lab shows the modeled overflow and advances the focus rail', as
   await next.click()
   await next.click()
   await expect(status).toHaveText('Layout fits')
+  await page.getByLabel('Model viewport').selectOption('768')
+  await run.click()
+  const order = page.locator('.model-focus-rail[data-showing-order="true"]')
+  await expect(order).toHaveText('Task title→Add task')
+  await next.click()
+  await expect(page.locator('.model-focus-rail [data-focused="true"]')).toHaveText('Add task')
 })
 
 test('review evidence reflects the submitted synthetic record until the next run', async ({ page }) => {

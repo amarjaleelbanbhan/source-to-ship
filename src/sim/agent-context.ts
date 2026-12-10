@@ -11,7 +11,8 @@ export const initialBrief: BriefState = { discovery: '—', verdict: '—' }
 export const initialBriefInput: BriefInput = { profile: 'claude', guide: 'claude', files: true, evidence: false }
 export const guides = { claude: 'CLAUDE.md', codex: 'AGENTS.md', manual: 'README handoff' }
 export function inspectBrief(_: BriefState, input: BriefInput): Run<BriefState> {
-  if (input.profile !== input.guide) {
+  const matchingGuide = input.profile === input.guide || (input.profile === 'claude' && input.guide === 'codex')
+  if (!matchingGuide) {
     const discovery = 'No matching instruction card'
     const verdict = 'Verify actual discovery'
     return sequence([[1, discovery, { discovery, verdict: '—' }], [2, verdict, { discovery, verdict }]], verdict, 'mismatch', 0)

@@ -1,5 +1,5 @@
 'use client'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 import { initialReport } from '@/sim/preparation'
 import {
@@ -70,7 +70,9 @@ export function IncidentWorkbench() {
     </>}
     stations={(state, input) => stations([['Release', input.released ? '10:01 · C2' : 'No release record'],
       ['Impact evidence', <><p>{input.reported ? '10:03 · Add fails' : 'No report'}</p><p>{input.smoked ? '10:05 · Smoke fails on C2' : 'No smoke observation'}</p></>],
-      ['Incident finding', state.outcome]])}
+      ['Incident finding', <><p>{state.outcome}</p>
+        {state.outcome === 'Mitigation needed' && <p>The smoke test reproduced the failed Add action. Check who is affected and verify a mitigation.</p>}
+      </>]])}
   />
 }
 export function RestoreWorkbench() {
@@ -84,15 +86,17 @@ export function RestoreWorkbench() {
       <Selector label="Backup fixture" value={input.backup} items={[['healthy', 'Healthy backup'], ['incomplete', 'Incomplete backup'], ['schema', 'Schema mismatch']]}
         setValue={backup => set({ ...input, backup })} />
     </>}
-    stations={(state, _input, reviewed) => {
+    stations={(state, input, reviewed) => {
       const restored = state.outcome === 'Verified 2/2' || state.outcome === 'Recovery failed'
+      const inspecting = state.outcome === 'Inspecting' && input.action === 'restore'
       return stations([
         ['Running source', 'IDs ' + JSON.stringify(state.source)],
         ['Current recovery attempt', reviewed ? <>
           <p>{reviewed.action === 'rollback' ? 'Code rollback' : 'Restore isolated'} · {reviewed.backup === 'schema' ? 'Schema mismatch' : reviewed.backup === 'healthy' ? 'Healthy backup' : 'Incomplete backup'}</p>
           <p>{restored ? 'IDs restored in this attempt: ' + JSON.stringify(state.isolated) : 'No data restored in this attempt.'}</p>
           <p>{state.outcome}</p>
-        </> : 'Finish the rehearsal to see its result.'],
+        </> : inspecting ? 'Checking isolated IDs ' + JSON.stringify(state.isolated) + ' against the source'
+          : 'Finish the rehearsal to see its result.'],
         ['Last verified isolated restore', state.lastVerified ? 'Verified IDs ' + JSON.stringify(state.lastVerified) : 'No verified restore yet.'],
       ])
     }}
@@ -114,18 +118,18 @@ export function OwnershipWorkbench() {
   />
 }
 
+type CapstoneBriefInput = BriefInput & { rule: 'vague' | 'checkable' }
 export function CapstoneBriefWorkbench() {
-  const [rule, setRule] = useState<'vague' | 'checkable'>('vague')
   return <TechnicalExercise id="22.01" initial={initialReport}
-    initialInput={{ project: 'clone', problem: false, acceptance: false, architecture: false, risk: false } satisfies BriefInput}
+    initialInput={{ project: 'clone', problem: false, acceptance: false, architecture: false, risk: false, rule: 'vague' } satisfies CapstoneBriefInput}
     ticket="Project dossier" results={['Choose independent problem', 'Problem evidence missing', 'Acceptance rule missing', 'Architecture missing', 'Risk missing', 'Ready for brief review']}
     actions={[{ label: 'Inspect dossier', run: reviewBrief }]}
-    controls={(input: BriefInput, set) => <>
+    controls={(input: CapstoneBriefInput, set) => <>
       <Selector label="Project proposal" value={input.project} items={[['clone', 'Planner clone'], ['quiz', 'Vocabulary quiz']]} setValue={project => set({ ...input, project })} />
       <Switch label="Problem evidence" value={input.problem} setValue={problem => set({ ...input, problem })} />
       <Switch label="Acceptance rule" value={input.acceptance} setValue={acceptance => set({ ...input, acceptance })} />
-      {input.project === 'quiz' && input.acceptance && <Selector label="Rule to inspect" value={rule}
-        items={[['vague', 'The quiz feels useful'], ['checkable', 'One correct answer adds one point']]} setValue={setRule} />}
+      {input.project === 'quiz' && input.acceptance && <Selector label="Rule to inspect" value={input.rule}
+        items={[['vague', 'The quiz feels useful'], ['checkable', 'One correct answer adds one point']]} setValue={rule => set({ ...input, rule })} />}
       <Switch label="Architecture choice" value={input.architecture} setValue={architecture => set({ ...input, architecture })} />
       <Switch label="Risk card" value={input.risk} setValue={risk => set({ ...input, risk })} />
     </>}
@@ -134,7 +138,7 @@ export function CapstoneBriefWorkbench() {
         <h3>Vocabulary quiz · synthetic dossier</h3>
         <dl>
           <dt>Problem observation</dt><dd>{input.problem ? 'In this fictional study session, a learner recognized a word while reading but could not recall its meaning when the translation was covered.' : 'No observation attached.'}</dd>
-          <dt>Acceptance rule</dt><dd>{!input.acceptance ? 'No rule attached.' : rule === 'vague' ? 'The quiz feels useful.' :
+          <dt>Acceptance rule</dt><dd>{!input.acceptance ? 'No rule attached.' : input.rule === 'vague' ? 'The quiz feels useful.' :
             'Given a three-card quiz at zero points, selecting the correct answer adds exactly one point. Selecting it again leaves the score unchanged.'}</dd>
           <dt>Architecture choice</dt><dd>{input.architecture ? 'Use a browser-only quiz with three built-in cards and an in-memory score.' : 'No architecture attached.'}</dd>
           <dt>Risk and response</dt><dd>{input.risk ? 'A double click could inflate the score. Verify that submitting twice for the same card still scores once.' : 'No risk attached.'}</dd>
@@ -142,12 +146,12 @@ export function CapstoneBriefWorkbench() {
       </> },
       { name: 'Evidence quality', body: <div aria-live="polite">
         <p>Completeness counts attached cards. Quality depends on what those cards let someone verify.</p>
-        {input.project === 'quiz' && input.acceptance && <p>{rule === 'vague'
+        {input.project === 'quiz' && input.acceptance && <p>{input.rule === 'vague'
           ? 'The rule is present but weak. It names no action or measurable outcome.'
           : 'A reviewer can start at zero, answer once, answer again, and compare both readings with the expected score of one.'}</p>}
       </div> },
       { name: 'Review docket', body: <>
-        <p>{reviewed && Object.keys(input).every(key => input[key as keyof BriefInput] === reviewed[key as keyof BriefInput])
+        <p>{reviewed && Object.keys(input).every(key => input[key as keyof CapstoneBriefInput] === reviewed[key as keyof CapstoneBriefInput])
           ? state.outcome : 'Inspect the selected cards to check completeness.'}</p>
         <p>A person reviews your real project brief and evidence before acceptance.</p>
       </> },
@@ -175,10 +179,10 @@ export function RubricWorkbench() {
       items={[['incomplete', 'Workshop signup'], ['passing', 'Tool lending'], ['critical', 'Rehearsal calendar'], ['full', 'Book swap']]}
       setValue={fixture => set({ fixture })} />}
     stations={(state, input) => stations([['Category scores', <dl key="scores">{rubricCategories.map((label, i) => <div key={label}>
-      <dt>{label}</dt><dd className="mono">{rubric[input.fixture].scores[i]}</dd></div>)}</dl>],
+      <dt>{label}</dt><dd className="mono">{rubric[input.fixture].scores[i]} / {rubric.full.scores[i]}</dd></div>)}</dl>],
       ['Submission evidence', rubric[input.fixture].veto
-        ? 'The submission claims a recorded keyboard check on this app. The recording shows a different app, and the submitter confirmed the candidate check was never run.'
-        : 'The synthetic submission has no recorded integrity issue. A reviewer still needs to observe the independent change.'],
+        ? 'The synthetic release evidence shows a credential still in use was included in the public build. Hold completion until the credential is revoked and the corrected build is verified.'
+        : 'The synthetic submission has no recorded critical blocker. A reviewer still needs to observe the independent change.'],
       ['Independent assessment', state.outcome]])}
   />
 }

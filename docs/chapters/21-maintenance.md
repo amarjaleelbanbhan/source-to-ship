@@ -106,7 +106,7 @@ Give only synthetic identifiers. Perform restore to a copy yourself. Do not subm
 | --- | --- |
 | Update, failed | Regression failed → Hold dependency update |
 | Update, pass | Owner assigned → Checks recorded → Update ready |
-| Retire, export unverified | Verify export before retirement |
+| Retire, export unverified | No verified export available → Verify export before retirement |
 | Retire, export verified, owner assigned | Export confirmed → Owner assigned → Communicate retirement |
 | Owner unassigned | Assign an owner → Decision held |
 

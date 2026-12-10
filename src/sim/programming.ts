@@ -28,20 +28,24 @@ export function checkCondition(_: ConditionState, input: ConditionInput) {
 export const collections = { mixed: [true, false], empty: [], done: [true, true], pending: [false, false] }
 type Collection = keyof typeof collections
 export interface LoopInput { collection: Exclude<Collection, 'pending'>; inclusive: boolean }
+export function loopTasks(collection: LoopInput['collection']) {
+  return collections[collection].map(completed => ({ completed }))
+}
 export interface LoopState { index: number; count: number; result: string }
 export const initialLoop: LoopState = { index: 0, count: 0, result: '—' }
 export const initialLoopInput: LoopInput = { collection: 'mixed', inclusive: false }
 export function runLoop(_: LoopState, input: LoopInput) {
-  const list = collections[input.collection]
+  const list = loopTasks(input.collection)
   let count = 0
   const steps: [number, string, LoopState?][] = []
-  for (const [index, flag] of list.entries()) {
+  for (const [index, { completed: flag }] of list.entries()) {
     count += Number(flag)
     steps.push([1, 'Read #' + index + ': ' + flag + ', count=' + count, { index: index + 1, count, result: '—' }])
   }
   const index = list.length
   if (input.inclusive) {
-    steps.push([1, 'Read #' + index + ' outside list'], [2, 'TypeError'], [2, 'No result', { index, count, result: 'No result' }])
+    steps.push([1, 'tasks[' + index + '] is undefined'], [2, 'TypeError: cannot read completed from undefined'],
+      [2, 'No result', { index, count, result: 'No result' }])
     return sequence(steps, 'No result', 'bounds-error', steps.length - 3)
   }
   const result = 'Result ' + count
@@ -60,14 +64,15 @@ export function callFunction(_: FunctionState, input: FunctionInput) {
     [1, 'Stack empty'], [2, 'Caller unchanged', { stack: 'Empty', callerLength, result: 'Import blocked' }]], 'Import blocked', 'missing', 0)
   const resultState: FunctionState = { stack: 'countDone(tasks)', callerLength, result: '—' }
   const steps: [number, string, FunctionState?][] = [[0, 'Resolve countDone'], [1, input.pop ? 'Push frame' : 'Push countDone(tasks)', { ...resultState }]]
-  if (input.pop) {
+  const mutates = input.pop && list.length > 0
+  if (mutates) {
     list.pop()
     steps.push([1, 'Pop last task', { ...resultState, callerLength: list.length }])
-  }
+  } else if (input.pop) steps.push([1, 'No item to remove'])
   const result = 'Return ' + list.filter(Boolean).length
   steps.push([1, result, { ...resultState, result, callerLength: list.length }],
     [1, 'Pop frame', { result, stack: 'Empty', callerLength: list.length }], [2, 'Caller length: ' + list.length])
-  return sequence(steps, result, input.pop ? 'mutates' : input.collection, input.pop ? 2 : steps.length - 3)
+  return sequence(steps, result, mutates ? 'mutates' : input.collection, mutates ? 2 : steps.length - 3)
 }
 
 export interface AsyncInput { fulfills: boolean; catches: boolean }

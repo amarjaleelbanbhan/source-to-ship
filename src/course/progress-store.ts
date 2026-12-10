@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react'
 import { decodeProgress, emptyEvidence, emptyProgress, progressKey, type Evidence, type Progress } from './progress'
 import type { LiveLesson } from './live'
 
-const server = { progress: emptyProgress, problem: false }
+type StorageProblem = 'unreadable' | 'unavailable' | null
+const server: { progress: Progress; problem: StorageProblem } = { progress: emptyProgress, problem: null }
 let current = server
 let booted = false
 let preserve = false
@@ -17,10 +18,10 @@ function sync() {
     lastRead = raw
     const decoded = decodeProgress(raw)
     preserve = decoded.readOnly
-    current = { progress: decoded.progress, problem: decoded.readOnly }
+    current = { progress: decoded.progress, problem: decoded.readOnly ? 'unreadable' : null }
   } catch {
     if (current.problem) return
-    current = { ...current, problem: true }
+    current = { ...current, problem: 'unavailable' }
   }
   notify()
 }
@@ -42,13 +43,13 @@ export function useProgress() {
   return useSyncExternalStore(listen, () => current, () => server)
 }
 function persist(progress: Progress) {
-  let problem = preserve
+  let problem: StorageProblem = preserve ? 'unreadable' : null
   if (!preserve) {
     try {
       const saved = JSON.stringify(progress)
       localStorage.setItem(progressKey, saved)
       lastRead = saved
-    } catch { problem = true }
+    } catch { problem = 'unavailable' }
   }
   current = { progress, problem }
   notify()
@@ -73,7 +74,7 @@ export function clearProgress() {
     preserve = false
     current = server
   } catch {
-    current = { progress: emptyProgress, problem: true }
+    current = { progress: emptyProgress, problem: 'unavailable' }
   }
   notify()
 }

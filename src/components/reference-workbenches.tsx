@@ -25,8 +25,9 @@ export function HttpLedger() {
       return <>
       <div>
         <label>Task title<input value={input.title} aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? 'http-title-error' : undefined}
+          aria-describedby={invalid ? 'http-title-length http-title-error' : 'http-title-length'}
           onChange={event => set({ ...input, title: event.target.value })} /></label>
+        <span id="http-title-length" className="mono">{Array.from(input.title.trim()).length} / 80 characters after trimming</span>
         {invalid && <span id="http-title-error" className="mono">Enter a title with 1–80 characters.</span>}
       </div>
       <Switch label="Token valid" value={input.valid} setValue={valid => set({ ...input, valid })} />
@@ -86,9 +87,10 @@ export function Network() {
         setValue={destination => set({ ...input, destination })} />
     </>}
     stations={(state, input) => [
-      { name: 'Laptop boundary', body: <div className="gate mono">127.0.0.1</div> },
+      { name: 'Browser and laptop boundary', body: <><div className="gate mono">127.0.0.1</div>
+        <dl className="receipt"><dt>Last response seen by the requesting browser</dt><dd>{state.receipt}</dd></dl></> },
       { name: 'Private network', body: <p>{input.service === 'lan' ? 'LAN listener available' : 'LAN listener unavailable'}</p> },
-      { name: 'Public host', body: <><p className="mono">planner.example</p><dl className="receipt"><dt>Response</dt><dd>{state.receipt}</dd></dl></> },
+      { name: 'Public host', body: <p className="mono">planner.example</p> },
     ]}
   />
 }

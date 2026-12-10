@@ -86,7 +86,7 @@ export function DecisionWorkbench() {
 export function ClassificationWorkbench() {
   return <TechnicalExercise id="06.01" initial={unreviewed}
     initialInput={{ card: 'function', prediction: 'function' } satisfies ClassificationInput}
-    ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} actions={[{ label: 'Compare', run: classify }]}
+    ticket="Requirement card" results={['Function', 'Quality', 'Needs revision']} recordsPrediction={false} actions={[{ label: 'Compare', run: classify }]}
     controls={(input: ClassificationInput, set) => <>
       <Selector label="Requirement card" value={input.card}
         items={[['function', requirementCards.function], ['quality', requirementCards.quality], ['revise', requirementCards.revise]]}
@@ -106,8 +106,22 @@ export function ScopeWorkbench() {
     actions={[{ label: 'Inspect scope', run: inspectScope }]}
     controls={(input: ScopeInput, set) => scopeItems.map(item => <Switch key={item} label={item + ' · ' + scopeCosts[item] + ' points'}
       value={input[item]} setValue={include => set({ ...input, [item]: include })} />)}
-    stations={(state, input) => desk(scopeItems.filter(item => input[item]).join(', ') || 'Empty', scopeCost(input) + ' / 7 points', state.verdict,
-      ['Feature board', 'Scope budget', 'Delivery sequence'])}
+    stations={(state, input) => [
+      { name: 'Feature dependencies', body: <>
+        <ol className="scope-order">
+          {([['Create', 'Start a task'], ['Persist', 'Keep it after reload'], ['Sync', 'Use it on another device']] as const).map(([feature, purpose]) => {
+            const selected = input[feature]
+            return <li key={feature}><strong>{feature}</strong><span>{purpose} · {selected ? 'Included' : 'Omitted'}</span></li>
+          })}
+        </ol>
+        <p>Create and Mark done are the required one-device path. Each later step in the list needs the step above it.</p>
+      </> },
+      { name: 'Scope budget', body: <>
+        <meter min={0} max={13} high={7} optimum={0} value={scopeCost(input)} aria-label="Selected feature cost" />
+        <p>{scopeCost(input)} / 7 points</p>
+      </> },
+      { name: 'Delivery sequence', body: <p>{state.verdict}</p> },
+    ]}
   />
 }
 export function AcceptanceWorkbench() {
@@ -149,7 +163,7 @@ export function JourneyWorkbench() {
     ]} />}
     stations={(state, input) => desk(arrivals[input].returning ? 'Returning user' : 'New user',
       arrivals[input].complete || arrivals[input].returning ? 'Add task control' : 'Blank empty state',
-      <><p>{state.tasks} tasks</p><p>{state.outcome}</p></>, ['Arrival', 'Wireframe', 'Completed task'])}
+      <><p>{state.tasks} {state.tasks === 1 ? 'task' : 'tasks'}</p><p>{state.outcome}</p></>, ['Arrival', 'Wireframe', 'Completed task'])}
   />
 }
 export function LayoutWorkbench() {
@@ -171,8 +185,9 @@ export function LayoutWorkbench() {
         <p>Viewport: {input.width} CSS px</p><p>{input.repaired ? 'Panel wraps inside viewport' : 'Fixed panel: 640 CSS px'}</p>
       </>,
       <>
-        <div className="model-focus-rail" aria-hidden="true">
+        <div className="model-focus-rail" aria-hidden="true" data-showing-order={state.focus === 'Task title → Add task'}>
           <span data-focused={state.focus === 'Task title' || state.focus.startsWith('Field')}>{input.repaired ? 'Task title' : 'Placeholder'}</span>
+          {state.focus === 'Task title → Add task' && <b>→</b>}
           <span data-focused={state.focus === 'Add task'}>{input.repaired ? 'Add task' : 'Click-only Add'}</span>
         </div>
         <p>Focus: {state.focus}</p><p>{input.repaired ? 'Task title → Add task' : 'Placeholder alone · click-only Add'}</p>

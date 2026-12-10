@@ -17,7 +17,7 @@ The core project runs without paid AI services or required accounts. The optiona
 
 ## Local development
 
-Use a supported Node.js release (22.13 or newer). Install the locked dependencies with `npm ci` and run `npm run dev`. To verify the static artifact, run `npm run build` and `npm start`. The verification server binds to 127.0.0.1:4175 and serves the generated `out/` directory.
+Use a supported Node.js release (22.18 or newer). Install the locked dependencies with `npm ci` and run `npm run dev`. To verify the static artifact, run `npm run build` and `npm start`. The verification server binds to 127.0.0.1:4175 and serves the generated `out/` directory.
 
 Run `npm run check:curriculum`, `npm run lint`, `npm run typecheck` and `npm test`. For the browser suite, build and run `npx playwright install chromium` followed by `npm run test:e2e`. Implementation scope and latest evidence are in [implementation progress](docs/implementation/progress.md).
 

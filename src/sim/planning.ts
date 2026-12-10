@@ -34,7 +34,7 @@ export function assessEvidence(_: Decision, input: EvidenceInput) {
   if (input.claim === 'calendar' && input.source === 'manual') return issue('Supported in fixture', 'manual', ['Compare documented feature'])
   if (input.claim === 'sync' && input.source === 'notes') return issue('Unsupported population claim', 'population', ['Compare scope'])
   if (input.claim === 'sync' && input.source === 'opinion') return issue('Unsupported', 'assertion', ['Generated assertion only'])
-  return issue('Source out of scope', 'scope', [])
+  return issue('Source out of scope', 'scope', ['The attached source addresses a different claim'])
 }
 export const costs = { offline: 2, sync: 12, calendar: 3 }
 export type FeasibilityInput = { feature: keyof typeof costs; budget: string; permission: boolean }
@@ -48,7 +48,7 @@ export function evaluateCost(_: Decision, input: FeasibilityInput) {
   const remaining = budget - cost
   const compare = ['Cost ' + cost, remaining < 0 ? 'Short by ' + -remaining : 'Remaining ' + remaining]
   if (remaining < 0) return issue('Over budget', 'over', compare)
-  if (input.feature === 'calendar' && !input.permission) return issue('Permission unknown', 'pending', compare)
+  if (input.feature === 'calendar' && !input.permission) return issue('Permission unknown', 'pending', [...compare, 'Calendar access has not been verified'])
   return issue('Feasible in fixture', input.feature === 'calendar' ? 'reviewed' : 'feasible', compare)
 }
 
@@ -63,12 +63,13 @@ export type DecisionInput = {
 }
 export function inspectDecision(_: Decision, input: DecisionInput) {
   if (briefFields.every(field => input.cards[field])) return issue('Ready to discuss: ' + input.choice, input.choice, ['Four fields present'])
-  return issue('Incomplete brief', 'incomplete', [
+  const checks = [
     input.cards.Problem ? 'Problem attached' : 'Missing problem',
     input.cards.Evidence ? 'Limited evidence attached' : 'Missing evidence',
     input.cards.Metric ? 'Measurable outcome attached' : 'Missing measurable outcome',
     input.cards.Unknown ? 'Open question attached' : 'Missing open question',
-  ])
+  ]
+  return issue('Incomplete brief', 'incomplete', checks, briefFields.findIndex(field => !input.cards[field]))
 }
 
 export const requirementCards = {
@@ -81,7 +82,7 @@ export interface ClassificationInput { card: Requirement; prediction: Requiremen
 export function classify(_: Decision, input: ClassificationInput) {
   const labels = { function: 'Function', quality: 'Quality', revise: 'Needs revision' }
   const checks = { function: 'Observable action and outcome', quality: 'Interaction constraint identified', revise: 'No observable criterion' }
-  return issue(labels[input.card], input.card, [
+  return issue(labels[input.card], input.card === input.prediction ? input.card : 'retry-classification', [
     ...(input.card === input.prediction ? [] : ['Classification differs: ' + labels[input.prediction]]), checks[input.card],
   ])
 }
@@ -98,7 +99,7 @@ export function inspectScope(_: Decision, input: ScopeInput) {
   const cost = scopeCost(input)
   messages.push('Required flow complete', 'Cost ' + cost + '/7')
   if (cost > 7) return issue('Over budget', 'budget', messages)
-  return issue('Sequence ' + scopeItems.filter(item => input[item]).join(', '), 'ordered', messages)
+  return issue('Sequence ' + scopeItems.filter(item => input[item]).join(', '), cost === 7 ? 'ordered' : 'within-budget', messages)
 }
 
 export interface AcceptanceInput { title: 'blank' | '80' | '81'; proposesAdd: boolean }
@@ -127,8 +128,8 @@ export const initialInvariants: InvariantState = {
 export const candidates = {
   good: { id: 3, title: 'Read', completed: false },
   duplicate: { id: 2, title: 'Read', completed: false },
-  string: { id: 3, title: 'Read', completed: 'false' },
-  blank: { id: 3, title: '', completed: false },
+  string: { id: 4, title: 'Read', completed: 'false' },
+  blank: { id: 5, title: '', completed: false },
 }
 export type InvariantInput = { record: keyof typeof candidates }
 export function applyInvariant(state: InvariantState, input: InvariantInput) {

@@ -43,6 +43,12 @@ export function AssertionWorkbench() {
   />
 }
 export function FindingWorkbench() {
+  const findings = { keyboard: 'Cannot add via keyboard', duplicate: 'Duplicate helper', license: 'Unknown license' }
+  const evidence = {
+    walkthrough: ['Keyboard walkthrough · synthetic observation', 'Tab moved from Title to the next section. It never reached Save. No task appeared.'],
+    diff: ['Source diff · authored excerpt', 'Two files define the same title check. A diff cannot show which control receives focus in the browser.'],
+    license: ['Dependency record · synthetic excerpt', 'Source and license fields are missing. Check the package’s source and terms before using it.'],
+  }
   return <TechnicalExercise id="15.03" initial={initialReport}
     initialInput={{ finding: 'keyboard', evidence: 'diff' } satisfies FindingInput} ticket="Review finding"
     results={['Run keyboard walkthrough', 'Blocks core task', 'Maintenance review', 'License review pending', 'Evidence does not establish claim']}
@@ -55,7 +61,9 @@ export function FindingWorkbench() {
         items={[['walkthrough', 'Keyboard walkthrough'], ['diff', 'Diff only'], ['license', 'License missing']]}
         setValue={evidence => set({ ...input, evidence })} />
     </>}
-    stations={(state, input) => panels([['Finding', input.finding], ['Evidence card', input.evidence], ['Review verdict', state.outcome]])}
+    stations={(state, input) => panels([['Finding', findings[input.finding]], ['Evidence card', <>
+      <p><strong>{evidence[input.evidence][0]}</strong></p><p>{evidence[input.evidence][1]}</p>
+    </>], ['Review verdict', state.outcome]])}
   />
 }
 export function OracleWorkbench() {
@@ -143,7 +151,18 @@ export function OwnerWorkbench() {
   />
 }
 export function BindingWorkbench() {
-  return <TechnicalExercise id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
+  const title = '<strong>Bring notes</strong>'
+  return <>
+  <section className="concept">
+    <h2>Keep a task title as text on the page</h2>
+    <p>Sam pasted a title that contains HTML tags. Which preview keeps every character Sam entered?</p>
+    <dl className="debug-values">
+      <div><dt>Insert as text</dt><dd>{title}</dd></div>
+      <div><dt>Interpret as markup (illustrated)</dt><dd><strong>Bring notes</strong></dd></div>
+    </dl>
+    <p>Use a text node or <code>textContent</code> for a plain title. Letting a title become HTML gives it a different job. The exercise below checks a separate boundary where a database query receives a title as a value.</p>
+  </section>
+  <TechnicalExercise id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
     ticket="Title value" results={['No record prepared', 'Operation blocked', 'SQL parameter $1 attached']}
     actions={[{ label: 'Inspect handling', run: inspectBinding }]}
     controls={(input: BoundaryInput, set) => <>
@@ -155,6 +174,7 @@ export function BindingWorkbench() {
       ['Handler', input.safe ? 'Validate and bind' : 'Build statement from text'],
       ['Model output', state.value ? <><pre className="response-pre">{sql}</pre><p>$1: {state.value}</p></> : state.outcome]])}
   />
+  </>
 }
 export function ResidualWorkbench() {
   return <TechnicalExercise id="18.03" initial={initialResidual}

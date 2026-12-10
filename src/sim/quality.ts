@@ -21,7 +21,9 @@ export function auditWrite(_: AuditState, input: AuditInput) {
 export interface WeakInput { code: 'live' | 'constant'; meaningful: boolean }
 export function runAssertion(_: Report, input: WeakInput) {
   const visible = input.code === 'live' ? 'Unique draft' : 'Example'
-  if (!input.meaningful) return report(visible === 'Example' ? 'Pass despite defect' : 'Pass', 'header', 'Heading found')
+  if (!input.meaningful) return visible === 'Example'
+    ? report('Pass despite defect', 'header', 'Heading found')
+    : report('Pass', 'header-on-live', 'Heading found')
   return report(visible === 'Example' ? 'Fail: Unique draft absent' : 'Pass',
     visible === 'Example' ? 'detect' : 'verified', 'Observed ' + visible)
 }
@@ -49,10 +51,10 @@ export function runOracle(_: Report, input: OracleInput) {
 }
 export interface LevelInput { defect: 'rule' | 'storage' | 'keyboard'; level: 'unit' | 'integration' | 'browser' }
 export function runLevel(_: Report, input: LevelInput) {
-  if (input.defect === 'rule') return report('FAIL', 'rule', 'Blank accepted unexpectedly')
+  if (input.defect === 'rule') return report('FAIL', input.level === 'unit' ? 'rule' : 'rule-broader-check', 'Blank accepted unexpectedly')
   if (input.defect === 'storage') {
     if (input.level === 'unit') return report('Storage unexamined', 'storage-missed', 'Rule only', 'Fixture passes')
-    return report('FAIL', 'storage-caught', 'Write', 'Reload', 'Expected record missing')
+    return report('FAIL', input.level === 'integration' ? 'storage-caught' : 'storage-broader-check', 'Write', 'Reload', 'Expected record missing')
   }
   if (input.level === 'browser') return report('FAIL', 'keyboard-caught', 'Focus', 'Activate', 'Row missing')
   return report('Keyboard unexamined', 'keyboard-missed', input.level === 'unit' ? 'Rule only' : 'Adapter exercised', 'Fixture passes')

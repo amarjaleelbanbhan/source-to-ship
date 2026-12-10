@@ -8,7 +8,7 @@ import {
 import {
   addValues, callFunction, checkCondition, collections, countPredicate, initialAsync, initialAsyncInput,
   initialCondition, initialConditionInput, initialFunction, initialFunctionInput, initialLoop, initialLoopInput,
-  initialPredicate, initialTypesInput, loadTasks, noResult, runLoop,
+  initialPredicate, initialTypesInput, loadTasks, loopTasks, noResult, runLoop,
 } from '@/sim/programming'
 import { TechnicalExercise, Selector, Switch } from './technical-exercise'
 
@@ -116,7 +116,8 @@ export function ConditionWorkbench() {
       <Switch label="Done" value={input.done} setValue={done => set({ ...input, done })} />
       <Selector label="Rule" value={input.rule} items={[['read', 'Read flag'], ['assign', 'Assign true']]} setValue={rule => set({ ...input, rule })} />
     </>}
-    stations={(state, input) => stations(<code>done = {String(state.flag ?? input.done)}</code>,
+    stations={(state, input) => stations(<><code>Input: done = {String(input.done)}</code>
+      {state.flag !== null && <p>Last evaluated flag: {String(state.flag)}</p>}</>,
       <code>{input.rule === 'read' ? 'if (done)' : 'if (done = true)'}</code>, state.result, ['Flag', 'Condition', 'Task label'])}
   />
 }
@@ -127,8 +128,9 @@ export function LoopWorkbench() {
       <Selector label="Collection" value={input.collection} items={[...listItems]} setValue={collection => set({ ...input, collection })} />
       <Switch label="Use inclusive loop bound" value={input.inclusive} setValue={inclusive => set({ ...input, inclusive })} />
     </>}
-    stations={(state, input) => stations(<code>{JSON.stringify(collections[input.collection])}</code>,
-      <code>i = {state.index} · count = {state.count} · {input.inclusive ? '<=' : '<'} length</code>,
+    stations={(state, input) => stations(<code>{JSON.stringify(loopTasks(input.collection))}</code>,
+      <><code>i = {state.index} · count = {state.count} · {input.inclusive ? '<=' : '<'} length</code>
+        <p>Inside the loop, read <code>tasks[i].completed</code>.</p></>,
       state.result, ['Tasks', 'Index and accumulator', 'Result'])}
   />
 }

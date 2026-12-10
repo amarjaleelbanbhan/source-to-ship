@@ -25,6 +25,7 @@ export interface BranchInput { title: Resolution }
 export interface BranchState {
   resolved: Resolution | null
   remoteFeature: 'none' | 'F' | 'resolved'
+  remoteResolution?: Resolution
   fetched: boolean
   fetchedMain?: string
   pr: 'none' | 'open' | 'merged'
@@ -41,7 +42,7 @@ function transition(result: string, key: string, index: number, state?: BranchSt
 export function pushFeature(state: BranchState) {
   if (state.pr === 'merged') return transition('Already merged', 'merged', 2)
   return transition(state.resolved ? 'Resolved feature pushed' : 'Remote feature F', 'push', 1, {
-    ...state, remoteFeature: state.resolved ? 'resolved' : 'F', approved: false,
+    ...state, remoteFeature: state.resolved ? 'resolved' : 'F', remoteResolution: state.resolved ?? undefined, approved: false,
   })
 }
 export function fetchMain(state: BranchState) {
@@ -57,18 +58,20 @@ export function mergePr(state: BranchState) {
   if (state.pr === 'merged') return transition('Already merged', 'merged', 2)
   if (state.pr !== 'open') return transition('Open a pull request first', 'open-required', 2)
   if (!state.fetched) return transition('Fetch main first', 'fetch-required', 1)
-  if (state.resolved && state.remoteFeature !== 'resolved') return transition('Push the resolution first', 'push-resolution', 1)
+  if (state.resolved && state.remoteResolution !== state.resolved) return transition('Push the resolution first', 'push-resolution', 1)
   if (!state.resolved) return transition('Conflict: title', 'conflict', 2, { ...state, conflict: true })
   if (!state.approved) return transition('Current approval required', 'approval-required', 2)
   return transition('Remote main updated: ' + state.resolved, 'merged-update', 2,
     { ...state, remoteMain: state.resolved, pr: 'merged' })
 }
 export function resolveTitle(state: BranchState, input: BranchInput) {
-  if (!state.conflict) return transition('No conflict to resolve', 'no-conflict', 0)
+  if (state.pr !== 'open' || (!state.conflict && !state.resolved)) return transition('No conflict to resolve', 'no-conflict', 0)
   return transition('Resolution: ' + input.title, 'resolution', 0, { ...state, resolved: input.title, conflict: false })
 }
 export function approvePr(state: BranchState) {
-  if (state.pr !== 'open' || state.remoteFeature !== 'resolved') return transition('Push the resolution before approval', 'push-resolution', 2)
+  if (state.pr === 'merged') return transition('Already merged', 'merged', 2)
+  if (state.pr !== 'open') return transition('Open a pull request first', 'open-required', 2)
+  if (!state.resolved || state.remoteResolution !== state.resolved) return transition('Push the resolution before approval', 'push-resolution', 2)
   return transition('Approved', 'approved', 2, { ...state, approved: true })
 }
 

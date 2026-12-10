@@ -69,7 +69,7 @@ export function JourneyExample() {
     <button className="button" disabled={!interactive || !diagnosis.trim() || returning || repaired} onClick={() => setRepaired(true)}>
       Put Add on the empty Screen A
     </button>
-    {repaired && <p role="status">Screen A now has Add. Go back to Screen A and try Sam’s task from the start.</p>}
+    <p role="status">{repaired ? 'Screen A now has Add. Go back to Screen A and try Sam’s task from the start.' : ''}</p>
     <h3>Use your check on another screen</h3>
     <label>In one sentence, what should Sam be able to do from an empty list, and what would prove it worked?
       <textarea rows={2} value={check} onChange={event => setCheck(event.target.value)} />

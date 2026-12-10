@@ -93,10 +93,12 @@ export interface RollbackInput { compatibility: 'compatible' | 'changed' }
 export interface RollbackState { production: 'C1' | 'C2'; smoke: string }
 export const initialRollback: RollbackState = { production: 'C2', smoke: 'Pending' }
 export const rollbackResults = ['Smoke failed', 'Smoke passed', 'Retest required', 'Hold and consult recovery plan', 'Already on C1', 'Schema compatible']
-export function probe(state: RollbackState) {
-  const works = state.production === 'C1'
+export function probe(state: RollbackState, input?: RollbackInput) {
+  const incompatible = state.production === 'C1' && input?.compatibility === 'changed'
+  const works = state.production === 'C1' && !incompatible
   const smoke = works ? 'Smoke passed' : 'Smoke failed'
-  return sequence<RollbackState>([[2, 'Home HTTP 200'], [2, works ? 'Add works' : 'Add fails'], [2, smoke, { ...state, smoke }]],
+  return sequence<RollbackState>([[2, 'Home HTTP 200'],
+    [2, incompatible ? 'Add fails: C1 cannot use the changed schema' : works ? 'Add works' : 'Add fails'], [2, smoke, { ...state, smoke }]],
     smoke, works ? 'smoke-pass' : 'smoke-fail', 1)
 }
 export function rollBack(state: RollbackState, input: RollbackInput) {
@@ -110,5 +112,5 @@ export function rollBack(state: RollbackState, input: RollbackInput) {
 export function checkSchema(_: RollbackState, input: RollbackInput) {
   return input.compatibility === 'compatible'
     ? sequence<RollbackState>([[1, 'Schema compatible']], 'Schema compatible', 'compatible', 0)
-    : sequence<RollbackState>([[1, 'Schema compatibility unresolved'], [2, 'Hold and consult recovery plan']], 'Hold and consult recovery plan', 'schema-hold', 0)
+    : sequence<RollbackState>([[1, 'Schema compatibility unresolved'], [2, 'Hold and consult recovery plan']], 'Hold and consult recovery plan', 'hold', 0)
 }

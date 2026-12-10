@@ -78,9 +78,11 @@ export const initialStorage: StorageState = { origin: 'A', memory: null, A: null
 export const initialStorageInput: StorageInput = { store: 'memory', title: 'Read notes' }
 export const localSlot = (state: StorageState) => state[state.origin]
 export function saveTitle(state: StorageState, input: StorageInput) {
+  const title = input.title.trim()
+  if (!title) return sequence<StorageState>([[0, 'Enter a task title']], 'Enter a task title', 'invalid-title', 0)
   const slot = input.store === 'browser' ? state.origin : input.store
   const message = slot === 'memory' ? 'Memory saved' : slot === 'server' ? 'Server saved' : 'Origin ' + slot + ' saved'
-  return sequence<StorageState>([[input.store === 'server' ? 2 : 0, message, { ...state, [slot]: input.title }]], message, 'save', 0)
+  return sequence<StorageState>([[input.store === 'server' ? 2 : 0, message, { ...state, [slot]: title }]], message, 'save', 0)
 }
 export function reloadPage(state: StorageState, input: StorageInput) {
   const result = { ...state, memory: null }

@@ -4,7 +4,9 @@ import { normalizeTitle } from './title'
 
 export interface BaselineInput { baseline: boolean; narrow: boolean }
 export function runBaseline(_: Report, input: BaselineInput) {
-  if (!input.baseline) return report('Edit blocked', 'failed', 'Baseline C0: fail', 'Investigate existing failure')
+  if (!input.baseline) return sequence<Report>([
+    [1, 'Baseline C0: fail'], [1, 'Investigate existing failure'], [2, 'Edit blocked', { outcome: 'Edit blocked' }],
+  ], 'Edit blocked', 'failed', 0)
   if (!input.narrow) return report('Revise plan', 'scope', 'Baseline C0: pass', 'Proposal outside acceptance scope')
   return report('Ready to edit', 'ready', 'Baseline C0: pass', 'Slice: create task')
 }
@@ -37,7 +39,7 @@ export function stageHandoff(state: HandoffState, input: HandoffInput) {
 
 interface Task { id: number; title: string; completed: boolean }
 export interface CreateInput { title: string; source: 'live' | 'constant' }
-export interface CreateState { rows: Task[]; next: number }
+export interface CreateState { rows: Task[]; next: number; liveWrites?: number }
 export const initialCreate: CreateState = { rows: [], next: 1 }
 const exampleRows: Task[] = [{ id: 0, title: 'Example task', completed: false }]
 export function displayedRows(state: CreateState, input: CreateInput) {
@@ -47,12 +49,14 @@ export function createRecord(state: CreateState, input: CreateInput) {
   const title = normalizeTitle(input.title)
   if (!title) return sequence<CreateState>([[1, 'Invalid title'],
     [2, 'Stored ' + state.rows.length + ', displayed ' + displayedRows(state, input).length]], 'Invalid title', 'invalid', 0)
-  const next = { rows: [...state.rows, { id: state.next, title, completed: false }], next: state.next + 1 }
+  const liveWrites = state.liveWrites ?? 0
+  const next = { ...state, rows: [...state.rows, { id: state.next, title, completed: false }], next: state.next + 1,
+    ...(input.source === 'live' ? { liveWrites: liveWrites + 1 } : {}) }
   const steps: [number, string, CreateState?][] = [[1, 'Valid title'], [1, 'Store #' + state.next + ' pending', next]]
   steps.push([2, input.source === 'constant' ? 'Preview still displays Example task'
     : next.rows.length === 1 ? 'Display ' + title : 'Display ' + next.rows.length + ' rows'])
   return sequence(steps, input.source === 'constant' ? 'Preview unchanged' : 'Task added',
-    input.source === 'constant' ? 'constant' : next.rows.length === 1 ? 'live' : 'repeat', input.source === 'constant' ? 2 : 1)
+    input.source === 'constant' ? 'constant' : liveWrites === 0 ? 'live' : 'repeat', input.source === 'constant' ? 2 : 1)
 }
 export interface EditInput { id: '3' | '8' | '9'; reverse: boolean; action: 'edit' | 'done' | 'delete'; title: string }
 export interface EditState { rows: Task[] }
