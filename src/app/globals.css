@@ -234,6 +234,10 @@ label:not(.check-line) { display: grid; gap: 4px; }
 .model-focus-rail { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); }
 .model-focus-rail span { padding: 3px 6px; border: 1px solid var(--ink); }
 .model-focus-rail [data-focused="true"] { outline: 2px solid var(--ink); background: var(--accent-tint); }
+.model-focus-rail[data-showing-order="true"] span { background: var(--accent-tint); }
+.scope-order { padding-left: 1.5rem; }
+.scope-order li { border-left: 2px solid var(--accent); padding: 3px 0 7px 9px; }
+.scope-order span { display: block; }
 .response-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
 .table-region { overflow: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .8rem; text-align: left; }

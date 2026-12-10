@@ -9,6 +9,7 @@ import { correlate } from '../../src/sim/maintenance'
 import { initialReport } from '../../src/sim/preparation'
 import { runAssertion, runLevel } from '../../src/sim/quality'
 import { feedAgent, initialAgent, initialAgentInput } from '../../src/sim/agent'
+import { approvePr, fetchMain, initialBranch, mergePr, openPr, pushFeature, resolveTitle } from '../../src/sim/git'
 
 test('a successful insert leaves both invalid record checks reachable', () => {
   const workbench = observe(initialInvariants).do(state => applyInvariant(state, { record: 'good' }))
@@ -74,4 +75,18 @@ test('a denied request reports its own outcome while preserving a previous edit'
   const denied = feedAgent(bench.state, initialAgentInput)
   expect(denied.result).toBe('No new write; prior edits remain')
   expect(denied.steps.findLast(step => step.state)?.state?.worktree).toBe('Out-of-scope edit staged')
+})
+
+test('an amended conflict resolution needs its own push and approval', () => {
+  expect(approvePr(initialBranch).result).toBe('Open a pull request first')
+  const bench = observe(initialBranch).do(pushFeature).do(fetchMain).do(openPr).do(mergePr)
+    .do(state => resolveTitle(state, { title: 'Study' })).do(pushFeature).do(approvePr)
+    .do(state => resolveTitle(state, { title: 'Today' }))
+  expect(bench.state.remoteResolution).toBe('Study')
+  expect(mergePr(bench.state).result).toBe('Push the resolution first')
+  bench.do(pushFeature)
+  expect(mergePr(bench.state).result).toBe('Current approval required')
+  bench.do(approvePr).do(mergePr)
+  expect(bench.state.remoteMain).toBe('Today')
+  expect(bench.state.pr).toBe('merged')
 })

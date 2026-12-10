@@ -93,7 +93,7 @@ export function GitBranchWorkbench() {
       { name: 'Your local copy', body: <><p>Local main: C0</p><p>Local feature: {state.resolved ?? 'F · Study'}</p>
         <p>Local remote-tracking ref <code>origin/main</code>: {state.fetchedMain ?? 'C0 · before fetch'}</p></> },
       { name: 'GitHub’s hosted copy', body: <><p>Hosted base <code>main</code>: {state.remoteMain}</p>
-        <p>Hosted feature: {state.remoteFeature}</p><p>PR status: {state.pr}</p>
+        <p>Hosted feature: {state.remoteResolution ?? state.remoteFeature}</p><p>PR status: {state.pr}</p>
         <p>PR approval: {state.approved ? 'Approved' : 'Review pending'}</p></> },
       { name: 'Where the merge happens', body: <>
         <p>Fetching updates your local record of the hosted branch. It leaves hosted main and PR approval as they were. This rehearsal uses that local copy to prepare a conflict resolution.</p>
@@ -261,7 +261,7 @@ export function RefactorWorkbench() {
     results={['Behavior fix verified in fixture', 'Behavior preserved in fixture', 'Changed behavior']}
     controls={(input: RefactorInput, set) => <Selector label="Patch" value={input.patch}
       items={[['mapped', 'Mapped ID'], ['helper', 'Helper extraction'], ['blank', 'Helper permits blank']]} setValue={patch => set({ patch })} />}
-    stations={(state, input) => panels([['Selected patch', input.patch === 'mapped' ? 'Resolve by ID' : 'Extract helper'],
+    stations={(state, input) => panels([['Selected patch', input.patch === 'mapped' ? 'Resolve by ID' : input.patch === 'helper' ? 'Extract the existing title check' : 'Extract a helper that accepts spaces'],
       ['Regression checks', 'Reversed update · blank edit'], ['Oracle receipt', state.outcome]])}
   />
 }

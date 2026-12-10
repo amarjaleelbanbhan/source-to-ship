@@ -23,8 +23,8 @@ export function NotebookProgram() {
     <p>One notebook costs PKR 100. Two cost PKR 200. Add a notebook and watch the total. Then change the price and see how much the same stack costs.</p>
     <div className="notebook-sale">
       <div>
-        <label>Notebooks <input type="range" min={0} max={6} value={quantity} disabled={!interactive} onChange={event => { setQuantity(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
-        <label>Price per notebook (PKR) <input type="range" min={50} max={200} step={50} value={price} disabled={!interactive} onChange={event => { setPrice(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
+        <label>Notebooks <input type="range" min={0} max={6} value={quantity} aria-valuetext={quantity + (quantity === 1 ? ' notebook' : ' notebooks')} disabled={!interactive} onChange={event => { setQuantity(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
+        <label>Price per notebook (PKR) <input type="range" min={50} max={200} step={50} value={price} aria-valuetext={price + ' Pakistani rupees'} disabled={!interactive} onChange={event => { setPrice(event.target.valueAsNumber); setLine(-1); setPrinted(null) }} /></label>
       </div>
       <div>
         <div className="notebook-stack" aria-hidden="true">{Array.from({ length: quantity }, (_, index) =>
@@ -52,9 +52,9 @@ export function NotebookProgram() {
     </div>
     <div className="notebook-console">
       <h4 className="mono" id="notebook-console-label">Simulated console</h4>
-      <output aria-labelledby="notebook-console-label">{printed === null ? 'No result yet. Run the example or step to the last line.' : printed}</output>
+      <output aria-labelledby="notebook-console-label" aria-live="off">{printed === null ? 'No result yet. Run the example or step to the last line.' : printed}</output>
     </div>
-    <span className="sr-only" role="status">{line >= 0 && line < 3 ? lines[line][1] : ''}</span>
+    <span className="sr-only" role="status">{line >= 0 ? lines[line][1] : ''}</span>
     <p>In the Student Task Planner, a click can change a stored value too. When a student records finished tasks, the planner adds that number to the total already recorded and displays the result. Try it below.</p>
   </section>
 }

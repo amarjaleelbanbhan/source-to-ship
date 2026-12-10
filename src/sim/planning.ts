@@ -34,7 +34,7 @@ export function assessEvidence(_: Decision, input: EvidenceInput) {
   if (input.claim === 'calendar' && input.source === 'manual') return issue('Supported in fixture', 'manual', ['Compare documented feature'])
   if (input.claim === 'sync' && input.source === 'notes') return issue('Unsupported population claim', 'population', ['Compare scope'])
   if (input.claim === 'sync' && input.source === 'opinion') return issue('Unsupported', 'assertion', ['Generated assertion only'])
-  return issue('Source out of scope', 'scope', [])
+  return issue('Source out of scope', 'scope', ['The attached source addresses a different claim'])
 }
 export const costs = { offline: 2, sync: 12, calendar: 3 }
 export type FeasibilityInput = { feature: keyof typeof costs; budget: string; permission: boolean }
@@ -48,7 +48,7 @@ export function evaluateCost(_: Decision, input: FeasibilityInput) {
   const remaining = budget - cost
   const compare = ['Cost ' + cost, remaining < 0 ? 'Short by ' + -remaining : 'Remaining ' + remaining]
   if (remaining < 0) return issue('Over budget', 'over', compare)
-  if (input.feature === 'calendar' && !input.permission) return issue('Permission unknown', 'pending', compare)
+  if (input.feature === 'calendar' && !input.permission) return issue('Permission unknown', 'pending', [...compare, 'Calendar access has not been verified'])
   return issue('Feasible in fixture', input.feature === 'calendar' ? 'reviewed' : 'feasible', compare)
 }
 

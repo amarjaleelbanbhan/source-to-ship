@@ -107,7 +107,7 @@ Share anonymized notes or label them synthetic. Audit every attributed detail. C
 | --- | --- |
 | Offline list, 10 | Cost 2 → Remaining 8 → Feasible in fixture |
 | Sync, 10 | Cost 12 → Short by 2 → Over budget |
-| Reuse calendar, 3, pending | Cost 3 → Remaining 0 → Permission unknown |
+| Reuse calendar, 3, pending | Cost 3 → Remaining 0 → Calendar access has not been verified → Permission unknown |
 | Reuse calendar, 3, reviewed | Cost 3 → Remaining 0 → Feasible in fixture |
 | Budget 16 | Enter a whole budget from 0 to 15 |
 

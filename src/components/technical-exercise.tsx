@@ -158,6 +158,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
   const readings = stations.map((station, index) => ({ ...station, active: checkpoint?.station === index, message: checkpoint?.station === index ? checkpoint.message : undefined }))
   return <>
     <section className="machine-frame" data-presentation={presentation} aria-label="Simulation workbench">
+      <h2 className="sr-only">Simulation workbench</h2>
       <div className="machine-kicker mono">SIMULATION · no external execution</div>
       <fieldset className="controls machine-inputs" disabled={locked || !interactive}>
         <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
@@ -242,8 +243,9 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
 type Reading = Station & { active: boolean; message?: string }
 
 function ReadingSection({ reading, heading }: { reading: Reading; heading: string }) {
-  return <section className={'station ' + (reading.className ?? '')} data-active={reading.active || undefined}>
-    <h2 className={heading}>{reading.name}</h2>
+  return <section className={'station ' + (reading.className ?? '')} data-active={reading.active || undefined}
+    aria-current={reading.active ? 'step' : undefined}>
+    <h3 className={heading}>{reading.name}</h3>
     <div className="station-body">{reading.body}
       {reading.message && <p className="station-event mono">{reading.message}</p>}
     </div>
@@ -252,7 +254,7 @@ function ReadingSection({ reading, heading }: { reading: Reading; heading: strin
 
 function TraceSequence({ readings }: { readings: Reading[] }) {
   return <ol className="mechanism trace-readings">
-    {readings.map(reading => <li key={reading.name} aria-current={reading.active ? 'step' : undefined}>
+    {readings.map(reading => <li key={reading.name}>
       <ReadingSection reading={reading} heading="station-heading mono" />
     </li>)}
   </ol>

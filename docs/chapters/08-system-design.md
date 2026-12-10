@@ -88,7 +88,7 @@ Provide existing IDs and types. Validate independently and reject coercion that 
 
 **Completion evidence.** Reject a typed and duplicate failure, then show a transition that preserves your own invariant. Record the local submission as **External practice · self-attested**.
 
-**References.** [IEEE SWEBOK](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf) · [PostgreSQL PREPARE](https://www.postgresql.org/docs/19/sql-prepare.html) · [MDN form validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
+**References.** [IEEE SWEBOK](https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf) · [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) · [MDN form validation](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Constraint_validation)
 
 ### 08.03 — Trade-offs and trust boundaries
 

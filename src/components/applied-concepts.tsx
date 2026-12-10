@@ -131,6 +131,7 @@ export function TaskFormExample() {
 }
 
 export function FocusPreview() {
+  const interactive = useInteractive()
   const [clear, setClear] = useState(false)
   const [width, setWidth] = useState(320)
   const [saved, setSaved] = useState('')
@@ -139,16 +140,21 @@ export function FocusPreview() {
     <h2>Can you add a task without a mouse?</h2>
     <p>Sam found Add in the last lesson. Now try to finish the same task using only keys. Tab moves focus, the outline showing where your next key press will act. Shift+Tab moves back.</p>
     <p>Tab to the title and start typing. The hint inside the field disappears. Keep the label visible, move the form width slider left, then Tab to Save example and press Enter. Check that you can see the label, focus outline and saved title at the narrow width.</p>
-    <label className="check-line"><input type="checkbox" checked={clear} onChange={event => setClear(event.target.checked)} /> Keep the label visible above the field</label>
-    <label>Preferred form width <input type="range" min={180} max={460} step={10} value={width} onChange={event => setWidth(event.target.valueAsNumber)} /></label>
+    <label className="check-line"><input type="checkbox" checked={clear} disabled={!interactive} onChange={event => setClear(event.target.checked)} /> Keep the label visible above the field</label>
+    <label>Preferred form width <span aria-hidden="true">{width} CSS px</span>
+      <input type="range" min={180} max={460} step={10} value={width} aria-valuetext={width + ' CSS pixels'} disabled={!interactive}
+        onChange={event => setWidth(event.target.valueAsNumber)} /></label>
     <form className="focus-preview" style={{ width }} onSubmit={event => {
       event.preventDefault()
       const title = String(new FormData(event.currentTarget).get('title') ?? '').trim()
-      if (title) setTasks(previous => [...previous, title])
+      if (title) {
+        setTasks(previous => [...previous, title])
+        event.currentTarget.reset()
+      }
       setSaved(title ? 'Saved ' + title + ' in this example.' : 'Type a title before saving.')
     }}>
-      <label><span className={clear ? undefined : 'sr-only'}>Example task title</span><input name="title" placeholder={clear ? undefined : 'Example task title'} /></label>
-      <button className="button">Save example</button>
+      <label><span className={clear ? undefined : 'sr-only'}>Example task title</span><input name="title" placeholder={clear ? undefined : 'Example task title'} disabled={!interactive} /></label>
+      <button className="button" disabled={!interactive}>Save example</button>
     </form>
     <p role="status">{saved}</p>
     {tasks.length > 0 && <ul aria-label="Example tasks">{tasks.map((title, index) => <li key={index}>{title}</li>)}</ul>}

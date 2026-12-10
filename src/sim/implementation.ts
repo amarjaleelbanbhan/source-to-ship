@@ -4,7 +4,9 @@ import { normalizeTitle } from './title'
 
 export interface BaselineInput { baseline: boolean; narrow: boolean }
 export function runBaseline(_: Report, input: BaselineInput) {
-  if (!input.baseline) return report('Edit blocked', 'failed', 'Baseline C0: fail', 'Investigate existing failure')
+  if (!input.baseline) return sequence<Report>([
+    [1, 'Baseline C0: fail'], [1, 'Investigate existing failure'], [2, 'Edit blocked', { outcome: 'Edit blocked' }],
+  ], 'Edit blocked', 'failed', 0)
   if (!input.narrow) return report('Revise plan', 'scope', 'Baseline C0: pass', 'Proposal outside acceptance scope')
   return report('Ready to edit', 'ready', 'Baseline C0: pass', 'Slice: create task')
 }

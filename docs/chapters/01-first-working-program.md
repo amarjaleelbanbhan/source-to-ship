@@ -152,7 +152,7 @@ Provide the comparison rule and initial count. Verify the arithmetic. Record obs
 
 Provide the task shape and browser-only scope. Trace it with no network and verify both unchanged outcomes. Write your own first draft.
 
-**Independent practice.** Expand the starter into a one-task page with a labeled title field and a Mark done button. Use page text to present the title.
+**Independent practice.** Open the [Task counter starter in lesson 01.01](/chapters/01-first-working-program/01.01/#independent-practice). In your copy, add a labeled title field and a Mark done button. Use page text to display the title. Start with one task and mark it done twice to verify the displayed count stays at one.
 
 **Completion evidence.** In the stage demonstrate blank rejection and stable repeated completion. Show local records and Done: 1/1. Record the local submission as **External practice · self-attested**.
 
