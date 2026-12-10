@@ -11,7 +11,7 @@ export function reviewBrief(_: Report, input: BriefInput) {
   ] as const
   const checked: string[] = []
   for (const [attached, pass, fail] of fields) {
-    if (!attached) return report(fail, 'missing', ...checked)
+    if (!attached) return report(fail, 'missing', ...checked, 'Required material absent: ' + pass.replace(' linked', '').toLowerCase())
     checked.push(pass)
   }
   return report('Ready for brief review', 'ready', 'Project distinct', 'Four cards linked')

@@ -36,7 +36,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 | Inputs or scenario | Ordered model events and final readout |
 | --- | --- |
 | Planner clone, all cards | Guided project reused → Choose independent problem |
-| Vocabulary quiz, missing Risk | Evidence linked → Requirements linked → Architecture linked → Risk missing |
+| Vocabulary quiz, missing Risk | Evidence linked → Requirements linked → Architecture linked → Required material absent: risk → Risk missing |
 | Vocabulary quiz, all cards | Project distinct → Four cards linked → Ready for brief review |
 
 **Defect and repair.** Renaming the guided planner is insufficient when rules and evidence stay the same. Show a different goal, rule set and critical path.

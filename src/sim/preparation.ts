@@ -10,7 +10,7 @@ export function report(result: string, key: string, ...checks: string[]) {
 export interface EnvironmentInput { folder: 'planner' | 'downloads'; node: boolean }
 export function checkEnvironment(_: Report, input: EnvironmentInput) {
   if (input.folder !== 'planner') return report('Wrong folder', 'folder', 'package.json not found')
-  if (!input.node) return report('node not found on PATH', 'path', 'package.json found')
+  if (!input.node) return report('node not found on PATH', 'path', 'package.json found', 'The terminal could not find the node command')
   return report('Runtime identified', 'ready', 'package.json found', 'Node v24.0.0 (fixture)')
 }
 

@@ -36,7 +36,7 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 | Inputs or scenario | Ordered model events and final readout |
 | --- | --- |
 | Downloads | package.json not found → Wrong folder |
-| Planner, Node absent | package.json found → node not found on PATH |
+| Planner, Node absent | package.json found → The terminal could not find the node command → node not found on PATH |
 | Planner, Node present | package.json found → Node v24.0.0 (fixture) → Runtime identified |
 
 **Defect and repair.** Reinstalling the editor cannot fix shell working directory. Change directory first, then reopen the shell if an official runtime install updated PATH.
@@ -121,4 +121,4 @@ Remove values and show names and error text. Verify by opening the exact loopbac
 
 **Completion evidence.** Demonstrate stopped and running states and record an actual URL and response observation. Record the local submission as **External practice · self-attested**.
 
-**References.** [Node.js releases](https://nodejs.org/en/about/previous-releases) · [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918)
+**References.** [Node.js releases](https://nodejs.org/en/about/previous-releases) · [RFC 1122, section 3.2.1.3](https://www.rfc-editor.org/rfc/rfc1122#section-3.2.1.3)

@@ -63,12 +63,13 @@ export type DecisionInput = {
 }
 export function inspectDecision(_: Decision, input: DecisionInput) {
   if (briefFields.every(field => input.cards[field])) return issue('Ready to discuss: ' + input.choice, input.choice, ['Four fields present'])
-  return issue('Incomplete brief', 'incomplete', [
+  const checks = [
     input.cards.Problem ? 'Problem attached' : 'Missing problem',
     input.cards.Evidence ? 'Limited evidence attached' : 'Missing evidence',
     input.cards.Metric ? 'Measurable outcome attached' : 'Missing measurable outcome',
     input.cards.Unknown ? 'Open question attached' : 'Missing open question',
-  ])
+  ]
+  return issue('Incomplete brief', 'incomplete', checks, briefFields.findIndex(field => !input.cards[field]))
 }
 
 export const requirementCards = {
@@ -127,8 +128,8 @@ export const initialInvariants: InvariantState = {
 export const candidates = {
   good: { id: 3, title: 'Read', completed: false },
   duplicate: { id: 2, title: 'Read', completed: false },
-  string: { id: 3, title: 'Read', completed: 'false' },
-  blank: { id: 3, title: '', completed: false },
+  string: { id: 4, title: 'Read', completed: 'false' },
+  blank: { id: 5, title: '', completed: false },
 }
 export type InvariantInput = { record: keyof typeof candidates }
 export function applyInvariant(state: InvariantState, input: InvariantInput) {

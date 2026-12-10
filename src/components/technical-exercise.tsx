@@ -74,7 +74,11 @@ function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
   const finished = run !== null && !locked
   const input = locked ? runInput : finished && run && props.afterRun && draft.generation !== trace.generation
     ? props.afterRun(runInput, run) : draft.value
-  function setInput(value: Input) { setDraft({ value, generation: trace.generation }) }
+  function setInput(value: Input) {
+    setDraft({ value, generation: trace.generation })
+    setPrediction('')
+  }
+  const editedAfterRun = finished && draft.generation === trace.generation
   const checkpoint = run?.steps[trace.cursor]
   const saved = run?.steps.slice(0, trace.cursor + 1).findLast(step => step.state !== undefined)
   const [startState, setStartState] = useState(initial)
@@ -101,16 +105,17 @@ function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
   useEffect(() => {
     if (!finished || !run || lastFinished.current === run) return
     lastFinished.current = run
-    if (capturedPrediction && requiredCases.includes(run.evidence)) {
+    if (requiredCases.includes(run.evidence)) {
       writeEvidence(id, previous => previous.cases.includes(run.evidence)
         ? previous : { ...previous, cases: [...previous.cases, run.evidence] })
     }
     onFinish?.(run)
-  }, [capturedPrediction, finished, id, onFinish, requiredCases, run])
+  }, [finished, id, onFinish, requiredCases, run])
 
   function start(action: Action<T, Input>) {
     if (locked) return
     setCapturedPrediction(prediction)
+    setPrediction('')
     setExplanation('')
     setFeedback('')
     setStartState(trace.domain)
@@ -130,13 +135,13 @@ function useTraceExercise<T, Input>(props: ExerciseProps<T, Input>) {
     if (!finished || !run || explanation === '') return
     const matched = Number(explanation) === run.cause
     setFeedback(matched ? 'That event explains the result.' : 'Look for the decision that caused the outcome, then try again.')
-    if (matched && capturedPrediction && requiredCases.includes(run.evidence)) {
+    if (matched && requiredCases.includes(run.evidence)) {
       writeEvidence(id, previous => !previous.cases.includes(run.evidence) || previous.explained.includes(run.evidence)
         ? previous : { ...previous, explained: [...previous.explained, run.evidence] })
     }
   }
   return { interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
-    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
+    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, editedAfterRun, input, setInput,
     checkpoint, shownState, runInput, start, reset, checkExplanation }
 }
 
@@ -144,7 +149,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
   const { actions, id, results } = props
   const {
     interactive, trace, dispatch, prediction, setPrediction, capturedPrediction, explanation, setExplanation,
-    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, input, setInput,
+    feedback, evidence, requiredCases, verified, inHistory, locked, run, finished, editedAfterRun, input, setInput,
     checkpoint, shownState, runInput, start, reset, checkExplanation,
   } = useTraceExercise(props)
   const stations = props.stations(shownState, input, finished ? runInput : undefined)
@@ -156,6 +161,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
       <fieldset className="controls machine-inputs" disabled={locked || !interactive}>
         <legend className="sr-only">Simulation inputs</legend>{props.controls(input, setInput, shownState)}
       </fieldset>
+      {editedAfterRun && <p className="lesson-observe">Inputs edited. The result and checkpoints below are from the previous run. Run again to test these settings.</p>}
       <div className="controls prediction">
         <div className="controls" role="group" aria-label="Run simulation">
         {actions.map((action, index) => <button key={action.label} className={'button ' + (index === 0 ? 'primary' : '')}
@@ -163,7 +169,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
         </div>
         <details className="optional-exercise-control">
           <summary>Record a prediction</summary>
-          <p className="caption">Explore without predicting. To record completion evidence, choose an expected result before running the exercise.</p>
+          <p className="caption">Predict the outcome before running, then compare it with what happened. Completion records the cases you ran and the results you explained.</p>
           <label>What do you expect to happen?
             <select value={prediction} disabled={locked || !interactive} onChange={event => setPrediction(event.target.value)}>
               <option value="">Choose a prediction</option>{results.map(result => <option key={result}>{result}</option>)}
@@ -193,7 +199,9 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
             </div>
           </details>
         </div>
-        {finished && capturedPrediction && <p className="prediction-record mono">Prediction: {capturedPrediction}</p>}
+        {finished && run && capturedPrediction && <p className="prediction-record mono">
+          Prediction: {capturedPrediction} · Observed: {run.result} · {capturedPrediction === run.result ? 'Match' : 'Mismatch'}
+        </p>}
       </div>
     </section>
     {props.raw && <Drawer title="Raw HTTP and SQL">{props.raw(shownState)}</Drawer>}
@@ -202,7 +210,7 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
         {run.steps.slice(0, trace.cursor + 1).map((step, index) => <li key={index}>{step.message}</li>)}
       </ol> : <p>No checkpoints yet.</p>}
       {finished && run && <>
-        <p>{capturedPrediction ? 'Prediction: ' + capturedPrediction + ' · Observed: ' + run.result : 'Run again with a prediction to record evidence.'}</p>
+        <p>{capturedPrediction ? 'Prediction: ' + capturedPrediction + ' · Observed: ' + run.result : 'Observed: ' + run.result}</p>
         <label>Which event explains the outcome?
           <select value={explanation} onChange={event => setExplanation(event.target.value)}>
             <option value="">Choose a checkpoint</option>
@@ -216,6 +224,10 @@ export function TechnicalExercise<T, Input>(props: ExerciseProps<T, Input>) {
     <Drawer title="Completion evidence">
       <p role="status">{verified ? 'Simulation evidence verified' : 'Simulation evidence incomplete'}</p>
       <p>{evidence.cases.filter(item => requiredCases.includes(item)).length}/{requiredCases.length} required cases · {evidence.explained.length} explanations</p>
+      <p>Run each listed case and explain the outcome of at least two.</p>
+      <ul>{requiredCases.map(item => <li key={item}>
+        {item.replaceAll('-', ' ')} · {evidence.explained.includes(item) ? 'Explained' : evidence.cases.includes(item) ? 'Run completed' : 'Still to run'}
+      </li>)}</ul>
       <label className="check-line">
         <input type="checkbox" checked={evidence.attested} disabled={!interactive} onChange={event => {
           const attested = event.target.checked
