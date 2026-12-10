@@ -5,6 +5,7 @@ import { initialBuild, startBuild, promote } from '@/sim/deploy'
 import { createRecord, displayedRows, initialCreate } from '@/sim/implementation'
 import { initialReport } from '@/sim/preparation'
 import { runAssertion } from '@/sim/quality'
+import { useInteractive } from './use-interactive'
 
 export function ArchitecturePaths() {
   const [shared, setShared] = useState(false)
@@ -72,25 +73,31 @@ export function WeakAssertion() {
 }
 
 export function PreviewAndProduction() {
+  const interactive = useInteractive()
   const [build, setBuild] = useState(initialBuild)
   const [failure, setFailure] = useState(true)
   const [message, setMessage] = useState('')
   return <section className="concept">
     <h2>The preview and the public site can serve different versions</h2>
     <p>People are using C1. Build C2 and test its preview. A failed preview keeps C1 in production. Run again with a passing preview to find out when C2 becomes public.</p>
-    <label className="check-line"><input type="checkbox" checked={failure} onChange={event => setFailure(event.target.checked)} /> Make the preview check fail</label>
+    <label className="check-line"><input type="checkbox" checked={failure} disabled={!interactive} onChange={event => setFailure(event.target.checked)} /> Make the preview check fail</label>
     <div className="controls">
-      <button className="button" onClick={() => {
+      <button className="button" disabled={!interactive} onClick={() => {
         const run = startBuild(build, { failure: failure ? 'preview' : 'none' })
         const next = run.steps.findLast(step => step.state)?.state
         if (next) setBuild(next)
         setMessage(failure ? 'C2 built successfully, but its preview check failed.' : 'C2 built successfully and passed its preview check.')
       }}>Build and check C2</button>
-      <button className="button" onClick={() => {
+      <button className="button" disabled={!interactive} onClick={() => {
         const run = promote(build)
         const next = run.steps.findLast(step => step.state)?.state
         if (next) setBuild(next)
-        setMessage(run.evidence === 'blocked' ? 'Promotion blocked. A passing preview is required.' : 'The public site now serves C2.')
+        const messages = {
+          'Promotion blocked': 'Promotion blocked. A passing preview is required.',
+          'Already serving C2': 'The public site already serves C2.',
+          'Production C2': 'The public site now serves C2.',
+        }
+        setMessage(messages[run.result as keyof typeof messages] ?? run.result)
       }}>Make C2 public</button>
     </div>
     <dl className="debug-values">

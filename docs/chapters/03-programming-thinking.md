@@ -100,7 +100,7 @@ Paste the two expressions. Confirm both paths and mutated state by hand. Do the 
 
 **Inspection drawer.** An array stores ordered values indexed from zero. Before row i, count equals the done flags in rows with indexes smaller than i. Enter while i < tasks.length. After processing, increment i once.
 
-**Controls and state.** Choose Mixed=[true,false], Empty=[] or All done=[true,true]. Rule is i < length or i <= length. Initialize i=0 and count=0. At a valid index read flag, add 1 only if true, and advance i. Out-of-range access models reading completed on undefined.
+**Controls and state.** Choose Mixed, Empty or All done. Each task in a nonempty list is an object with a completed flag. At a valid index, read tasks[i].completed and add 1 only if true. With the inclusive bound, tasks[i] can return undefined. Reading completed from that missing value throws.
 
 **Reset state.** Mixed; i=0; count=0; rule Less than.
 
@@ -110,7 +110,7 @@ Paste the two expressions. Confirm both paths and mutated state by hand. Do the 
 | --- | --- |
 | Mixed, Less than | Read #0: true, count=1 → Read #1: false, count=1 → Stop: i=2 → Result 1 |
 | Empty, Less than | Stop: i=0 → Result 0 |
-| Empty, Less or equal | Read #0 outside list → TypeError → No result |
+| Empty, Less or equal | tasks[0] is undefined → TypeError: cannot read completed from undefined → No result |
 | All done, Less than | Read #0: true, count=1 → Read #1: true, count=2 → Stop: i=2 → Result 2 |
 
 **Defect and repair.** Using <= enters once for the empty array and reads outside it. Run empty and mixed cases after correcting the bound.

@@ -25,9 +25,9 @@ Apply the [shared implementation and acceptance contract](../visual-implementati
 
 **Objective.** Prepare a scoped handoff and distinguish guidance from a security control.
 
-**Inspection drawer.** Claude Code uses CLAUDE.md as project guidance. Codex supports AGENTS.md with discovery rules tied to its working paths and configuration. Other products differ. Keep a short repo map, test commands that exist, and explicit scope. Neither instruction file guarantees compliance.
+**Inspection drawer.** Claude Code 2.1.277 and later can read AGENTS.md when no project CLAUDE.md or CLAUDE.local.md takes precedence, with support enabled. Configuration can change what loads. Codex supports AGENTS.md with discovery tied to its working path and configuration. Keep a short repo map, commands that exist, and explicit scope. Check the actual tool’s loaded guidance before beginning any work.
 
-**Controls and state.** Select tool profile Claude, Codex or Manual. File card options CLAUDE.md, AGENTS.md, README handoff. Inspect loads matching root guide under this fixture's simplified discovery; a nonmatching guide registers No matching instruction card. Task brief includes Files allowed and Evidence required toggles. Review reports unmet fields.
+**Controls and state.** Select Claude Code 2.1.277+, Codex or Manual. The selected file is the only project instruction file at the working path or above it. Under the fixture defaults Claude Code reads either CLAUDE.md or AGENTS.md. Codex reads AGENTS.md and the learner reads the README handoff. Review checks whether the brief includes the files allowed and evidence required.
 
 **Reset state.** Claude; CLAUDE.md; Files allowed yes; Evidence required no.
 

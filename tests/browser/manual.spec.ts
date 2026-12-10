@@ -271,7 +271,7 @@ test('an unknown progress schema is preserved until an explicit reset', async ({
     }
   }, value)
   await page.goto(counter)
-  await expect(page.getByText('Progress can’t be saved in this browser.', { exact: true })).toBeVisible()
+  await expect(page.getByText(/The original data is preserved.*Clear saved progress/)).toBeVisible()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await stepThrough(page)
   await expect(page.locator('section.station').getByText('Count: 1', { exact: true }).first()).toBeVisible()

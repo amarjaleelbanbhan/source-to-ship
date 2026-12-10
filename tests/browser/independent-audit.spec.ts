@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 const counter = '/chapters/01-first-working-program/01.01/'
@@ -64,4 +65,68 @@ test('the terms link identifies the current page and has a full mobile target', 
   await expect(terms).toHaveAttribute('aria-current', 'page')
   const bounds = await terms.boundingBox()
   expect(bounds?.height).toBeGreaterThanOrEqual(24)
+})
+
+test('technical terms return relevant lessons and search lists all matches', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Search/ }).click()
+  const dialog = page.getByRole('dialog')
+  const search = dialog.getByRole('searchbox')
+  await expect(dialog.getByRole('link')).toHaveCount(97)
+  await search.fill('DOM')
+  await expect(dialog.getByRole('link', { name: /02.01/ })).toBeVisible()
+  await search.fill('XSS')
+  await expect(dialog.getByRole('status')).toHaveText('1 result')
+  await dialog.getByRole('link', { name: /18.02/ }).focus()
+  await page.keyboard.press('Enter')
+  const example = page.locator('.concept').filter({ hasText: 'Keep a task title as text on the page' })
+  await expect(example).toBeVisible()
+  const previews = example.locator('dd')
+  await expect(previews.nth(0)).toHaveText('<strong>Bring notes</strong>')
+  await expect(previews.nth(0).locator('strong')).toHaveCount(0)
+  await expect(previews.nth(1).locator('strong')).toHaveText('Bring notes')
+})
+
+test('the inclusive loop shows which read throws on an empty list', async ({ page }) => {
+  await page.goto('/chapters/03-programming-thinking/03.03/')
+  const workbench = page.getByRole('region', { name: 'Simulation workbench' })
+  await workbench.getByRole('combobox', { name: 'Collection' }).selectOption('empty')
+  await workbench.getByRole('switch', { name: 'Use inclusive loop bound' }).click()
+  await workbench.getByRole('button', { name: 'Start loop' }).click()
+  await expect(workbench.getByRole('status')).toHaveText('tasks[0] is undefined')
+  await workbench.getByRole('button', { name: 'Next step' }).click()
+  await expect(workbench.getByRole('status')).toHaveText('TypeError: cannot read completed from undefined')
+  await finishRun(page)
+  await expect(workbench.getByRole('status')).toHaveText('No result')
+})
+
+test('Claude Code can read a sole AGENTS.md file in the supported profile', async ({ page }) => {
+  await page.goto('/chapters/11-ai-agents/11.01/')
+  const workbench = page.getByRole('region', { name: 'Simulation workbench' })
+  await workbench.getByRole('combobox', { name: 'File card' }).selectOption('codex')
+  await workbench.getByRole('switch', { name: 'Evidence required' }).click()
+  await workbench.getByRole('button', { name: 'Inspect handoff' }).click()
+  await expect(workbench.getByRole('status')).toHaveText('Guidance loaded: AGENTS.md')
+  await finishRun(page)
+  await expect(workbench.getByRole('status')).toHaveText('Ready for scoped proposal')
+})
+
+test('preview uses a reachable mobile checkbox and distinguishes repeat promotion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/chapters/20-deployment/20.02/')
+  const preview = page.locator('.concept').filter({ hasText: 'The preview and the public site can serve different versions' })
+  const failure = preview.getByRole('checkbox', { name: 'Make the preview check fail' })
+  await expect(failure).toBeEnabled()
+  expect((await failure.boundingBox())?.height).toBeGreaterThanOrEqual(24)
+  await failure.focus()
+  await failure.press('Space')
+  await expect(failure).not.toBeChecked()
+  await preview.getByRole('button', { name: 'Build and check C2' }).click()
+  const promote = preview.getByRole('button', { name: 'Make C2 public' })
+  await promote.click()
+  await expect(preview.getByRole('status')).toHaveText('The public site now serves C2.')
+  await promote.click()
+  await expect(preview.getByRole('status')).toHaveText('The public site already serves C2.')
+  const audit = await new AxeBuilder({ page }).withRules(['target-size']).analyze()
+  expect(audit.violations).toEqual([])
 })

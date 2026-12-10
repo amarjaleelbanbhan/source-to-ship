@@ -35,4 +35,5 @@ jobs:
         run: |
           for browser in firefox webkit; do
             PLAYWRIGHT_BROWSER="$browser" npx playwright test --grep 'the layout lab|search dialog|HTTP denial|capstone integrity|open drawers at 390 CSS px 20.01'
+            PLAYWRIGHT_BROWSER="$browser" npx playwright test tests/browser/independent-audit.spec.ts
           done

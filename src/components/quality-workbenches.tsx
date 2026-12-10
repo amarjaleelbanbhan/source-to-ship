@@ -143,7 +143,18 @@ export function OwnerWorkbench() {
   />
 }
 export function BindingWorkbench() {
-  return <TechnicalExercise id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
+  const title = '<strong>Bring notes</strong>'
+  return <>
+  <section className="concept">
+    <h2>Keep a task title as text on the page</h2>
+    <p>Sam pasted a title that contains HTML tags. Which preview keeps every character Sam entered?</p>
+    <dl className="debug-values">
+      <div><dt>Insert as text</dt><dd>{title}</dd></div>
+      <div><dt>Interpret as markup (illustrated)</dt><dd><strong>Bring notes</strong></dd></div>
+    </dl>
+    <p>Use a text node or <code>textContent</code> for a plain title. Letting a title become HTML gives it a different job. The exercise below checks a separate boundary where a database query receives a title as a value.</p>
+  </section>
+  <TechnicalExercise id="18.02" initial={initialBoundary} initialInput={{ sample: 'title', safe: true } satisfies BoundaryInput}
     ticket="Title value" results={['No record prepared', 'Operation blocked', 'SQL parameter $1 attached']}
     actions={[{ label: 'Inspect handling', run: inspectBinding }]}
     controls={(input: BoundaryInput, set) => <>
@@ -155,6 +166,7 @@ export function BindingWorkbench() {
       ['Handler', input.safe ? 'Validate and bind' : 'Build statement from text'],
       ['Model output', state.value ? <><pre className="response-pre">{sql}</pre><p>$1: {state.value}</p></> : state.outcome]])}
   />
+  </>
 }
 export function ResidualWorkbench() {
   return <TechnicalExercise id="18.03" initial={initialResidual}
